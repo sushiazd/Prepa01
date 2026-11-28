@@ -22,19 +22,19 @@
         { h: 'Tautologie, antilogie',
           body: `<p>Une formule à \\(n\\) variables a \\(2^n\\) lignes (chaque variable vaut 0 ou 1) : 4 lignes pour 2 variables, 8 pour 3. On ajoute une colonne par sous-formule, en partant de l'intérieur. Une formule vraie sur toutes les lignes est une <b>tautologie</b> ; fausse partout, une <b>antilogie</b> ; sinon elle est neutre.</p>
             <p>Le « ou » mathématique est <b>inclusif</b> : \\(P\\vee Q\\) est vraie aussi quand les deux sont vraies.</p>`,
-          ask: { q: '\\(P\\vee\\neg P\\) est :', items: [Ch('réponse', [['t', 'une tautologie'], ['a', 'une antilogie'], ['n', 'neutre']], 't')], why: 'Si \\(P\\) est fausse, \\(\\neg P\\) est vraie : sur chaque ligne l\'une des deux est vraie. Toujours vraie.' } }
+          ask: { q: '\\(P\\vee\\overline{P}\\) est :', items: [Ch('réponse', [['t', 'une tautologie'], ['a', 'une antilogie'], ['n', 'neutre']], 't')], why: 'Si \\(P\\) est fausse, \\(\\overline{P}\\) est vraie : sur chaque ligne l\'une des deux est vraie. Toujours vraie.' } }
       ] },
 
-      equiv: { title: 'Contraposée, réciproque, négation', meth: '\\(P\\Rightarrow Q \\equiv \\neg Q\\Rightarrow\\neg P \\equiv \\neg P\\vee Q\\) ; la réciproque \\(Q\\Rightarrow P\\) n\'est pas équivalente ; De Morgan échange \\(\\wedge\\) et \\(\\vee\\) ; \\(\\neg(P\\Rightarrow Q) \\equiv P\\wedge\\neg Q\\).', steps: [
+      equiv: { title: 'Contraposée, réciproque, négation', meth: '\\(P\\Rightarrow Q \\equiv \\overline{Q}\\Rightarrow\\overline{P} \\equiv \\overline{P}\\vee Q\\) ; la réciproque \\(Q\\Rightarrow P\\) n\'est pas équivalente ; De Morgan échange \\(\\wedge\\) et \\(\\vee\\) ; \\(\\overline{P\\Rightarrow Q} \\equiv P\\wedge\\overline{Q}\\).', steps: [
         { h: 'La contraposée dit la même chose',
           guess: { q: '« S\'il pleut, le sol est mouillé. » Laquelle de ces phrases dit exactement la même chose ?', items: [Ch('réponse', [['r', 'Si le sol est mouillé, il pleut.'], ['c', 'Si le sol n\'est pas mouillé, il ne pleut pas.'], ['n', 'S\'il ne pleut pas, le sol n\'est pas mouillé.']], 'c')] },
-          body: `<p>La <b>contraposée</b> \\(\\neg Q\\Rightarrow\\neg P\\) est équivalente : si le sol est sec, c'est qu'il ne pleut pas. La <b>réciproque</b> \\(Q\\Rightarrow P\\) ne l'est pas : le sol peut être mouillé parce qu'on l'a arrosé.</p>
-            <p>Autre écriture utile : \\(P\\Rightarrow Q \\equiv \\neg P\\vee Q\\) (« il ne pleut pas, ou le sol est mouillé »).</p>`,
+          body: `<p>La <b>contraposée</b> \\(\\overline{Q}\\Rightarrow\\overline{P}\\) est équivalente : si le sol est sec, c'est qu'il ne pleut pas. La <b>réciproque</b> \\(Q\\Rightarrow P\\) ne l'est pas : le sol peut être mouillé parce qu'on l'a arrosé.</p>
+            <p>Autre écriture utile : \\(P\\Rightarrow Q \\equiv \\overline{P}\\vee Q\\) (« il ne pleut pas, ou le sol est mouillé »).</p>`,
           ask: { q: 'La négation de « s\'il pleut, le sol est mouillé » est :', items: [Ch('réponse', [['a', 'S\'il pleut, le sol n\'est pas mouillé.'], ['b', 'Il pleut et le sol n\'est pas mouillé.'], ['c', 'Il ne pleut pas et le sol est mouillé.']], 'b')],
-            why: '\\(\\neg(P\\Rightarrow Q) \\equiv P\\wedge\\neg Q\\) : la promesse est trahie quand il pleut <b>et</b> que le sol est sec. La négation d\'une implication n\'est pas une implication.' } },
+            why: '\\(\\overline{P\\Rightarrow Q} \\equiv P\\wedge\\overline{Q}\\) : la promesse est trahie quand il pleut <b>et</b> que le sol est sec. La négation d\'une implication n\'est pas une implication.' } },
         { h: 'De Morgan : nier échange « et » et « ou »',
-          body: `<p>« Je n'aime pas (le thé et le café) » : il suffit qu'il y en ait un que je n'aime pas. \\(\\neg(P\\wedge Q) \\equiv \\neg P\\vee\\neg Q\\). Et \\(\\neg(P\\vee Q) \\equiv \\neg P\\wedge\\neg Q\\) : « ni l'un ni l'autre ».</p>`,
-          ask: { q: '\\(\\neg(P\\vee\\neg Q)\\) est équivalente à :', items: [Ch('réponse', [['a', '\\(\\neg P\\wedge Q\\)'], ['b', '\\(\\neg P\\vee Q\\)'], ['c', '\\(P\\wedge\\neg Q\\)']], 'a')], why: 'De Morgan : \\(\\neg P\\wedge\\neg\\neg Q = \\neg P\\wedge Q\\).' } }
+          body: `<p>« Je n'aime pas (le thé et le café) » : il suffit qu'il y en ait un que je n'aime pas. \\(\\overline{P\\wedge Q} \\equiv \\overline{P}\\vee\\overline{Q}\\). Et \\(\\overline{P\\vee Q} \\equiv \\overline{P}\\wedge\\overline{Q}\\) : « ni l'un ni l'autre ».</p>`,
+          ask: { q: '\\(\\overline{P\\vee\\overline{Q}}\\) est équivalente à :', items: [Ch('réponse', [['a', '\\(\\overline{P}\\wedge Q\\)'], ['b', '\\(\\overline{P}\\vee Q\\)'], ['c', '\\(P\\wedge\\overline{Q}\\)']], 'a')], why: 'De Morgan : \\(\\overline{P}\\wedge\\overline{\\overline{Q}} =\\overline{P}\\wedge Q\\).' } }
       ] },
 
       quant: { title: 'Quantificateurs : l\'ordre et la négation', meth: 'pour nier, on remplace chaque \\(\\forall\\) par \\(\\exists\\) et inversement, sans toucher aux ensembles, puis on nie la propriété finale (\\(\\leq\\) devient \\(>\\)) ; l\'ordre des quantificateurs change le sens.', steps: [
@@ -45,16 +45,16 @@
           ask: { q: '\\(\\forall n\\in\\mathbb N,\\ \\exists m\\in\\mathbb N,\\ m < n\\) est :', items: [Ch('réponse', [['v', 'vraie'], ['f', 'fausse']], 'f')], why: 'Pour \\(n = 0\\), aucun entier naturel \\(m\\) n\'est plus petit : un seul contre-exemple suffit, c\'est faux.' } },
         { h: 'Nier, pas à pas',
           guess: { q: 'Le contraire de « tous les élèves ont eu la moyenne » est :', items: [Ch('réponse', [['a', 'aucun élève n\'a eu la moyenne'], ['b', 'au moins un élève n\'a pas eu la moyenne']], 'b')] },
-          body: `<p>Pour qu'un « pour tout » soit faux, il suffit d'<b>un</b> contre-exemple : \\(\\neg(\\forall x,\\ P(x)) \\equiv \\exists x,\\ \\neg P(x)\\). Et \\(\\neg(\\exists x,\\ P(x)) \\equiv \\forall x,\\ \\neg P(x)\\).</p>
+          body: `<p>Pour qu'un « pour tout » soit faux, il suffit d'<b>un</b> contre-exemple : \\(\\overline{\\forall x,\\ P(x)} \\equiv \\exists x,\\ \\overline{P(x)}\\). Et \\(\\overline{\\exists x,\\ P(x)} \\equiv \\forall x,\\ \\overline{P(x)}\\).</p>
             <p>Exemple : « \\(f\\) est majorée » s'écrit \\(\\exists M,\\ \\forall x,\\ f(x)\\leq M\\). Sa négation : \\(\\forall M,\\ \\exists x,\\ f(x) > M\\). Attention : nier \\(\\leq\\) donne \\(>\\), pas \\(\\geq\\).</p>`,
           ask: { q: 'La négation de \\(\\forall x\\in\\mathbb R,\\ f(x) \\geq 0\\) est :', items: [Ch('réponse', [['a', '\\(\\forall x\\in\\mathbb R,\\ f(x) < 0\\)'], ['b', '\\(\\exists x\\in\\mathbb R,\\ f(x) < 0\\)'], ['c', '\\(\\exists x\\in\\mathbb R,\\ f(x) \\leq 0\\)']], 'b')], why: 'On change \\(\\forall\\) en \\(\\exists\\), l\'ensemble reste \\(\\mathbb R\\), et \\(\\geq 0\\) devient \\(< 0\\).' } }
       ] },
 
-      raison: { title: 'Raisonner : contraposée, absurde, CN et CS', meth: 'pour \\(A\\Rightarrow B\\) difficile en direct, essaie la contraposée \\(\\neg B\\Rightarrow\\neg A\\) ; pour montrer qu\'un « pour tout » est faux, un contre-exemple ; si \\(A\\Rightarrow B\\), \\(A\\) est suffisante pour \\(B\\) et \\(B\\) nécessaire pour \\(A\\).', steps: [
+      raison: { title: 'Raisonner : contraposée, absurde, CN et CS', meth: 'pour \\(A\\Rightarrow B\\) difficile en direct, essaie la contraposée \\(\\overline{B}\\Rightarrow\\overline{A}\\) ; pour montrer qu\'un « pour tout » est faux, un contre-exemple ; si \\(A\\Rightarrow B\\), \\(A\\) est suffisante pour \\(B\\) et \\(B\\) nécessaire pour \\(A\\).', steps: [
         { h: 'Condition nécessaire, condition suffisante',
           guess: { q: '« Être parisien \\(\\Rightarrow\\) être français ». Être français est, pour être parisien, une condition :', items: [Ch('réponse', [['n', 'nécessaire'], ['s', 'suffisante']], 'n')] },
           body: `<p>Si \\(A\\Rightarrow B\\) : avoir \\(A\\) <b>suffit</b> pour avoir \\(B\\) (être parisien suffit pour être français), et \\(B\\) est <b>nécessaire</b> pour \\(A\\) (on ne peut pas être parisien sans être français). Mais être français ne suffit pas pour être parisien.</p>
-            <p>Erreur classique : de \\(A\\Rightarrow B\\) et \\(B\\), on ne peut <b>pas</b> conclure \\(A\\) (un Lyonnais est français). De \\(A\\Rightarrow B\\) et \\(\\neg B\\), on conclut \\(\\neg A\\).</p>`,
+            <p>Erreur classique : de \\(A\\Rightarrow B\\) et \\(B\\), on ne peut <b>pas</b> conclure \\(A\\) (un Lyonnais est français). De \\(A\\Rightarrow B\\) et \\(\\overline{B}\\), on conclut \\(\\overline{A}\\).</p>`,
           ask: { q: 'Pour qu\'un entier soit divisible par 4, être pair est une condition :', items: [Ch('réponse', [['n', 'nécessaire mais pas suffisante'], ['s', 'suffisante mais pas nécessaire'], ['ns', 'nécessaire et suffisante']], 'n')], why: 'Divisible par 4 \\(\\Rightarrow\\) pair, donc « pair » est nécessaire ; mais 6 est pair sans être divisible par 4 : pas suffisante.' } },
         { h: 'Contraposée et absurde',
           body: `<p>« \\(n^2\\) pair \\(\\Rightarrow\\) \\(n\\) pair » est dur en direct (partir de \\(n^2 = 2k\\) ne mène nulle part). Sa contraposée est facile : « \\(n\\) impair \\(\\Rightarrow\\) \\(n^2\\) impair » : \\(n = 2k + 1\\) donne \\(n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1\\), impair.</p>
@@ -176,8 +176,8 @@
     const MORE = {
       conn: [
         { h: 'Exercice guidé : une table à trois colonnes',
-          body: `${guided}<p>Table de vérité de \\(F = (P\\Rightarrow Q)\\wedge\\neg Q\\). On ajoute une colonne par sous-formule, de l'intérieur vers l'extérieur :</p>
-            ${TT([['\\(P\\)', '\\(Q\\)', '\\(P\\Rightarrow Q\\)', '\\(\\neg Q\\)', '\\(F\\)'], ['0', '0', '1', '1', '?'], ['0', '1', '1', '0', '?'], ['1', '0', '0', '1', '?'], ['1', '1', '1', '0', '?']])}
+          body: `${guided}<p>Table de vérité de \\(F = (P\\Rightarrow Q)\\wedge\\overline{Q}\\). On ajoute une colonne par sous-formule, de l'intérieur vers l'extérieur :</p>
+            ${TT([['\\(P\\)', '\\(Q\\)', '\\(P\\Rightarrow Q\\)', '\\(\\overline{Q}\\)', '\\(F\\)'], ['0', '0', '1', '1', '?'], ['0', '1', '1', '0', '?'], ['1', '0', '0', '1', '?'], ['1', '1', '1', '0', '?']])}
             <p>La dernière colonne est le « et » des deux précédentes.</p>`,
           ask: { q: 'Colonne \\(F\\), lue de haut en bas, et nature de \\(F\\) :', items: [Ch('colonne \\(F\\)', [['a', '1 0 0 0'], ['b', '1 1 0 0'], ['c', '0 0 0 0']], 'a'), Ch('\\(F\\) est', [['t', 'une tautologie'], ['a', 'une antilogie'], ['n', 'neutre']], 'n')],
             why: '\\(1\\wedge1 = 1\\), \\(1\\wedge0 = 0\\), \\(0\\wedge1 = 0\\), \\(1\\wedge0 = 0\\) : colonne 1 0 0 0. Elle contient des 0 et des 1 : neutre. Remarque : \\(F\\) n\'est vraie que si \\(P\\) est fausse, c\'est le raisonnement « modus tollens ».' } }
@@ -185,9 +185,9 @@
       equiv: [
         { h: 'Montrer une équivalence sans table',
           body: `<p>Au lieu d'une table, on transforme pas à pas avec les lois connues. Montrons \\(P\\Rightarrow(Q\\Rightarrow R) \\equiv (P\\wedge Q)\\Rightarrow R\\) :</p>
-            <ol><li>\\(Q\\Rightarrow R \\equiv \\neg Q\\vee R\\), donc la gauche vaut \\(\\neg P\\vee(\\neg Q\\vee R)\\).</li><li>Le « ou » est associatif : \\((\\neg P\\vee\\neg Q)\\vee R\\).</li><li>De Morgan : \\(\\neg P\\vee\\neg Q \\equiv \\neg(P\\wedge Q)\\), donc on a \\(\\neg(P\\wedge Q)\\vee R \\equiv (P\\wedge Q)\\Rightarrow R\\).</li></ol>
+            <ol><li>\\(Q\\Rightarrow R \\equiv \\overline{Q}\\vee R\\), donc la gauche vaut \\(\\overline{P}\\vee(\\overline{Q}\\vee R)\\).</li><li>Le « ou » est associatif : \\((\\overline{P}\\vee\\overline{Q})\\vee R\\).</li><li>De Morgan : \\(\\overline{P}\\vee\\overline{Q} \\equiv \\overline{P\\wedge Q}\\), donc on a \\(\\overline{P\\wedge Q}\\vee R \\equiv (P\\wedge Q)\\Rightarrow R\\).</li></ol>
             <p>Chaque ligne cite une loi : c'est ce qui est noté au CC.</p>`,
-          ask: { q: 'La négation de \\((P\\wedge Q)\\Rightarrow R\\) est :', items: [Ch('réponse', [['a', '\\(P\\wedge Q\\wedge\\neg R\\)'], ['b', '\\((P\\wedge Q)\\Rightarrow\\neg R\\)'], ['c', '\\(\\neg P\\vee\\neg Q\\vee R\\)']], 'a')], why: '\\(\\neg(A\\Rightarrow B) \\equiv A\\wedge\\neg B\\) avec \\(A = P\\wedge Q\\) : \\(P\\wedge Q\\wedge\\neg R\\).' } }
+          ask: { q: 'La négation de \\((P\\wedge Q)\\Rightarrow R\\) est :', items: [Ch('réponse', [['a', '\\(P\\wedge Q\\wedge\\overline{R}\\)'], ['b', '\\((P\\wedge Q)\\Rightarrow\\overline{R}\\)'], ['c', '\\(\\overline{P}\\vee\\overline{Q}\\vee R\\)']], 'a')], why: '\\(\\overline{A\\Rightarrow B} \\equiv A\\wedge\\overline{B}\\) avec \\(A = P\\wedge Q\\) : \\(P\\wedge Q\\wedge\\overline{R}\\).' } }
       ],
       quant: [
         { h: 'Exercice guidé : traduire puis nier',
@@ -196,7 +196,7 @@
           ask: { q: 'La négation est :', items: [Ch('réponse', [['a', '\\(\\exists n\\in\\mathbb N,\\ u_{n+1} < u_n\\)'], ['b', '\\(\\forall n\\in\\mathbb N,\\ u_{n+1} < u_n\\)'], ['c', '\\(\\exists n\\in\\mathbb N,\\ u_{n+1} \\leq u_n\\)']], 'a')],
             why: '« Pas croissante » veut dire qu\'il y a au moins une descente, pas qu\'elle est décroissante : \\(\\exists n,\\ u_{n+1} < u_n\\).' } },
         { h: 'Deux quantificateurs : nier dans l\'ordre',
-          body: `<p>On nie de gauche à droite, chaque quantificateur change, l'ordre reste le même : \\(\\neg(\\forall x,\\ \\exists y,\\ P(x, y)) \\equiv \\exists x,\\ \\forall y,\\ \\neg P(x, y)\\).</p>
+          body: `<p>On nie de gauche à droite, chaque quantificateur change, l'ordre reste le même : \\(\\overline{\\forall x,\\ \\exists y,\\ P(x, y)} \\equiv \\exists x,\\ \\forall y,\\ \\overline{P(x, y)}\\).</p>
             <p>Exemple : « tout réel a un réel plus grand » \\(\\forall x,\\ \\exists y,\\ y > x\\). Sa négation : \\(\\exists x,\\ \\forall y,\\ y \\leq x\\) (« il existe un réel plus grand que tous »), qui est fausse. Une phrase et sa négation n'ont jamais la même valeur de vérité : c'est un bon moyen de vérifier.</p>`,
           ask: { q: 'Négation de \\(\\exists M\\in\\mathbb R,\\ \\forall x\\in\\mathbb R,\\ f(x)\\leq M\\) :', items: [Ch('réponse', [['a', '\\(\\forall M\\in\\mathbb R,\\ \\exists x\\in\\mathbb R,\\ f(x) > M\\)'], ['b', '\\(\\exists M\\in\\mathbb R,\\ \\forall x\\in\\mathbb R,\\ f(x) > M\\)'], ['c', '\\(\\forall x\\in\\mathbb R,\\ \\exists M\\in\\mathbb R,\\ f(x) > M\\)']], 'a')], why: 'Chaque quantificateur change, l\'ordre reste : « \\(f\\) n\'est pas majorée ».' } }
       ],

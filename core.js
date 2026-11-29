@@ -470,7 +470,7 @@
     const learnBtn = k => LS.button(k.id), lessonList = () => LS.list(), learned = k => LS.learned(k), lessonItem = qid => LS.item(qid);
 
     /* ---------- Onglets ---------- */
-    const TABS = ['home', 'path', 'cours', 'exos', 'blanc'];
+    const TABS = [...new Set(['home', 'path', 'cours', 'exos', 'blanc', ...Object.keys(cfg.views || {})])];
     function setTab(t) {
       if (cfg.EXAM && cfg.EXAM.running && t !== 'blanc') { toast('Un sujet blanc est en cours.'); t = 'blanc'; }
       if (cfg.VIEW !== t) SiteLog.add(id, { e: 'tab', v: t });

@@ -11,8 +11,9 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026112801"></script>
-<script src="../core.js?v=2026112901"></script>
-<script src="learn.js?v=2026112803"></script>
+<script src="../core.js?v=2026112902"></script>
+<script src="learn.js?v=2026112901"></script>
+<script src="rescousse.js?v=2026112901"></script>
 <script defer src="../account.js" data-lazy></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
 <style>
@@ -75,6 +76,54 @@ code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1p
 table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
 table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
 .hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+/* onglet À la rescousse */
+.tab.tab-sos{color:var(--warn);font-weight:600}
+.tab.tab-sos:hover{background:var(--warn-soft)}
+.tab.tab-sos[aria-current="page"]{background:var(--warn);color:#fff}
+.sos-banner{border-color:color-mix(in srgb,var(--warn) 42%,transparent);background:var(--warn-soft)}
+.rsom{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}
+.rsom button{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--sheet-2);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.rsom button:hover{border-color:var(--phys);background:var(--phys-soft)}
+.rsom .rnum{flex:none;width:24px;height:24px;border-radius:8px;background:var(--phys-soft);color:var(--phys);display:grid;place-items:center;font:700 12px/1 var(--sans)}
+.rsom strong{display:block;font:600 13.5px/1.25 var(--sans)}
+.rsom small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.rsearch{width:100%;max-width:420px;min-height:40px;padding:8px 13px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);font:14.5px/1.3 var(--sans)}
+.rsec{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.rsec>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px 22px;cursor:pointer;list-style:none}
+.rsec>summary::-webkit-details-marker{display:none}
+.rsec>summary::before{content:"▸";color:var(--muted);font-size:14px;transition:transform .15s}
+.rsec[open]>summary::before{transform:rotate(90deg)}
+.rsec-num{width:28px;height:28px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--sans)}
+.rsec-tit{flex:1;min-width:200px}
+.rsec-tit strong{display:block;font:600 19px/1.25 var(--serif)}
+.rsec-tit small{display:block;margin-top:3px;font:400 13.5px/1.4 var(--sans);color:var(--ink-2)}
+.rsec-prof{font:600 11.5px/1 var(--sans);padding:5px 10px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.rsec-body{padding:12px 26px 26px;border-top:1px solid var(--rule);font:16.5px/1.7 var(--serif);overflow-x:auto}
+.rsec-body .rlead{font:italic 17.5px/1.55 var(--serif);color:var(--ink-2);margin:4px 0 14px;padding-bottom:12px;border-bottom:1px dashed var(--rule)}
+.rsec-body h3{font:700 17.5px/1.3 var(--sans);margin:22px 0 8px;color:var(--ink)}
+.rsec-body h4{font:600 15.5px/1.3 var(--sans);margin:14px 0 6px;color:var(--ink-2)}
+.rsec-body p,.rsec-body ul,.rsec-body ol{margin-top:9px}
+.rsec-body ul,.rsec-body ol{padding-left:22px}
+.rsec-body li+li{margin-top:5px}
+.rsec-body .rsteps>li+li{margin-top:10px}
+.rformula{text-align:center;padding:10px 14px;margin:12px 0;border-radius:10px;background:var(--sheet-2);border:1px solid var(--rule)}
+.rbox{margin:14px 0;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule)}
+.rbox h5{font:700 11.5px/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:var(--ink-2)}
+.rbox.key{background:var(--phys-soft);border-color:color-mix(in srgb,var(--phys) 32%,transparent)}
+.rbox.key h5{color:var(--phys)}
+.rbox.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.rbox.warn h5{color:var(--warn)}
+.rbox.info{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 32%,transparent)}
+.rbox.info h5{color:var(--ok)}
+.rbox.ex-box{background:var(--sheet);border:1px solid var(--rule-strong);border-left:4px solid var(--phys)}
+.rbox.ex-box h5{color:var(--phys)}
+.rtbl-wrap{overflow-x:auto;margin:10px 0}
+.rtbl{width:100%;font-size:14.5px}
+.rtbl th{background:var(--sheet-2);font-weight:600}
+.rtbl td.rok{background:var(--ok-soft);color:var(--ok)}
+.rtbl td.rbad{background:var(--bad-soft);color:var(--bad)}
+.rsvg{display:block;width:100%;max-width:660px;height:auto;margin:14px auto}
+.rpractice{margin-top:20px;padding-top:14px;border-top:1px dashed var(--rule);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @media (max-width:760px){
   .card{padding:18px}
   .it{grid-template-columns:1fr}
@@ -82,6 +131,8 @@ table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:l
   .fb,.pv,.vh{grid-column:1}
   .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
   .fiche .body{padding:4px 16px 18px}
+  .rsec>summary{padding:14px 16px}
+  .rsec-body{padding:10px 16px 20px}
 }
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
 </style>
@@ -93,6 +144,7 @@ table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:l
     <button type="button" class="tab" data-tab="home">Accueil</button>
     <button type="button" class="tab" data-tab="path">Parcours</button>
     <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab tab-sos" data-tab="rescousse">À la rescousse</button>
     <button type="button" class="tab" data-tab="exos">Exos</button>
     <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
   </nav>
@@ -111,7 +163,7 @@ table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:l
 const E = SiteCore({ get ANN() { return ANN; }, id: 'ms1', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
   get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
   get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
-  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  views: { home: () => vHome(), cours: () => vCours(), rescousse: () => vRescousse(), exos: () => vExos(), blanc: () => vBlanc() },
   renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
   exam: () => examExos(EXAM.seed, EXAM.plan),
   examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
@@ -744,8 +796,8 @@ function exHTML(ex) {
 function renderEx() {
   const host = $('#exHost'); if (!host || !CUR) return;
   if (E.lessonGate(host)) return;
-  const k = CUR.k, s = skS(pst(), k.id);
-  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+  const k = CUR.k, s = skS(pst(), k.id), rId = (window.SITE_RESCOUSSE && window.SITE_RESCOUSSE.bySkill[k.id]) || 'symboles';
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-rescousse="${esc(rId)}" title="Explication complète depuis zéro">À la rescousse</button><button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
     + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
     + exHTML(CUR.ex);
   mathIn(host);
@@ -781,6 +833,7 @@ function vHome() {
   app.innerHTML = `<div><p class="eyebrow">MATH-S1 · A. Karfoul, M. Bauer</p><h1>Réussir le CC1 de maths</h1>
     <p class="lede">Le premier CC de MATH-S1 (${cc ? esc(dm(cc)) : 'date à confirmer'}, après le report du 6/11 ; 1 h 30, sans document ni calculatrice) porte sur la partie d'A. Karfoul et de M. Bauer : <b>logique</b> (tables de vérité, quantificateurs, raisonnements), <b>ensembles</b>, <b>applications</b>, <b>relations</b> et <b>dénombrement</b>. L'analyse de L. Albera (complexes, limites, DL, intégrales, suites) est pour le CC2 : elle a sa propre page, <a href="../maths-s1-analyse/">Maths S1 : analyse</a>.</p></div>
     <section class="card"><div class="count"><b>${days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>${jan ? 'Prochain CC de maths : partie analyse, voir la page Analyse' : 'CC de maths'} : ${esc(when)}</span></div></section>
+    <section class="card sos-banner"><div class="row"><div style="flex:1;min-width:240px"><h2>Tu bloques sur le cours ?</h2><p class="sub">Nouvel onglet <b>À la rescousse</b> : tout le programme de Maths S1 repris depuis zéro, en longueur et en détail — dictionnaire des symboles, schémas, exemples rédigés pas à pas, modèles de preuves pour la copie et pièges à éviter.</p></div><button type="button" class="btn btn-primary btn-lg" data-tab="rescousse">Ouvrir « À la rescousse »</button></div></section>
     <div class="grid2">
       <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées. Des tables de vérité au dénombrement, avec une progression qui s'adapte à tes résultats.</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
@@ -851,10 +904,43 @@ const FICHES = [
 ];
 function vCours(open) {
   app.innerHTML = `<div><p class="eyebrow">Logique, ensembles, applications, relations, dénombrement · CC1</p><h1>Le cours utile</h1><p class="lede">Les cours d'A. Karfoul et de M. Bauer condensés en 8 fiches : définitions, formules, méthodes et pièges. Chaque fiche dit à quel type d'exercice elle sert.</p></div>
+    <section class="card sos-banner"><div class="row"><p class="sub" style="margin:0;flex:1;min-width:220px"><b>Ces fiches vont trop vite ?</b> L'onglet <b>À la rescousse</b> explique chaque notion de zéro, avec des analogies, des schémas, des exemples détaillés ligne par ligne et les phrases exactes à rédiger au CC.</p><button type="button" class="btn btn-primary" data-tab="rescousse">Aller à la rescousse →</button></div></section>
     ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
     ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
   mathIn(app);
   if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+
+/* ---------- À la rescousse ---------- */
+function vRescousse(openId) {
+  const R = window.SITE_RESCOUSSE;
+  if (!R || !R.sections) { app.innerHTML = '<section class="card"><p>Guide introuvable.</p></section>'; return; }
+  const secs = R.sections;
+  app.innerHTML = `<div><p class="eyebrow">Guide complet · de zéro au CC1 · A. Karfoul &amp; M. Bauer</p><h1>À la rescousse</h1>
+    <p class="lede">Tout le cours de Maths S1 réexpliqué calmement, sans rien sauter : ce que veulent dire les symboles, <b>pourquoi</b> les formules marchent, des schémas pour voir, des exemples rédigés ligne par ligne et exactement quoi écrire sur ta copie.</p></div>
+    <section class="card">
+      <div class="row">
+        <input type="search" class="rsearch" id="rSearch" placeholder="Chercher un mot (ex. De Morgan, crible, bijection, sup, PPCM…)" aria-label="Filtrer les chapitres">
+        <span class="sp"></span>
+        <button type="button" class="btn" data-ract="openAll">Tout ouvrir</button>
+        <button type="button" class="btn btn-ghost" data-ract="closeAll">Tout fermer</button>
+      </div>
+      <div class="rsom">${secs.map(s => `<button type="button" data-rjump="${esc(s.id)}"><span class="rnum">${esc(s.num)}</span><span><strong>${esc(s.title)}</strong><small>${esc(s.prof)}</small></span></button>`).join('')}</div>
+    </section>
+    <div id="rList" style="display:grid;gap:16px">${secs.map((s, idx) => {
+      const isOpen = openId ? s.id === openId : idx <= 1;
+      const prat = (s.skills || []).map(kid => { const sk = skById(kid); return sk ? `<button type="button" class="btn" data-rgo="${esc(kid)}">S'entraîner : ${esc(sk.name)} →</button>` : ''; }).join('');
+      return `<details class="rsec" id="rsec-${esc(s.id)}" data-rid="${esc(s.id)}"${isOpen ? ' open' : ''}>
+        <summary><span class="rsec-num">${esc(s.num)}</span><span class="rsec-tit"><strong>${esc(s.title)}</strong><small>${esc(s.sub)}</small></span><span class="rsec-prof">${esc(s.prof)}</span></summary>
+        <div class="rsec-body">${s.html}${prat ? `<div class="rpractice"><span class="fine">Tu as compris ? Teste-toi direct dans le parcours :</span>${prat}</div>` : ''}</div>
+      </details>`;
+    }).join('')}</div>
+    <p class="fine" id="rEmpty" hidden>Aucun chapitre ne correspond à cette recherche.</p>`;
+  mathIn(app);
+  if (openId) {
+    const el = $('#rsec-' + openId);
+    if (el) { el.open = true; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
+  }
 }
 
 /* ---------- Sujet blanc ---------- */
@@ -994,6 +1080,13 @@ let saveT = 0;
 document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
   const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const rs = e.target.closest('[data-rescousse]'); if (rs) { setTab('rescousse'); vRescousse(rs.dataset.rescousse); return; }
+  const rj = e.target.closest('[data-rjump]');
+  if (rj) { const el = $('#rsec-' + rj.dataset.rjump); if (el) { el.hidden = false; el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  const ra = e.target.closest('[data-ract]');
+  if (ra) { $$('#rList .rsec').forEach(d => { d.open = ra.dataset.ract === 'openAll'; }); return; }
+  const rg = e.target.closest('[data-rgo]');
+  if (rg) { setTab('path'); startEx(skById(rg.dataset.rgo), { user: true }); renderPathTop(); renderMap(); return; }
   const go = e.target.closest('[data-go]');
   if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
   const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
@@ -1010,6 +1103,19 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target; if (!t.matches('input')) return;
+  if (t.id === 'rSearch') {
+    const q = t.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let shown = 0;
+    $$('#rList .rsec').forEach(d => {
+      const hay = (d.textContent || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const ok = !q || hay.includes(q);
+      d.hidden = !ok;
+      if (q && ok) d.open = true;
+      if (ok) shown++;
+    });
+    const em = $('#rEmpty'); if (em) em.hidden = shown > 0;
+    return;
+  }
   const id = t.dataset.id || t.name; if (!id) return;
   if (t.dataset.expr) preview(t);
   if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }

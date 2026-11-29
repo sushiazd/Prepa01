@@ -19,10 +19,11 @@
             <table class="t"><tr><th>\\(P\\)</th><th>\\(Q\\)</th><th>\\(P\\Rightarrow Q\\)</th></tr><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td><b>0</b></td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table>
             <p>Napoléon n'était pas chinois : l'hypothèse est fausse, donc l'implication est <b>vraie</b>.</p>`,
           ask: { q: 'Que vaut \\(P\\Rightarrow Q\\) quand \\(P\\) est vraie et \\(Q\\) fausse ?', items: [VF('\\(P\\Rightarrow Q\\)', '0')], why: 'C\'est la seule ligne où la promesse est trahie : 0.' } },
-        { h: 'Tautologie, antilogie',
-          body: `<p>Une formule à \\(n\\) variables a \\(2^n\\) lignes (chaque variable vaut 0 ou 1) : 4 lignes pour 2 variables, 8 pour 3. On ajoute une colonne par sous-formule, en partant de l'intérieur. Une formule vraie sur toutes les lignes est une <b>tautologie</b> ; fausse partout, une <b>antilogie</b> ; sinon elle est neutre.</p>
-            <p>Le « ou » mathématique est <b>inclusif</b> : \\(P\\vee Q\\) est vraie aussi quand les deux sont vraies.</p>`,
-          ask: { q: '\\(P\\vee\\overline{P}\\) est :', items: [Ch('réponse', [['t', 'une tautologie'], ['a', 'une antilogie'], ['n', 'neutre']], 't')], why: 'Si \\(P\\) est fausse, \\(\\overline{P}\\) est vraie : sur chaque ligne l\'une des deux est vraie. Toujours vraie.' } }
+        { h: 'Tautologie, antilogie, satisfaisable, falsifiable',
+          body: `<p>Une formule à \\(n\\) variables a \\(2^n\\) lignes (chaque variable vaut 0 ou 1) : 4 lignes pour 2 variables, 8 pour 3. On ajoute une colonne par sous-formule, en partant de l'intérieur. Le « ou » mathématique est <b>inclusif</b> : \\(P\\vee Q\\) est vraie aussi quand les deux sont vraies.</p>
+            <ul><li><b>Valide (tautologie)</b> : vraie sur <b>toutes</b> les lignes (que des 1).</li><li><b>Contradictoire (antilogie)</b> : fausse sur <b>toutes</b> les lignes (que des 0).</li><li><b>Satisfaisable</b> : au moins un 1 · <b>Falsifiable</b> : au moins un 0. Une formule neutre est à la fois satisfaisable et falsifiable.</li></ul>
+            <p><b>Sans table (format CC) :</b> pour savoir si \\(A\\Rightarrow B\\) est falsifiable, cherche des valeurs qui rendent \\(A = 1\\) et \\(B = 0\\) ; si tu en trouves, elle est falsifiable (donc non valide).</p>`,
+          ask: { q: '\\(P\\vee\\overline{P}\\) est :', items: [Ch('réponse', [['t', 'valide (tautologie)'], ['a', 'contradictoire (antilogie)'], ['n', 'neutre (satisfaisable et falsifiable)']], 't')], why: 'Si \\(P\\) est fausse, \\(\\overline{P}\\) est vraie : sur chaque ligne l\'une des deux est vraie. Elle est valide (et donc satisfaisable, non falsifiable).' } }
       ] },
 
       equiv: { title: 'Contraposée, réciproque, négation', meth: '\\(P\\Rightarrow Q \\equiv \\overline{Q}\\Rightarrow\\overline{P} \\equiv \\overline{P}\\vee Q\\) ; la réciproque \\(Q\\Rightarrow P\\) n\'est pas équivalente ; De Morgan échange \\(\\wedge\\) et \\(\\vee\\) ; \\(\\overline{P\\Rightarrow Q} \\equiv P\\wedge\\overline{Q}\\).', steps: [
@@ -58,7 +59,8 @@
           ask: { q: 'Pour qu\'un entier soit divisible par 4, être pair est une condition :', items: [Ch('réponse', [['n', 'nécessaire mais pas suffisante'], ['s', 'suffisante mais pas nécessaire'], ['ns', 'nécessaire et suffisante']], 'n')], why: 'Divisible par 4 \\(\\Rightarrow\\) pair, donc « pair » est nécessaire ; mais 6 est pair sans être divisible par 4 : pas suffisante.' } },
         { h: 'Contraposée et absurde',
           body: `<p>« \\(n^2\\) pair \\(\\Rightarrow\\) \\(n\\) pair » est dur en direct (partir de \\(n^2 = 2k\\) ne mène nulle part). Sa contraposée est facile : « \\(n\\) impair \\(\\Rightarrow\\) \\(n^2\\) impair » : \\(n = 2k + 1\\) donne \\(n^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1\\), impair.</p>
-            <p><b>Absurde</b> : on suppose le contraire de ce qu'on veut, et on arrive à une contradiction (exemple : \\(\\sqrt2\\notin\\mathbb Q\\)). <b>Contre-exemple</b> : pour montrer qu'un « pour tout » est faux, un seul cas suffit.</p>`,
+            <p><b>Absurde</b> : on suppose le contraire de ce qu'on veut, et on arrive à une contradiction (exemple : \\(\\sqrt2\\notin\\mathbb Q\\)). <b>Attention pour une implication \\(A\\Rightarrow B\\)</b> : sa négation est \\(A\\wedge\\overline{B}\\), donc par l'absurde on suppose <b>\\(A\\) vraie ET \\(B\\) fausse</b> (ex. pour \\(xy\\neq0 \\Rightarrow (x\\neq0\\text{ et }y\\neq0)\\), on suppose \\(xy\\neq0\\) et « \\(x=0\\) <b>ou</b> \\(y=0\\) »).</p>
+            <p><b>Contre-exemple</b> : pour montrer qu'un « pour tout » est faux, un seul cas suffit.</p>`,
           ask: { q: 'Pour montrer que « tout entier impair est premier » est faux, il suffit de :', items: [Ch('réponse', [['c', 'donner un contre-exemple, comme 9'], ['r', 'faire une récurrence'], ['a', 'raisonner par l\'absurde sur tous les entiers']], 'c')], why: '9 est impair et pas premier : la phrase est fausse.' } }
       ] },
 
@@ -83,6 +85,7 @@
         { h: 'Dedans ou dehors, pour chaque élément',
           guess: { q: 'Combien de parties a l\'ensemble \\(\\{a, b, c\\}\\) (en comptant \\(\\varnothing\\) et lui-même) ?', items: [Nn('|\\mathcal P(E)|', 8)] },
           body: `<p>Pour fabriquer une partie, on décide pour chaque élément : dedans ou dehors. 2 choix pour \\(a\\), 2 pour \\(b\\), 2 pour \\(c\\) : \\(2^3 = 8\\) parties, dont \\(\\varnothing\\) (tout dehors) et \\(E\\) (tout dedans). En général \\(|\\mathcal P(E)| = 2^{|E|}\\).</p>
+            <p><b>Piège \\(\\in\\) vs \\(\\subseteq\\) :</b> \\(a\\in\\{a,b\\}\\) (élément), mais \\(\\{a\\}\\subseteq\\{a,b\\}\\) (sous-ensemble) et \\(\\{a\\}\\in\\mathcal P(\\{a,b\\})\\). Ne confonds pas \\(\\varnothing\\) (0 élément) et \\(\\{\\varnothing\\}\\) (1 élément).</p>
             <p>\\(E\\times F\\) est l'ensemble des <b>couples</b> \\((x, y)\\) : \\(|E|\\) choix pour \\(x\\), \\(|F|\\) pour \\(y\\), donc \\(|E|\\times|F|\\). Les couples sont ordonnés : \\((1, 2)\\neq(2, 1)\\).</p>`,
           ask: { q: '\\(\\{\\{1\\}, \\{2, 3\\}, \\{4\\}\\}\\) est-elle une partition de \\(\\{1, 2, 3, 4\\}\\) ?', items: [Ch('réponse', [['o', 'oui'], ['n', 'non']], 'o')], why: 'Parties non vides, sans élément commun, et leur réunion donne tout l\'ensemble : c\'est une partition.' } }
       ] },
@@ -103,8 +106,9 @@
             <ul><li><b>injective</b> : jamais plus d'un (deux \\(x\\) différents ne tombent jamais au même endroit) ;</li><li><b>surjective</b> : toujours au moins un (tout \\(y\\) est atteint) ;</li><li><b>bijective</b> : toujours exactement un.</li></ul>
             <p>\\(x^2\\) sur \\(\\mathbb R\\to\\mathbb R\\) : \\(4\\) a deux antécédents (pas injective), \\(-1\\) n'en a aucun (pas surjective). Mais de \\(\\mathbb R_+\\) dans \\(\\mathbb R_+\\), elle est bijective : les ensembles font partie de la fonction.</p>`,
           ask: { q: '\\(f : \\mathbb R\\to\\mathbb R,\\ x\\mapsto 2x + 1\\) est :', items: [Ch('réponse', [['b', 'bijective'], ['i', 'injective seulement'], ['s', 'surjective seulement']], 'b')], why: 'Pour tout \\(y\\), \\(2x + 1 = y\\) a exactement une solution \\(x = \\dfrac{y - 1}{2}\\) : bijective.' } },
-        { h: 'Avec des ensembles finis',
-          body: `<p>Si \\(|E| = n\\) et \\(|F| = m\\) : une injection de \\(E\\) dans \\(F\\) n'est possible que si \\(n\\leq m\\) (pas assez de places sinon : principe des tiroirs), une surjection que si \\(n\\geq m\\). Il y a \\(m^n\\) applications en tout (\\(m\\) choix d'image pour chacun des \\(n\\) éléments).</p>`,
+        { h: 'Avec des ensembles finis… et infinis (dénombrabilité)',
+          body: `<p>Si \\(|E| = n\\) et \\(|F| = m\\) : une injection de \\(E\\) dans \\(F\\) n'est possible que si \\(n\\leq m\\) (pas assez de places sinon : principe des tiroirs), une surjection que si \\(n\\geq m\\). Il y a \\(m^n\\) applications en tout (\\(m\\) choix d'image pour chacun des \\(n\\) éléments), et \\(A_m^n\\) injections.</p>
+            <p><b>Ensembles infinis :</b> deux ensembles ont le même cardinal s'il existe une <b>bijection</b> entre eux. \\(\\mathbb N, \\mathbb N^*, \\{0, 2, 4, \\dots\\}, \\mathbb Z\\) et \\(\\mathbb Q\\) ont tous le même cardinal (ils sont <b>dénombrables</b> : on peut les lister). En revanche, \\(\\mathbb R\\) n'est <b>pas</b> dénombrable.</p>`,
           ask: { q: 'Combien d\'applications de \\(\\{1, 2, 3\\}\\) dans \\(\\{a, b\\}\\) ?', items: [Nn('\\text{nombre}', 8)], why: '2 choix d\'image pour chacun des 3 éléments : \\(2^3 = 8\\). Aucune n\'est injective (3 &gt; 2).' } }
       ] },
 

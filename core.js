@@ -292,22 +292,12 @@
     /* Sprint avant le CC (SiteSubjects.sprint : les 10 derniers jours). Le premier essai d'une compétence jamais
        travaillée est un test d'entrée au niveau 3 (celui du CC) : sans faute et sans indice, elle est validée d'office (pas besoin
        de 3 exercices pour ce qu'on sait déjà) ; raté, la leçon « Comprendre » passe avant l'exercice suivant. Les
-       révisions s'espacent (une toutes les 3 nouvelles compétences au lieu d'une sur 2). Avec cfg.spread (chapitres
-       indépendants), le parcours avance en largeur, chapitre le moins avancé d'abord : tout le programme est vu avant le CC. */
+       révisions s'espacent (une toutes les 3 nouvelles compétences au lieu d'une sur 2). Le parcours avance
+       toujours dans l'ordre, une compétence à la fois : la suivante seulement quand celle-ci est validée. */
     const sprint = () => window.SiteSubjects && SiteSubjects.sprint ? SiteSubjects.sprint(id) : null;
     // compétences au programme du prochain CC (cfg.scope, par ex. le CC1 d'ATO sur une partie du parcours) ; tout par défaut
     const scope = () => (cfg.scope && cfg.scope()) || cfg.SK;
-    const frontier = P => {
-      if (cfg.spread && sprint() != null) {
-        let best = null, bv = 2;
-        cfg.CH.forEach((c, ci) => {
-          const l = cfg.SK.filter(k => k.ch === ci), f = l.find(k => !isVal(skS(P, k.id))); if (!f) return;
-          const v = l.filter(k => isVal(skS(P, k.id))).length / l.length; if (v < bv) { bv = v; best = f; }
-        });
-        return best;
-      }
-      return cfg.SK.find(k => !isVal(skS(P, k.id))) || null;
-    };
+    const frontier = P => cfg.SK.find(k => !isVal(skS(P, k.id))) || null;
     // révision : une compétence validée dont la maîtrise est passée sous 60 % revient en priorité ; sinon, de temps
     // en temps, celle qui a le plus baissé
     function pickNext(P) {
@@ -510,7 +500,7 @@
     function sprintHTML(left) {
       const d = sprint(); if (d == null) return '';
       const per = Math.ceil(left / Math.max(1, d - 1));
-      return `<div style="margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--warn-soft)"><p class="sub" style="margin:0"><b>Sprint avant le CC · ${d ? 'J−' + d : 'jour J'}.</b> ${left ? `${left} compétence${left > 1 ? 's' : ''} à valider : environ <b>${per} par jour</b> pour finir la veille.` : 'Tout est validé.'} Premier exercice de chaque compétence = test d'entrée : sans faute, elle est validée d'office.${cfg.spread ? ' Le parcours passe d\'un chapitre à l\'autre : tout le programme est vu avant le CC.' : ''} ${d <= 2 || !left ? '<b>C\'est le moment du sujet blanc.</b>' : 'Sujet blanc en conditions réelles à J−2.'}</p>
+      return `<div style="margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--warn-soft)"><p class="sub" style="margin:0"><b>Sprint avant le CC · ${d ? 'J−' + d : 'jour J'}.</b> ${left ? `${left} compétence${left > 1 ? 's' : ''} à valider : environ <b>${per} par jour</b> pour finir la veille.` : 'Tout est validé.'} Premier exercice de chaque compétence = test d'entrée : sans faute, elle est validée d'office.${d <= 2 || !left ? '<b>C\'est le moment du sujet blanc.</b>' : 'Sujet blanc en conditions réelles à J−2.'}</p>
         ${d <= 2 || !left ? '<div class="row" style="margin-top:10px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div>' : ''}</div>`;
     }
     function renderMap() {

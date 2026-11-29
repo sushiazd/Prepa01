@@ -67,7 +67,14 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .tool p{color:var(--ink-2);font-size:14px;line-height:1.5}
 .tool .when{position:absolute;top:18px;right:18px;height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;background:var(--sheet-2);border:1px solid var(--rule);font:600 12px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
 .tool.near .when{background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
-.tool.past{opacity:.55}
+.tool.past{opacity:.82}
+.tool.past:hover{opacity:1}
+.past-sec{margin-top:44px;padding-top:28px;border-top:1px solid var(--rule)}
+.past-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.past-head h2{font:600 clamp(22px,3vw,28px)/1.15 var(--serif);letter-spacing:-.01em}
+.past-count{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--sheet-2);border:1px solid var(--rule);font:600 12.5px/1 var(--sans);color:var(--muted)}
+.past-sub{color:var(--ink-2);font-size:14.5px;margin-top:6px}
+.past-sec .grid{margin-top:20px}
 @media (max-width:1100px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:860px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:560px){ .grid{grid-template-columns:1fr} }
@@ -323,6 +330,14 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
       <p>Les prochains contrôles viendront s'ajouter ici.</p>
     </div>
   </div>
+  <section class="past-sec" id="pastSec" hidden aria-labelledby="pastTitle">
+    <div class="past-head">
+      <h2 id="pastTitle">Parcours passés</h2>
+      <span class="past-count" id="pastCount"></span>
+    </div>
+    <p class="past-sub">Les contrôles déjà passés restent toujours accessibles ici pour revoir le cours, refaire les exercices ou t'entraîner.</p>
+    <div class="grid" id="pastGrid"></div>
+  </section>
   </div>
 
   <section class="acc fb" id="suggestion" aria-labelledby="fbTitle">
@@ -423,14 +438,15 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
   }
 
   /* ---------- Cartes des contrôles : une case par CC, du plus proche au plus lointain ---------- */
-  // dates : subjects.js (emploi du temps, sinon dates de secours ; aucune date → « date à confirmer »). Une page qui
-  // prépare deux CC a deux cases (data-n : CC1, CC2) ; la case d'un CC passé disparaît tant que l'autre est à venir.
-  // À date égale, l'ordre de la page ; les CC passés à la fin
+  // dates : subjects.js (emploi du temps, sinon dates de secours ; aucune date → « date à confirmer »).
+  // Les CC ne disparaissent jamais : ceux dont le créneau est passé (3 h après le début du CC, pas à minuit)
+  // descendent dans la section « Parcours passés » tout en bas de l'accueil, toujours cliquables.
   function orderTools() {
-    const grid = document.querySelector('#vRev .grid'); if (!grid) return;
+    const grid = document.querySelector('#vRev > .grid'), pastSec = document.getElementById('pastSec'), pastGrid = document.getElementById('pastGrid'), pastCount = document.getElementById('pastCount');
+    if (!grid) return;
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
     const dm = ts => new Date(ts).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }).split('/').slice(0, 2).map(Number).join('/');   // « 5/11 »
-    const cards = [...grid.querySelectorAll('a.tool[data-s]')].map((el, i) => {
+    const cards = [...document.querySelectorAll('#vRev a.tool[data-s]')].map((el, i) => {
       const id = el.dataset.s, cn = +el.dataset.n || 0;
       const n = cn ? SiteSubjects.slot(id, cn) : SiteSubjects.next(id);
       if (!n) return { el, id, i, rank: 1, ts: 0 };
@@ -440,10 +456,12 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
     });
     cards.sort((a, b) => (a.rank - b.rank) || (a.rank === 2 ? b.ts - a.ts : a.ts - b.ts) || (a.i - b.i));
     const anchor = grid.querySelector('.tool.soon');
+    let nPast = 0;
     cards.forEach(c => {
       const { el, rank, ts, past, tbc } = c;
-      grid.insertBefore(el, anchor);
-      el.hidden = !!past && cards.some(o => o.id === c.id && o !== c && !o.past);
+      el.hidden = false;
+      if (past && pastGrid) { pastGrid.appendChild(el); nPast++; }
+      else grid.insertBefore(el, anchor);
       let w = el.querySelector('.when'); if (!w) { w = document.createElement('span'); w.className = 'when'; el.prepend(w); }
       const k = el.querySelector('.kind[data-kind]');
       if (rank === 1 || tbc) {
@@ -456,8 +474,9 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
       const d = Math.round((day - t0) / 864e5);
       w.textContent = past ? 'passé · ' + dm(ts) : d <= 0 ? 'aujourd\'hui' : d === 1 ? 'demain · ' + dm(ts) : `J−${d} · ${dm(ts)}`;
       if (k) k.textContent = k.dataset.kind;
-      el.classList.toggle('past', past); el.classList.toggle('near', !past && d <= 7);
+      el.classList.toggle('past', !!past); el.classList.toggle('near', !past && d <= 7);
     });
+    if (pastSec) { pastSec.hidden = nPast === 0; if (pastCount) pastCount.textContent = String(nPast); }
   }
   renderMeta();
 

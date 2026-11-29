@@ -156,13 +156,23 @@ function parseNum(raw, unit) {
   const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
   if (!s) return { err: '' };
   const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
-  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
-  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
-  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
-  if (!u) return { v };
-  const f = (UN[unit] || {})[u];
-  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
-  return { v: v * f };
+  if (m) {
+    const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+    const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+    if (!u) return { v };
+    if (unit) {
+      const f = (UN[unit] || {})[u];
+      if (f === undefined) return { err: 'unité attendue : ' + unit };
+      return { v: v * f };
+    }
+  }
+  if (!unit) {
+    for (const std of [false, true]) {
+      const P = parseF(raw, [], std);
+      if (P.err === undefined) { const v = evF(P.ast, {}); if (isFinite(v)) return { v }; }
+    }
+  }
+  return { err: unit ? 'écris un nombre (ex : 2,5 ou 4,2e-3), éventuellement suivi de l\'unité' : 'écris un nombre ou un calcul (ex : 2,5, 6!, 1/3!)' };
 }
 
 /* ---------- formules littérales ---------- */
@@ -170,6 +180,7 @@ function parseNum(raw, unit) {
 const VD = { x: ['x', .3, .9], n: ['n', 3, 12, [], 'int'], c: ['c', -1, 1], i: ['i', 0, 0] };
 const FUNCS = { arctan: Math.atan, atan: Math.atan, sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
 const FTEX = { arctan: '\\arctan', atan: '\\arctan', sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function factVal(x) { if (!isFinite(x) || x < 0 || x > 170 || Math.abs(x - Math.round(x)) > 1e-9) return NaN; let p = 1; for (let i = 2, n = Math.round(x); i <= n; i++) p *= i; return p; }
 function parseF(src, vars, std) {
   let s = String(src);
   if (s.includes('=')) s = s.split('=').pop();
@@ -189,7 +200,7 @@ function parseF(src, vars, std) {
   while (i < s.length) {
     const ch = s[i];
     if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
-    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    if ('+-*/^()!'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
     const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
     if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
     toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: c[1] });
@@ -209,7 +220,8 @@ function parseF(src, vars, std) {
   }
   function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
   function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
-  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function power() { let a = post(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function post() { let a = atom(); while (peek() && peek().t === '!') { p++; a = { t: 'fact', a }; } return a; }
   function atom() {
     const k = toks[p++]; if (!k) throw 'formule incomplète';
     if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
@@ -228,6 +240,7 @@ function evF(n, v) {
     case 'var': return v[n.n];
     case 'pi': return Math.PI; case 'ec': return Math.E;
     case 'neg': return -evF(n.a, v);
+    case 'fact': return factVal(evF(n.a, v));
     case 'fn': return FUNCS[n.f](evF(n.a, v));
     default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
   }
@@ -240,6 +253,7 @@ function texF(n) {
     case 'var': return VD[n.n][0];
     case 'pi': return '\\pi'; case 'ec': return 'e';
     case 'neg': return '-' + wrap(n.a);
+    case 'fact': return (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' || n.a.t === 'fact' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '!';
     case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
     default:
       if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
@@ -305,6 +319,7 @@ function evC(n) {
     case 'num': return [n.v, 0]; case 'pi': return [Math.PI, 0]; case 'ec': return [Math.E, 0];
     case 'var': return n.n === 'i' ? [0, 1] : [NaN, NaN];
     case 'neg': { const a = evC(n.a); return [-a[0], -a[1]]; }
+    case 'fact': { const a = evC(n.a); return Math.abs(a[1]) > 1e-12 ? [NaN, NaN] : [factVal(a[0]), 0]; }
     case 'fn': { const a = evC(n.a); if (n.f === 'exp') { const r = Math.exp(a[0]); return [r * Math.cos(a[1]), r * Math.sin(a[1])]; } if (Math.abs(a[1]) > 1e-12) return [NaN, NaN]; return [FUNCS[n.f](a[0]), 0]; }
     default: { const a = evC(n.a), b = evC(n.b);
       if (n.op === '+') return [a[0] + b[0], a[1] + b[1]]; if (n.op === '-') return [a[0] - b[0], a[1] - b[1]]; if (n.op === '/') return cDiv(a, b);

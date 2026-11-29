@@ -9209,7 +9209,9 @@ function pdjParse(src) {
     i += m[1].length;
     return m[1] in CST ? CST[m[1]] : FN[m[1]](power());      // ln 2, ln(2), √3
   }
-  function power() { const b = atom(); if (s[i] === '^') { i++; return Math.pow(b, unary()); } return b; }
+  function factV(x) { if (!isFinite(x) || x < 0 || x > 170 || Math.abs(x - Math.round(x)) > 1e-9) fail(); let p = 1; for (let k = 2, n = Math.round(x); k <= n; k++) p *= k; return p; }
+  function post() { let v = atom(); while (s[i] === '!') { i++; v = factV(v); } return v; }
+  function power() { const b = post(); if (s[i] === '^') { i++; return Math.pow(b, unary()); } return b; }
   function unary() { if (s[i] === '-') { i++; return -unary(); } if (s[i] === '+') { i++; return unary(); } return power(); }
   function term() {
     let v = unary();

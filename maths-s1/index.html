@@ -156,20 +156,31 @@ function parseNum(raw, unit) {
   const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
   if (!s) return { err: '' };
   const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
-  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
-  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
-  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
-  if (!u) return { v };
-  const f = (UN[unit] || {})[u];
-  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
-  return { v: v * f };
+  if (m) {
+    const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+    const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+    if (!u) return { v };
+    if (unit) {
+      const f = (UN[unit] || {})[u];
+      if (f === undefined) return { err: 'unité attendue : ' + unit };
+      return { v: v * f };
+    }
+  }
+  if (!unit) {
+    for (const std of [false, true]) {
+      const P = parseF(raw, [], std);
+      if (P.err === undefined) { const v = evF(P.ast, {}); if (isFinite(v)) return { v }; }
+    }
+  }
+  return { err: unit ? 'écris un nombre (ex : 2,5 ou 4,2e-3), éventuellement suivi de l\'unité' : 'écris un nombre ou un calcul (ex : 720, 6!, 19^4, 6!/(3!*2!))' };
 }
 
 /* ---------- formules littérales ---------- */
 // nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
-const VD = { x: ['x', .3, 2], n: ['n', 5, 12] };
+const VD = { x: ['x', .3, 2], n: ['n', 5, 12, [], 'int'] };
 const FUNCS = { sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
 const FTEX = { sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function factVal(x) { if (!isFinite(x) || x < 0 || x > 170 || Math.abs(x - Math.round(x)) > 1e-9) return NaN; let p = 1; for (let i = 2, n = Math.round(x); i <= n; i++) p *= i; return p; }
 function parseF(src, vars, std) {
   let s = String(src);
   if (s.includes('=')) s = s.split('=').pop();
@@ -188,7 +199,7 @@ function parseF(src, vars, std) {
   while (i < s.length) {
     const ch = s[i];
     if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
-    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    if ('+-*/^()!'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
     const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
     if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
     toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: 'pi' });
@@ -208,7 +219,8 @@ function parseF(src, vars, std) {
   }
   function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
   function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
-  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function power() { let a = post(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function post() { let a = atom(); while (peek() && peek().t === '!') { p++; a = { t: 'fact', a }; } return a; }
   function atom() {
     const k = toks[p++]; if (!k) throw 'formule incomplète';
     if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
@@ -227,6 +239,7 @@ function evF(n, v) {
     case 'var': return v[n.n];
     case 'pi': return Math.PI;
     case 'neg': return -evF(n.a, v);
+    case 'fact': return factVal(evF(n.a, v));
     case 'fn': return FUNCS[n.f](evF(n.a, v));
     default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
   }
@@ -239,6 +252,7 @@ function texF(n) {
     case 'var': return VD[n.n][0];
     case 'pi': return '\\pi';
     case 'neg': return '-' + wrap(n.a);
+    case 'fact': return (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' || n.a.t === 'fact' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '!';
     case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
     default:
       if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
@@ -251,8 +265,8 @@ function texF(n) {
 function checkExpr1(P, it) {
   if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
   let ok = true, opp = true;
-  for (let t = 0; t < 8; t++) {
-    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[1] + Math.random() * (d[2] - d[1]); });
+  for (let t = 0, gd = 0; t < 8 && gd < 80; t++, gd++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[4] === 'int' ? Math.round(d[1] + Math.random() * (d[2] - d[1])) : d[1] + Math.random() * (d[2] - d[1]); });
     const r = it.ref(v), u = evF(P.ast, v);
     if (!isFinite(r)) { t--; continue; }
     if (!isFinite(u)) { ok = opp = false; break; }
@@ -678,7 +692,7 @@ function itemHTML(it, id, val) {
   if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
   const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
   if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
-  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" ${it.type === 'num' ? 'inputmode="decimal" ' : ''}autocomplete="off" spellcheck="false" placeholder="${PH[it.type] || 'valeur'}" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${PH[it.type] || 'valeur ou calcul (ex. 6!)'}" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
 }
 const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
 function preview(inp) {

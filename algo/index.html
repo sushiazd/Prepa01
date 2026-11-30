@@ -10,6 +10,7 @@
 <script src="../subjects.js?v=2026112801"></script>
 <script src="../core.js?v=2026112901"></script>
 <script src="learn.js?v=2026112201"></script>
+<script src="antiseche.js?v=2026113001"></script>
 <script defer src="../account.js" data-lazy></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
 <style>
@@ -101,6 +102,7 @@ code,pre,.mono,.it-lab,.ch,textarea,input,.tests{font-variant-ligatures:none;fon
     <button type="button" class="tab" data-tab="cours">Cours</button>
     <button type="button" class="tab" data-tab="exos">Exos</button>
     <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+    <button type="button" class="tab" data-tab="anti">Antisèche</button>
   </nav>
   <span class="clock" id="clock" hidden></span>
   <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
@@ -117,7 +119,7 @@ code,pre,.mono,.it-lab,.ch,textarea,input,.tests{font-variant-ligatures:none;fon
 const E = SiteCore({ id: 'algo', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: checkSync, valOf, fbHTML }; }, get DUR() { return DUR; },
   get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
   get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
-  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc(), anti: () => vAnti() },
   renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
   exam: () => examExos(EXAM.seed, EXAM.plan), answerText: it => it.type === 'val' ? pyRepr(it.exp) : it.type === 'out' ? (it.exp === ERR ? "Erreur (le programme s’arrête)" : it.exp) : it.type === 'code' ? 'une fonction qui passe ces tests : ' + it.tests.map(t => t[0] + ' → ' + t[1]).join(' ; ') + '\n    Exemple de solution :\n' + it.sol : null,
   examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
@@ -1225,7 +1227,9 @@ function vHome2() {
       <section class="card"><h2>Sujet blanc du DS 2 (1 h 30)</h2><p class="sub">Récursivité (lire et écrire), graphes, piles et parcours, Dijkstra, terminaison : noté sur 20, fonctions testées en vrai Python. ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
-    <section class="card"><h2>Ce qui tombe sûrement</h2><ul class="sub" style="margin:8px 0 0 20px"><li><b>Écrire une fonction récursive</b> : cas de base, appel sur un problème plus petit, et justifier qu'elle termine.</li><li><b>Passer d'une représentation à l'autre</b> : liste des arcs, matrice d'adjacence, listes d'adjacence.</li><li><b>Dérouler un parcours</b> à la main (ordre de visite, avec la file ou la pile) et le coder avec les primitives du cours.</li><li><b>Dijkstra à la main</b> : le tableau dist / pred, puis le chemin en remontant les prédécesseurs.</li><li><b>Prouver la terminaison</b> d'une boucle while avec un variant, et la correction avec un invariant.</li></ul><p class="sub" style="margin-top:8px">Pas d'annales : les exercices reprennent les slides et le poly. Le DS est sur papier : écris aussi tes fonctions à la main.</p></section>`;
+    <section class="card"><h2>Ce qui tombe sûrement</h2><ul class="sub" style="margin:8px 0 0 20px"><li><b>Écrire une fonction récursive</b> : cas de base, appel sur un problème plus petit, et justifier qu'elle termine.</li><li><b>Passer d'une représentation à l'autre</b> : liste des arcs, matrice d'adjacence, listes d'adjacence.</li><li><b>Dérouler un parcours</b> à la main (ordre de visite, avec la file ou la pile) et le coder avec les primitives du cours.</li><li><b>Dijkstra à la main</b> : le tableau dist / pred, puis le chemin en remontant les prédécesseurs.</li><li><b>Prouver la terminaison</b> d'une boucle while avec un variant, et la correction avec un invariant.</li></ul><p class="sub" style="margin-top:8px">Pas d'annales : les exercices reprennent les slides et le poly. Le DS est sur papier : écris aussi tes fonctions à la main.</p></section>
+    <section class="card"><h2>Une feuille A4 autorisée</h2><p class="sub">L'onglet Antisèche propose la feuille A4 recto verso du DS 1 (chapitres 1 à 4), à imprimer ou en PDF.</p>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="anti">Voir l'antisèche</button></div></section>`;
 }
 function vHome1() {
   const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, ds = nextDS();
@@ -1246,6 +1250,8 @@ function vHome1() {
       <section class="card"><h2>Sujet blanc (1 h 30)</h2><p class="sub">Au format de l'an dernier, noté sur 20 : QCM à points négatifs, minimum/maximum, fusion, suite, dictionnaires, avec la complexité de tes fonctions, testées automatiquement. ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
+    <section class="card"><h2>Une feuille A4 autorisée</h2><p class="sub">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. L'onglet Antisèche en propose une, au format du DS : pièges du QCM, listes et dictionnaires, complexité, modèles de code.</p>
+      <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="anti">Voir l'antisèche</button></div></section>
     <section class="card"><h2>Pas d'annales sur Moodle</h2><p class="sub">Le prof n'a pas mis de DS des années précédentes : seul le souvenir ci-dessus. Les autres exercices reprennent les trois formes du poly de TD (TD 1 à 3) : « donner le type et la valeur », « que calcule / qu'affiche ce programme », « écrire une fonction qui… ». Les fonctions à écrire sont testées ici avec du vrai Python, mais le DS est sur papier : entraîne-toi aussi à les écrire à la main, sans ordinateur.</p></section>`;
 }
 let FREE = { id: 'types', d: 0 };
@@ -1386,6 +1392,22 @@ function vCours(open) {
   if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
 }
 
+/* ---------- Antisèche : la feuille A4 recto verso autorisée au DS 1 (contenu dans antiseche.js) ---------- */
+function vAnti() {
+  const A = window.ALGO_ANTI;
+  if (!A) { app.innerHTML = '<section class="card"><h2>Antisèche indisponible</h2><p class="sub">Le fichier de la feuille ne s\'est pas chargé : recharge la page.</p></section>'; return; }
+  if (!$('#antiCss')) {   // styles et polices condensées de la feuille, chargés à la première ouverture de l'onglet
+    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap">');
+    const st = document.createElement('style'); st.id = 'antiCss'; st.textContent = A.css; document.head.appendChild(st);
+  }
+  app.innerHTML = `<div><p class="eyebrow">Feuille autorisée · A4 recto verso · DS 1</p><h1>Antisèche</h1>
+    <p class="lede">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. Celle-ci couvre les chapitres 1 à 4 au format du DS de l'an dernier : le recto sur ce que fait vraiment Python (pièges du QCM, erreurs, listes, copies, chaînes, dictionnaires), le verso sur la complexité, la méthode et les modèles de code (min/max, fusion, dichotomie, suites, dictionnaires). Chaque valeur et chaque modèle ont été vérifiés dans Python.</p>
+    ${CCN === 2 ? '<p class="sub" style="margin-top:10px">Cette feuille est celle du DS 1. Pour le DS 2, il faudra y ajouter la récursivité, les graphes, les piles et files, Dijkstra et les preuves.</p>' : ''}
+    <p class="sub" style="margin-top:10px">Demande au prof si elle doit être <b>écrite à la main</b>. Si oui, recopie-la : c'est aussi une très bonne révision. Le texte imprimé est petit (environ 7 pt) : garde en priorité ce qui te sert.</p>
+    <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-act="antiPrint">Imprimer</button><a class="btn" href="antiseche-ds1.pdf" download="Antiseche-Algo-DS1.pdf">Télécharger le PDF</a></div></div>
+    <div id="antiSheet" class="anti">${A.html}</div>`;
+}
+
 /* ---------- Sujet blanc ---------- */
 let EXAM = null;
 const DUR = 5400;
@@ -1467,6 +1489,7 @@ document.addEventListener('click', e => {
   else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
   else if (act === 'exam' || act === 'examPoly') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false, cc: act === 'examPoly' ? 1 : CCN }; if (act === 'examPoly') EXAM.fmt = 'poly'; ls.set(EK, EXAM); renderExam(); }
   else if (act === 'submit') submitExam(false);
+  else if (act === 'antiPrint') window.print();
   else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
 });
 document.addEventListener('input', e => {

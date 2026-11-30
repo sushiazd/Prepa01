@@ -66,26 +66,13 @@ window.ALGO_ANTI = {
   html: String.raw`
   <!-- ============================ RECTO ============================ -->
   <section class="sheet" aria-label="Recto">
-    <div class="face"><b>ALGO · CC1 · RECTO · Ex. 1 : le QCM à points négatifs</b><span>Ciblée sur le CC de l'an dernier · ch. 1 à 4 · P. Rannou</span></div>
+    <div class="face"><b>ALGO · CC1 · RECTO · QCM à points négatifs : les pièges de Python</b><span>Ch. 1 à 4 · P. Rannou</span></div>
     <div class="cols">
 
-      <div class="blk">
-        <h2>Le sujet de l'an dernier</h2>
-        <p>D'après un étudiant qui l'a passé (le prof ne rend pas les copies, il change peu) :</p>
-        <div class="tbl"><table>
-          <tr><td>Ex. 1</td><td><b>QCM à points négatifs</b> : chaîne + entier, <code>tab1[tab2[i]]</code>… → <b>recto</b></td></tr>
-          <tr><td>Ex. 2</td><td><b>minimum ou maximum</b> (l'exo bateau) → verso</td></tr>
-          <tr><td>Ex. 3</td><td><b>fusionner deux tableaux triés</b> → verso</td></tr>
-          <tr><td>Ex. 4</td><td>une <b>suite</b> à programmer → verso</td></tr>
-          <tr><td>Ex. 5</td><td><b>dictionnaires</b>, un peu plus dur → verso</td></tr>
-          <tr><td>+</td><td>« <b>donner la complexité</b> de ton programme » → verso</td></tr>
-        </table></div>
-        <p>« Simple si tu sais faire les exos du poly : <b>lis bien les consignes</b> et fais gaffe au QCM. »</p>
-      </div>
 
       <div class="blk">
         <h2>Répondre ou laisser vide ?</h2>
-        <p>Barème probable : <b>+1</b> juste, <b>−0,5</b> faux, <b>0</b> sans réponse (vérifier la consigne).</p>
+        <p>Barème : <b>+1</b> juste, <b>−0,5</b> faux, <b>0</b> sans réponse (vérifier la consigne).</p>
         <ul>
           <li>Sûr → répondre. Hésitation entre <b>2</b> : ½ − ½ × 0,5 = <b>+0,25</b> → répondre.</li>
           <li>Au hasard parmi 4 : ¼ − ¾ × 0,5 = <b>−0,125</b> → <b>laisser vide</b>.</li>
@@ -94,7 +81,7 @@ window.ALGO_ANTI = {
       </div>
 
       <div class="blk">
-        <h2>Q. chaîne + entier (tombée l'an dernier)</h2>
+        <h2>Q. chaîne + entier</h2>
         <p>Avec <code>x = '7'</code> (une chaîne) et <code>y = 3</code> (un entier) :</p>
         <div class="tbl"><table>
           <tr><td><code>print(x + y)</code></td><td><span class="x">Erreur (TypeError)</span></td></tr>
@@ -110,7 +97,7 @@ window.ALGO_ANTI = {
       </div>
 
       <div class="blk">
-        <h2>Q. t1[t2[i]] (tombée l'an dernier)</h2>
+        <h2>Q. t1[t2[i]]</h2>
 <pre><code>t1 = [12, 17, 23, 31, 38]
 t2 = [3, 0, 4, 1]</code></pre>
         <div class="tbl"><table>
@@ -240,7 +227,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
 
   <!-- ============================ VERSO ============================ -->
   <section class="sheet" aria-label="Verso">
-    <div class="face"><b>ALGO · CC1 · VERSO · Ex. 2 à 5 : les fonctions à écrire et leur complexité</b><span>Les variantes probables de chaque exercice de l'an dernier</span></div>
+    <div class="face"><b>ALGO · CC1 · VERSO · Fonctions à écrire et complexité</b><span>Modèles et variantes, vérifiés dans Python</span></div>
     <div class="cols">
 
       <div class="blk">
@@ -254,7 +241,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk split">
-        <h2>Ex. 2 · Minimum / maximum</h2>
+        <h2>Minimum / maximum</h2>
 <pre><code>def minimum(t):         <span class="c"># sans min</span>
     m = t[0]            <span class="c"># PAS 0 : négatifs</span>
     for x in t:
@@ -307,7 +294,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk split">
-        <h2>Ex. 3 · Fusionner deux tableaux triés</h2>
+        <h2>Fusionner deux tableaux triés</h2>
 <pre><code>def fusion(t1, t2):
     res = []
     i = 0
@@ -367,7 +354,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk split">
-        <h2>Ex. 4 · Suites</h2>
+        <h2>Suites</h2>
         <h3>u₀ = 2, uₙ₊₁ = 3uₙ − 1</h3>
 <pre><code>def u(n):
     v = 2               <span class="c"># u0</span>
@@ -424,7 +411,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk split">
-        <h2>Ex. 5 · Dictionnaires, un cran plus dur</h2>
+        <h2>Dictionnaires</h2>
         <h3>Le schéma de base : compter</h3>
 <pre><code>def compte(t):
     d = {}

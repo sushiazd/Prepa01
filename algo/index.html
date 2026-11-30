@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<script src="../subjects.js?v=2026112801"></script>
+<script src="../subjects.js?v=2026113002"></script>
 <script src="../core.js?v=2026112901"></script>
-<script src="learn.js?v=2026112201"></script>
-<script src="antiseche.js?v=2026113001"></script>
+<script src="learn.js?v=2026113002"></script>
+<script src="antiseche.js?v=2026113002"></script>
 <script defer src="../account.js" data-lazy></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
 <style>
@@ -95,7 +95,7 @@ code,pre,.mono,.it-lab,.ch,textarea,input,.tests{font-variant-ligatures:none;fon
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">&gt;_</span><div><strong>Algorithmique</strong><small>Révisions du DS</small></div></a>
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">&gt;_</span><div><strong>Algorithmique</strong><small>Révisions du CC</small></div></a>
   <nav class="tabs" id="tabs" aria-label="Sections">
     <button type="button" class="tab" data-tab="home">Accueil</button>
     <button type="button" class="tab" data-tab="path">Parcours</button>
@@ -400,7 +400,7 @@ const CODE = [
   [2, 'mat', 'somme_diagonale', 'somme_diagonale(m)', 'reçoit une matrice carrée m et renvoie la somme des éléments de sa diagonale m[0][0], m[1][1], …', [['somme_diagonale([[1, 2], [3, 4]])', '5'], ['somme_diagonale([[5]])', '5'], ['somme_diagonale([[1, 0, 0], [0, 2, 0], [0, 0, 3]])', '6']], 'def somme_diagonale(m):\n    s = 0\n    for i in range(len(m)):\n        s = s + m[i][i]\n    return s'],
   [2, 'mat', 'transposee', 'transposee(m)', 'renvoie une NOUVELLE matrice dont les lignes sont les colonnes de m.', [['transposee([[1, 2, 3], [4, 5, 6]])', '[[1, 4], [2, 5], [3, 6]]'], ['transposee([[7]])', '[[7]]']], 'def transposee(m):\n    t = []\n    for j in range(len(m[0])):\n        col = []\n        for i in range(len(m)):\n            col.append(m[i][j])\n        t.append(col)\n    return t'],
   [2, 'dicho', 'appartient_trie', 'appartient_trie(t, x)', 'renvoie True si x est dans la liste t, triée par ordre croissant, par recherche dichotomique (sans in) : on compare x à l\'élément du milieu et on ne garde que la bonne moitié.', [['appartient_trie([1, 3, 5, 8, 13], 8)', 'True'], ['appartient_trie([1, 3, 5, 8, 13], 4)', 'False'], ['appartient_trie([], 3)', 'False'], ['appartient_trie([2], 2)', 'True'], ['appartient_trie(list(range(0, 1000, 3)), 999)', 'True'], ['appartient_trie(list(range(0, 1000, 3)), 998)', 'False']], 'def appartient_trie(t, x):\n    g = 0\n    d = len(t) - 1\n    while g <= d:\n        m = (g + d) // 2\n        if t[m] == x:\n            return True\n        elif t[m] < x:\n            g = m + 1\n        else:\n            d = m - 1\n    return False'],
-  // minimum / maximum (l'exercice « bateau » du DS de l'an dernier)
+  // minimum / maximum (l'exercice « bateau » du CC de l'an dernier)
   [0, 'minmax', 'minimum', 'minimum(t)', 'renvoie le plus petit élément du tableau non vide t, sans utiliser min.', [['minimum([3, 1, 4])', '1'], ['minimum([-2, -8, -5])', '-8'], ['minimum([6])', '6']], 'def minimum(t):\n    m = t[0]\n    for x in t:\n        if x < m:\n            m = x\n    return m'],
   [1, 'minmax', 'indice_minimum', 'indice_minimum(t)', 'renvoie l\'indice du plus petit élément du tableau non vide t, le DERNIER s\'il y en a plusieurs. Exemple : indice_minimum([4, 1, 7, 1]) = 3.', [['indice_minimum([4, 1, 7, 1])', '3'], ['indice_minimum([2])', '0'], ['indice_minimum([5, 3, 9])', '1'], ['indice_minimum([1, 1, 1])', '2']], 'def indice_minimum(t):\n    im = 0\n    for i in range(len(t)):\n        if t[i] <= t[im]:\n            im = i\n    return im'],
   [1, 'minmax', 'max_min', 'max_min(t)', 'renvoie le couple (minimum, maximum) du tableau non vide t, en un seul parcours, sans min ni max. Exemple : max_min([3, 9, 1, 4]) = (1, 9).', [['max_min([3, 9, 1, 4])', '(1, 9)'], ['max_min([5])', '(5, 5)'], ['max_min([-1, -7])', '(-7, -1)']], 'def max_min(t):\n    mini = t[0]\n    maxi = t[0]\n    for x in t:\n        if x < mini:\n            mini = x\n        if x > maxi:\n            maxi = x\n    return (mini, maxi)'],
@@ -458,9 +458,9 @@ function cxItems(c) {
 // un exercice « écrire une fonction » : la fonction (testée, 3 parts du barème) puis sa complexité (1 part par question)
 function codeEx(name, sig, txt, tests, sol, o = {}) {
   const c = 'cx' in o ? o.cx : CX[name], cx = cxItems(c);
-  return { title: o.title || `Écrire la fonction ${name}`, q: `${o.intro || ''}Écrire une fonction ${ic(sig)} qui ${txt}${cx.length ? ' Donner ensuite sa complexité.' : ''}<p class="fine" style="margin-top:8px">Ta fonction est testée sur ${tests.length} cas. Au DS, ce sera sur papier : entraîne-toi aussi à l'écrire sans l'ordinateur.</p>`,
+  return { title: o.title || `Écrire la fonction ${name}`, q: `${o.intro || ''}Écrire une fonction ${ic(sig)} qui ${txt}${cx.length ? ' Donner ensuite sa complexité.' : ''}<p class="fine" style="margin-top:8px">Ta fonction est testée sur ${tests.length} cas. Au CC, ce sera sur papier : entraîne-toi aussi à l'écrire sans l'ordinateur.</p>`,
     items: [{ type: 'code', label: name, sig, tests, sol, ban: BAN[name], w: 3 }, ...cx],
-    corr: `<p>Une solution possible :</p>${pre(sol)}${o.after || ''}${c ? `<p>Complexité : <b>${c.a}</b> (${esc(c.n)}) : ${c.why}.${c.x ? ` Et ${esc(c.x[0])} : <b>${c.x[1]}</b>, ${c.x[2]}.` : ''}</p><p class="fine">Au DS, justifie en une phrase : combien de tours de boucle, et le coût d'un tour.</p>` : ''}<p class="fine">Pense aux cas limites (tableau vide, 0, un seul élément) et utilise <code>return</code>, pas <code>print</code>.</p>` };
+    corr: `<p>Une solution possible :</p>${pre(sol)}${o.after || ''}${c ? `<p>Complexité : <b>${c.a}</b> (${esc(c.n)}) : ${c.why}.${c.x ? ` Et ${esc(c.x[0])} : <b>${c.x[1]}</b>, ${c.x[2]}.` : ''}</p><p class="fine">Au CC, justifie en une phrase : combien de tours de boucle, et le coût d'un tour.</p>` : ''}<p class="fine">Pense aux cas limites (tableau vide, 0, un seul élément) et utilise <code>return</code>, pas <code>print</code>.</p>` };
 }
 function codeGen(skill) {
   return (d, g) => {
@@ -522,7 +522,7 @@ GEN.dicho = (d, g) => {
       <p>${r >= 0 ? `t[${r}] = ${x} : la fonction renvoie <b>${r}</b>.` : `g dépasse d : ${x} n'est pas dans t, la fonction renvoie <b>-1</b>.`}</p>${extra}<p class="fine">Si t[m] &lt; x, x ne peut être qu'à droite : g = m + 1. Sinon d = m − 1. Le tableau doit être <b>trié</b>.</p>` };
 };
 
-/* ---------- Fusionner deux tableaux triés (exercice du DS de l'an dernier) ---------- */
+/* ---------- Fusionner deux tableaux triés (exercice du CC de l'an dernier) ---------- */
 const FUSION = 'def fusion(t1, t2):\n    res = []\n    i = 0\n    j = 0\n    while i < len(t1) and j < len(t2):\n        if t1[i] <= t2[j]:\n            res.append(t1[i])\n            i = i + 1\n        else:\n            res.append(t2[j])\n            j = j + 1\n    while i < len(t1):\n        res.append(t1[i])\n        i = i + 1\n    while j < len(t2):\n        res.append(t2[j])\n        j = j + 1\n    return res';
 function fusionRun(t1, t2) {   // tours de la première boucle : [i, j, valeur prise] ; res avant les deux dernières boucles
   let i = 0, j = 0; const res = [], steps = [];
@@ -541,7 +541,7 @@ GEN.fusion = (d, g) => {
       <p>Chaque tour de chaque boucle ajoute un élément à <code>res</code> : n + m tours en tout, <b>O(n + m)</b>.</p>` };
 };
 
-/* ---------- Suites : programmer uₙ (exercice du DS de l'an dernier) ---------- */
+/* ---------- Suites : programmer uₙ (exercice du CC de l'an dernier) ---------- */
 const un = s => `u<sub>${s}</sub>`, sgn = c => c < 0 ? `− ${-c}` : `+ ${c}`, pys = c => c < 0 ? `- ${-c}` : `+ ${c}`;
 const N_N = 'n = le rang demandé';
 GEN.suite = (d, g) => {
@@ -574,7 +574,7 @@ GEN.suite = (d, g) => {
   return ex;
 };
 
-/* ---------- QCM du DS (points négatifs) ----------
+/* ---------- QCM du CC (points négatifs) ----------
    QG : [niveau minimal, g => [énoncé HTML, bonne réponse, leurres, explication]] ; les deux premiers (chaîne + entier,
    t1[t2[i]]) sont toujours posés, c'est ce dont se souvient l'étudiant de l'an dernier. */
 const SKIP = '∅', ERRN = n => `Erreur (${n})`, QP = 'Qu\'affiche ce programme ?';
@@ -702,7 +702,7 @@ GEN.qcm = (d, g) => {
 };
 
 /* =====================================================================
-   DS 2 : récursivité, graphes, piles et files, parcours, plus courts chemins (Dijkstra), terminaison et correction
+   CC2 : récursivité, graphes, piles et files, parcours, plus courts chemins (Dijkstra), terminaison et correction
    (chapitres 5 à 10 des slides, exercices 40 à 65 du poly). Les graphes ont pour sommets 0 … n − 1 et les listes
    d'adjacence sont rangées par ordre croissant : c'est l'ordre dans lequel les parcours visitent les voisins.
    ===================================================================== */
@@ -1061,7 +1061,7 @@ function runPy(code, tests) {
    ===================================================================== */
 function checkSync(it, raw) {
   raw = raw == null ? '' : String(raw);
-  if (it.type === 'choice') { if (raw === SKIP) return { st: 'bad', skip: true, msg: 'au DS : 0 point, alors qu\'une erreur en coûte ' + String(it.neg || 0.5).replace('.', ',') }; return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' }; }
+  if (it.type === 'choice') { if (raw === SKIP) return { st: 'bad', skip: true, msg: 'au CC : 0 point, alors qu\'une erreur en coûte ' + String(it.neg || 0.5).replace('.', ',') }; return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' }; }
   if (it.type === 'int') { const s = raw.trim().replace(/\s/g, '').replace('−', '-'); if (!s) return { st: 'empty' }; if (!/^[-+]?\d+$/.test(s)) return { st: 'err', msg: 'écris un nombre entier' }; return { st: +s === it.val ? 'ok' : 'bad' }; }
   if (it.type === 'out') {
     if (!raw.trim()) return { st: 'empty' };
@@ -1116,10 +1116,10 @@ const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); 
 /* =====================================================================
    COMPÉTENCES ET PROGRESSION (mêmes règles que l'élec et l'atomistique)
    ===================================================================== */
-const CH = ['Bases de Python', 'Fonctions', 'Complexité', 'Tableaux et chaînes', 'Dictionnaires', 'Le DS de l\'an dernier', 'Récursivité', 'Graphes', 'Piles, files et parcours', 'Plus courts chemins', 'Terminaison et correction'];
+const CH = ['Bases de Python', 'Fonctions', 'Complexité', 'Tableaux et chaînes', 'Dictionnaires', 'Le CC de l\'an dernier', 'Récursivité', 'Graphes', 'Piles, files et parcours', 'Plus courts chemins', 'Terminaison et correction'];
 const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ esc }) : {};
-// La page prépare un DS (CCN, voir SiteSubjects.ccNum) : le DS 1 garde les chapitres 1 à 4 (liste cc1 de subjects.js),
-// le DS 2 (7/12) tout le cours, chapitres 5 à 10 compris (récursivité, graphes, piles et files, parcours, Dijkstra, preuves)
+// La page prépare un CC (CCN, voir SiteSubjects.ccNum) : le CC1 (7/12) garde les chapitres 1 à 4 (liste cc1 de subjects.js),
+// le CC2 (date à confirmer) tout le cours, chapitres 5 à 10 compris (récursivité, graphes, piles et files, parcours, Dijkstra, preuves)
 const SK_ALL = [
   { id: 'types', ch: 0, name: 'Types et valeurs d\'expressions', fiche: 0 },
   { id: 'trace', ch: 0, name: 'Suivre l\'exécution d\'un programme', fiche: 1 },
@@ -1149,10 +1149,10 @@ const SK_ALL = [
   { id: 'preuve', ch: 10, name: 'Terminaison et correction (variant, invariant)', fiche: 14 }
 ];
 const CCN = SiteSubjects.ccNum('algo'), SK = SiteSubjects.scope('algo', SK_ALL);
-// lien vers la même page pour l'autre DS, tant que celui-ci n'est pas passé
+// lien vers la même page pour l'autre CC, tant que celui-ci n'est pas passé
 function otherCC() {
   const o = 3 - CCN, n = SiteSubjects.slot('algo', o);
-  return n && !n.past ? `<a href="?cc=${o}#home">Préparer le DS ${o} d'algorithmique →</a>` : '';
+  return n && !n.past ? `<a href="?cc=${o}#home">Préparer le CC${o} d'algorithmique →</a>` : '';
 }
 
 let CUR = null, busy = false;
@@ -1196,8 +1196,8 @@ async function checkCur() {
    VUES
    ===================================================================== */
 let VIEW = 'home';
-function nextDS() {   // date du DS : subjects.js (emploi du temps, sinon date de secours)
-  // DS 1 jamais passé et absent d'ADE (count: 2 dans subjects.js) : sans date, avant le DS 2
+function nextCC() {   // date du CC : subjects.js (emploi du temps, sinon date de secours)
+  // CC sans date (tbc dans subjects.js) : « date à confirmer »
   const d = SiteSubjects.next('algo');
   if (d && d.tbc) return { ts: null, before: d.before, oral: false, tbd: true };
   const n = SiteSubjects.next('algo', { oral: true });
@@ -1209,40 +1209,40 @@ function vHome() {
   vHome1();
   const o = otherCC(); if (o) app.querySelector('div').insertAdjacentHTML('beforeend', `<p class="sub" style="margin-top:10px">${o}</p>`);
 }
-// DS 2 (7/12) : tout le cours, l'accent sur les chapitres 5 à 10
+// CC2 (date à confirmer, bien après le CC1) : tout le cours, l'accent sur les chapitres 5 à 10
 function vHome2() {
   const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, N = SiteSubjects.slot('algo', 2), ts = N ? N.ts : null;
   const NEW = SK.filter(k => k.ch >= 6), doneNew = NEW.filter(k => isVal(skS(P, k.id))).length;
   const days = ts == null ? null : Math.round((new Date(new Date(ts).toDateString()) - new Date(new Date().toDateString())) / 864e5);
-  const when = ts == null ? 'date à confirmer' : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ts);
+  const when = ts == null ? 'date à confirmer, pas encore dans l’emploi du temps' : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ts);
   const H = ls.get(HK, []).filter(r => r.cc === 2);
-  app.innerHTML = `<div><p class="eyebrow">Informatique · Algorithmique · P. Rannou</p><h1>Réussir le DS 2 d'algorithmique</h1>
-    <p class="lede">Le DS 2 (1 h 30) arrive après tout le cours : il ajoute aux chapitres du DS 1 la <b>récursivité</b>, les <b>graphes</b> (matrice et listes d'adjacence, vocabulaire), les <b>piles et files</b>, les <b>parcours</b> en largeur et en profondeur, les <b>plus courts chemins</b> (Dijkstra) et les <b>preuves de terminaison et de correction</b> (chapitres 5 à 10 des slides, exercices 40 à 65 du poly). Le programme exact n'a pas été annoncé : le parcours garde aussi les bases du DS 1.</p>
+  app.innerHTML = `<div><p class="eyebrow">Informatique · Algorithmique · P. Rannou</p><h1>Réussir le CC2 d'algorithmique</h1>
+    <p class="lede">Le CC2 (1 h 30, bien après le CC1, date à confirmer) porte sur tout le cours : il ajoute aux chapitres du CC1 la <b>récursivité</b>, les <b>graphes</b> (matrice et listes d'adjacence, vocabulaire), les <b>piles et files</b>, les <b>parcours</b> en largeur et en profondeur, les <b>plus courts chemins</b> (Dijkstra) et les <b>preuves de terminaison et de correction</b> (chapitres 5 à 10 des slides, exercices 40 à 65 du poly). Le programme exact n'a pas été annoncé : le parcours garde aussi les bases du CC1.</p>
     ${otherCC() ? `<p class="sub" style="margin-top:10px">${otherCC()}</p>` : ''}</div>
-    <section class="card"><div class="count"><b>${days == null ? '?' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>DS 2 d'algorithmique : ${esc(when)}</span></div></section>
+    <section class="card"><div class="count"><b>${days == null ? '?' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC2 d'algorithmique : ${esc(when)}</span></div></section>
     <div class="grid2">
       <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, dont ${doneNew}/${NEW.length} des chapitres 5 à 10. Chaque nouvelle compétence commence par une leçon « Comprendre ».</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
         <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
-      <section class="card"><h2>Sujet blanc du DS 2 (1 h 30)</h2><p class="sub">Récursivité (lire et écrire), graphes, piles et parcours, Dijkstra, terminaison : noté sur 20, fonctions testées en vrai Python. ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+      <section class="card"><h2>Sujet blanc du CC2 (1 h 30)</h2><p class="sub">Récursivité (lire et écrire), graphes, piles et parcours, Dijkstra, terminaison : noté sur 20, fonctions testées en vrai Python. ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
-    <section class="card"><h2>Ce qui tombe sûrement</h2><ul class="sub" style="margin:8px 0 0 20px"><li><b>Écrire une fonction récursive</b> : cas de base, appel sur un problème plus petit, et justifier qu'elle termine.</li><li><b>Passer d'une représentation à l'autre</b> : liste des arcs, matrice d'adjacence, listes d'adjacence.</li><li><b>Dérouler un parcours</b> à la main (ordre de visite, avec la file ou la pile) et le coder avec les primitives du cours.</li><li><b>Dijkstra à la main</b> : le tableau dist / pred, puis le chemin en remontant les prédécesseurs.</li><li><b>Prouver la terminaison</b> d'une boucle while avec un variant, et la correction avec un invariant.</li></ul><p class="sub" style="margin-top:8px">Pas d'annales : les exercices reprennent les slides et le poly. Le DS est sur papier : écris aussi tes fonctions à la main.</p></section>
-    <section class="card"><h2>Une feuille A4 autorisée</h2><p class="sub">L'onglet Antisèche propose la feuille A4 recto verso du DS 1 (chapitres 1 à 4), à imprimer ou en PDF.</p>
+    <section class="card"><h2>Ce qui tombe sûrement</h2><ul class="sub" style="margin:8px 0 0 20px"><li><b>Écrire une fonction récursive</b> : cas de base, appel sur un problème plus petit, et justifier qu'elle termine.</li><li><b>Passer d'une représentation à l'autre</b> : liste des arcs, matrice d'adjacence, listes d'adjacence.</li><li><b>Dérouler un parcours</b> à la main (ordre de visite, avec la file ou la pile) et le coder avec les primitives du cours.</li><li><b>Dijkstra à la main</b> : le tableau dist / pred, puis le chemin en remontant les prédécesseurs.</li><li><b>Prouver la terminaison</b> d'une boucle while avec un variant, et la correction avec un invariant.</li></ul><p class="sub" style="margin-top:8px">Pas d'annales : les exercices reprennent les slides et le poly. Le CC est sur papier : écris aussi tes fonctions à la main.</p></section>
+    <section class="card"><h2>Une feuille A4 autorisée</h2><p class="sub">L'onglet Antisèche propose la feuille A4 recto verso du CC1 (chapitres 1 à 4), à imprimer ou en PDF.</p>
       <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="anti">Voir l'antisèche</button></div></section>`;
 }
 function vHome1() {
-  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, ds = nextDS();
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, ds = nextCC();
   const days = ds.tbd ? null : Math.round((new Date(new Date(ds.ts).toDateString()) - new Date(new Date().toDateString())) / 864e5);
   const dm = ts => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(ts);
-  const when = ds.tbd ? 'date à confirmer, pas encore dans l’emploi du temps' + (ds.before ? ` (le DS 2 est le ${dm(ds.before)})` : '') : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ds.ts);
+  const when = ds.tbd ? 'date à confirmer, pas encore dans l’emploi du temps' + (ds.before ? ` (avant le CC2 du ${dm(ds.before)})` : '') : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(ds.ts);
   const H = ls.get(HK, []).filter(r => r.cc !== 2);
-  app.innerHTML = `<div><p class="eyebrow">Informatique · Algorithmique · P. Rannou</p><h1>Réussir le DS d'algorithmique</h1>
-    <p class="lede">Le DS de mi-semestre (1 h 30), prévu le 23/10, puis le 5/11, puis la semaine du 9/11, n'a toujours pas eu lieu : depuis le 4/11, les contrôles écrits attendent le retour des cours en présentiel, et la direction les annoncera <b>au moins une semaine à l'avance</b>. Il porte sur les chapitres 1 à 4 : <b>bases de Python</b> (types, conditions, boucles), <b>fonctions</b>, <b>complexité</b>, <b>tableaux et dictionnaires</b>. Le 2<sup>e</sup> DS (${esc(ds.tbd && ds.before ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).format(ds.before) : '7/12')} dans l'emploi du temps) ajoutera récursivité, graphes, piles et files ; l'oral (6-7/01) se passe sur machine.</p></div>
-    <section class="card"><h2>Le DS de l'an dernier</h2><p class="sub">D'après un étudiant qui l'a passé, de mémoire (rien n'empêche le prof de changer le sujet) :</p>
+  app.innerHTML = `<div><p class="eyebrow">Informatique · Algorithmique · P. Rannou</p><h1>Réussir le CC1 d'algorithmique</h1>
+    <p class="lede">Le CC1 (1 h 30), prévu le 23/10, puis le 5/11, puis la semaine du 9/11, a enfin sa date : ${esc(ds.tbd ? 'à confirmer' : dm(ds.ts))}. Il porte sur les chapitres 1 à 4 : <b>bases de Python</b> (types, conditions, boucles), <b>fonctions</b>, <b>complexité</b>, <b>tableaux et dictionnaires</b>. Le CC2 (bien plus tard, date à confirmer) ajoutera récursivité, graphes, piles et files ; l'oral (6-7/01) se passe sur machine.</p></div>
+    <section class="card"><h2>Le CC de l'an dernier</h2><p class="sub">D'après un étudiant qui l'a passé, de mémoire (rien n'empêche le prof de changer le sujet) :</p>
       <ul class="sub" style="margin:8px 0 0 20px"><li>un <b>QCM</b> de quelques questions, <b>avec points négatifs</b> : chaîne + entier, <code>tab1[tab2[i]]</code>…</li><li>une fonction <b>minimum ou maximum</b> (l'exo bateau)</li><li>un programme qui <b>fusionne deux tableaux triés</b> dans le bon ordre</li><li>une <b>suite</b> à programmer</li><li>un exercice <b>un peu plus dur sur les dictionnaires</b></li><li>une ou deux questions : <b>donner la complexité de ton programme</b></li></ul>
       <p class="sub" style="margin-top:8px">« Simple si tu sais faire les exos du poly : lis bien les consignes et fais gaffe au QCM. » Le sujet blanc suit maintenant ce format.</p></section>
-    <section class="card"><div class="count"><b>${days == null ? '?' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>${ds.oral ? 'Oral' : ds.tbd ? 'DS 1' : 'DS'} d'algorithmique : ${esc(when)}</span></div></section>
+    <section class="card"><div class="count"><b>${days == null ? '?' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>${ds.oral ? 'Oral' : 'CC1'} d'algorithmique : ${esc(when)}</span></div></section>
     <div class="grid2">
       <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées. Des types de base jusqu'à l'écriture de fonctions sur les tableaux et les dictionnaires, avec une progression qui s'adapte à tes résultats.</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
@@ -1250,9 +1250,9 @@ function vHome1() {
       <section class="card"><h2>Sujet blanc (1 h 30)</h2><p class="sub">Au format de l'an dernier, noté sur 20 : QCM à points négatifs, minimum/maximum, fusion, suite, dictionnaires, avec la complexité de tes fonctions, testées automatiquement. ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
-    <section class="card"><h2>Une feuille A4 autorisée</h2><p class="sub">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. L'onglet Antisèche en propose une, au format du DS : pièges du QCM, listes et dictionnaires, complexité, modèles de code.</p>
+    <section class="card"><h2>Une feuille A4 autorisée</h2><p class="sub">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. L'onglet Antisèche en propose une, au format du CC : pièges du QCM, listes et dictionnaires, complexité, modèles de code.</p>
       <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="anti">Voir l'antisèche</button></div></section>
-    <section class="card"><h2>Pas d'annales sur Moodle</h2><p class="sub">Le prof n'a pas mis de DS des années précédentes : seul le souvenir ci-dessus. Les autres exercices reprennent les trois formes du poly de TD (TD 1 à 3) : « donner le type et la valeur », « que calcule / qu'affiche ce programme », « écrire une fonction qui… ». Les fonctions à écrire sont testées ici avec du vrai Python, mais le DS est sur papier : entraîne-toi aussi à les écrire à la main, sans ordinateur.</p></section>`;
+    <section class="card"><h2>Pas d'annales sur Moodle</h2><p class="sub">Le prof n'a pas mis de CC des années précédentes : seul le souvenir ci-dessus. Les autres exercices reprennent les trois formes du poly de TD (TD 1 à 3) : « donner le type et la valeur », « que calcule / qu'affiche ce programme », « écrire une fonction qui… ». Les fonctions à écrire sont testées ici avec du vrai Python, mais le CC est sur papier : entraîne-toi aussi à les écrire à la main, sans ordinateur.</p></section>`;
 }
 let FREE = { id: 'types', d: 0 };
 function vExos() {
@@ -1298,7 +1298,7 @@ for c in d:              # parcourt les CLÉS
     <ul><li>Une table clé → valeur : les clés sont non modifiables (int, str, tuple, mais pas list).</li><li>Accès en temps constant (table de hachage), contrairement à la recherche dans une liste.</li><li>Copie : <code>d2 = d1</code> partage le même dictionnaire ; utiliser <code>copy</code>.</li></ul>
     <div class="box key"><h5>Le schéma à connaître : compter</h5><code>if x in d: d[x] = d[x] + 1</code> sinon <code>d[x] = 1</code>.</div>
     <div class="box warn"><h5>Pièges</h5><code>d[c]</code> pour une clé absente → KeyError : tester <code>c in d</code> avant · <code>in</code> teste les clés, pas les valeurs.</div>`],
-  ['8. Méthode : écrire une fonction au DS', 'écrire une fonction', `<ol style="padding-left:22px;margin-top:10px"><li>Recopier la <b>signature</b> demandée (nom, paramètres) ; ajouter une courte docstring.</li><li>Choisir la structure : un <b>accumulateur</b> (<code>s = 0</code>, <code>c = 0</code>, <code>res = []</code>, <code>d = {}</code>) puis une boucle qui le met à jour.</li><li><code>return</code> le résultat à la fin (pas de <code>print</code>).</li><li>Tester à la main sur l'exemple de l'énoncé et sur un cas limite (liste vide, 0, un seul élément).</li></ol>
+  ['8. Méthode : écrire une fonction au CC', 'écrire une fonction', `<ol style="padding-left:22px;margin-top:10px"><li>Recopier la <b>signature</b> demandée (nom, paramètres) ; ajouter une courte docstring.</li><li>Choisir la structure : un <b>accumulateur</b> (<code>s = 0</code>, <code>c = 0</code>, <code>res = []</code>, <code>d = {}</code>) puis une boucle qui le met à jour.</li><li><code>return</code> le résultat à la fin (pas de <code>print</code>).</li><li>Tester à la main sur l'exemple de l'énoncé et sur un cas limite (liste vide, 0, un seul élément).</li></ol>
     <pre class="code"><code>def indice_maximum(t):
     """Indice du maximum du tableau non vide t."""
     im = 0
@@ -1307,7 +1307,7 @@ for c in d:              # parcourt les CLÉS
             im = i
     return im</code></pre>
     <div class="box warn"><h5>Pièges</h5>Ne pas utiliser <code>max</code>, <code>min</code>, <code>sum</code>, <code>count</code> quand l'énoncé l'interdit · renvoyer une <b>nouvelle</b> liste si on le demande, au lieu de modifier celle reçue · indentation : tout ce qui est dans la boucle est décalé.</div>`],
-  ['9. Pièges de DS et complexité', 'pièges, dichotomie', `<h4><code>return</code> dans ou hors de la boucle</h4>
+  ['9. Pièges de CC et complexité', 'pièges, dichotomie', `<h4><code>return</code> dans ou hors de la boucle</h4>
     <pre class="code"><code>def contient(t, x):            def contient(t, x):
     for e in t:                    for e in t:
         if e == x:                     if e == x:
@@ -1321,7 +1321,7 @@ for c in d:              # parcourt les CLÉS
     <h4>Complexités à connaître</h4><table class="t"><tr><th>Opération</th><th>Coût</th></tr><tr><td><code>t[i]</code>, <code>t[i] = x</code>, <code>len(t)</code>, <code>t.append(x)</code>, <code>d[c]</code>, <code>c in d</code></td><td>O(1)</td></tr><tr><td>recherche dichotomique dans une liste <b>triée</b> ; diviser n par 2 jusqu'à 1</td><td>O(log n)</td></tr><tr><td><code>x in t</code>, <code>t.count(x)</code>, <code>max(t)</code>, <code>t + u</code>, <code>t[a:b]</code>, une boucle sur t</td><td>O(n)</td></tr><tr><td>deux boucles imbriquées, parcours d'une matrice n × n, comparer tous les couples</td><td>O(n²)</td></tr></table>
     <div class="box key"><h5>Recherche dichotomique</h5>Dans une liste triée : <code>m = (g + d) // 2</code> ; si <code>t[m] == x</code> trouvé ; si <code>t[m] &lt; x</code> alors <code>g = m + 1</code>, sinon <code>d = m − 1</code> ; on s'arrête quand <code>g &gt; d</code>. La zone est divisée par 2 à chaque tour : au plus ⌊log₂ n⌋ + 1 tours (10 pour 1 000 éléments, 20 pour un million).</div>
     <div class="box warn"><h5>Pièges de complexité</h5>Un <code>x in t</code> caché dans une boucle fait O(n²), pas O(n) · deux boucles l'une après l'autre : O(n) + O(n) = O(n) · une boucle de 10 tours fixes : O(1).</div>`],
-  ['10. Les exercices du DS de l\'an dernier', 'QCM, min/max, fusion, suites', `<p class="fine">D'après un étudiant, de mémoire : pas garanti, le sujet peut changer.</p>
+  ['10. Les exercices du CC de l\'an dernier', 'QCM, min/max, fusion, suites', `<p class="fine">D'après un étudiant, de mémoire : pas garanti, le sujet peut changer.</p>
     <h4>QCM à points négatifs</h4><p>Barème supposé : +1 juste, −0,5 faux, 0 sans réponse. Au hasard parmi 4 : ¼ × 1 − ¾ × 0,5 = −0,125, on <b>perd</b>. Si tu as éliminé 2 propositions : ½ − ½ × 0,5 = +0,25, on <b>gagne</b>. Donc : ne coche que si tu es sûr ou si tu hésites entre deux.</p>
     <ul><li><code>'3' + 4</code> → TypeError ; <code>'3' * 4</code> → <code>'3333'</code> ; <code>'3' == 3</code> → False (pas d'erreur) ; <code>'3' &lt; 4</code> → TypeError.</li><li><code>t1[t2[i]]</code> : calculer <code>t2[i]</code> d'abord, puis l'utiliser comme indice dans t1 (IndexError s'il dépasse).</li><li>Fonction sans <code>return</code> → None ; <code>t = t.append(x)</code> → None ; <code>-7 // 2</code> = −4 ; <code>in</code> sur un dictionnaire teste les clés.</li></ul>
     <h4>Minimum / maximum</h4><pre class="code"><code>def maximum(t):
@@ -1362,7 +1362,7 @@ for c in d:              # parcourt les CLÉS
     return n * factorielle(n - 1)   # problème plus petit</code></pre>
     <ul><li>Récursivité = une autre façon d'itérer, comme un <code>while</code> : <code>ajoute(a, b) = 1 + ajoute(a, b − 1)</code>, <code>ajoute(a, 0) = a</code>.</li><li>Tours de Hanoï : hanoi(n + 1) = hanoi(n) + un déplacement + hanoi(n), soit 2ⁿ − 1 déplacements.</li><li>Un <code>print</code> avant l'appel s'exécute en descendant, après l'appel en remontant.</li></ul>
     <div class="box key"><h5>Complexité</h5>Un appel sur n − 1 et O(nᵏ) opérations en plus : T(n) = T(n − 1) + O(nᵏ) = O(nᵏ⁺¹) (donc O(n) si le reste est en O(1)). Un appel sur n // 2 : O(log n). Deux appels sur n − 1 : O(2ⁿ) (Fibonacci naïf).</div>
-    <div class="box warn"><h5>Pièges</h5>Oublier un cas de base (est_pair : 0 <b>et</b> 1) · un pas qui saute le cas de base (n − 2 avec n impair) · <code>return</code> manquant devant l'appel récursif · au DS, on peut demander de justifier la terminaison : un entier positif diminue strictement à chaque appel.</div>`],
+    <div class="box warn"><h5>Pièges</h5>Oublier un cas de base (est_pair : 0 <b>et</b> 1) · un pas qui saute le cas de base (n − 2 avec n impair) · <code>return</code> manquant devant l'appel récursif · au CC, on peut demander de justifier la terminaison : un entier positif diminue strictement à chaque appel.</div>`],
   ['12. Graphes (chapitre 6)', 'représentations et vocabulaire', `<p>Graphe <b>orienté</b> G = (S, A) : des sommets et des arcs (a, b). <b>Non orienté</b> : des arêtes {a, b}, codées en Python comme le graphe orienté symétrique.</p>
     <table class="t"><tr><th>Représentation</th><th>Graphe 1 du cours (arcs (0,1), (0,3), (1,4), (2,4), (2,5), (3,1), (4,3))</th></tr><tr><td>matrice d'adjacence</td><td>M[i][j] = 1 s'il y a un arc de i vers j (n × n cases)</td></tr><tr><td>liste de listes d'adjacence</td><td><code>L = [[1, 3], [4], [4, 5], [1], [3], []]</code>, L[i] = voisins de i</td></tr><tr><td>dictionnaire de listes</td><td>quand les sommets ne sont pas 0 … n − 1 : <code>D["x"] = ["v", "z"]</code></td></tr></table>
     <ul><li>Degré sortant d⁺(u) = len(L[u]) ; degré entrant d⁻(u) = nombre de 1 dans la colonne u de M. Non orienté : degré d(u).</li><li><b>Chemin</b> : suite de sommets reliés par des arcs, de <b>longueur</b> = nombre d'arcs. <b>Cycle</b> : chemin qui revient à son départ. v <b>accessible</b> depuis u s'il existe un chemin de u à v. <b>Connexe</b> (non orienté) : deux sommets quelconques sont reliés par un chemin.</li></ul>
@@ -1375,7 +1375,7 @@ for c in d:              # parcourt les CLÉS
     <div class="box warn"><h5>Pièges</h5>Respecter l'ordre des voisins demandé (croissant ou décroissant) · en profondeur, on ne prend qu'<b>un</b> voisin à la fois, puis on repart du nouveau sommet · un sommet non accessible n'apparaît pas dans le parcours.</div>`],
   ['14. Plus courts chemins : Dijkstra (chapitre 9)', 'tableau dist / pred', `<p>Graphe <b>pondéré</b> : chaque arc a un poids p(e). Poids d'un chemin = somme des poids. Codage : listes de couples (sommet, poids), ou matrice des poids avec <code>None</code> pour « pas d'arc » (pas 0 ni −1, ambigus).</p>
     <ol style="padding-left:22px"><li>dist(départ) = 0, les autres à l'infini ; aucun sommet traité.</li><li>Prendre le sommet <b>non traité</b> i de plus petite distance ; le marquer traité.</li><li>Pour chaque arc (i, j) : si dist(i) + p(i, j) &lt; dist(j), alors dist(j) ← dist(i) + p(i, j) et pred(j) ← i.</li><li>Recommencer jusqu'à ce que tous les sommets soient traités.</li></ol>
-    <div class="box key"><h5>Au DS</h5>Tenir le tableau ligne par ligne (une ligne par sommet traité, la distance du sommet choisi soulignée). Le chemin se lit en remontant les pred depuis l'arrivée, puis en le retournant.</div>
+    <div class="box key"><h5>Au CC</h5>Tenir le tableau ligne par ligne (une ligne par sommet traité, la distance du sommet choisi soulignée). Le chemin se lit en remontant les pred depuis l'arrivée, puis en le retournant.</div>
     <div class="box warn"><h5>Pièges</h5>Poids <b>positifs</b> obligatoires : avec un arc négatif, un sommet déjà traité pourrait encore baisser (contre-exemple du cours) · on choisit le minimum parmi les sommets <b>non traités</b>, pas parmi les voisins du dernier.</div>`],
   ['15. Terminaison et correction (chapitre 10)', 'variant et invariant', `<p>Seules les boucles <code>while</code> (et la récursivité) posent problème : un <code>for</code> sur un range ou une liste a un nombre de tours connu.</p>
     <div class="box key"><h5>Terminaison : le variant</h5>Exhiber une suite d'entiers prise par une variable (ou une expression) qui est <b>strictement décroissante et minorée</b> (ou strictement croissante et majorée) pendant la boucle. Elle est finie, donc la boucle s'arrête. Ex. euclide : b entier, strictement décroissant (b = a % b &lt; b), minoré par 0.</div>
@@ -1383,16 +1383,16 @@ for c in d:              # parcourt les CLÉS
     <div class="box warn"><h5>Pièges</h5><code>while n != 0: n = n - 1</code> ne termine pas si n &lt; 0 (comparer avec <code>while n &gt; 0</code>) · un variant doit être entier · problème de l'arrêt : aucun programme ne peut décider si n'importe quel programme termine (indécidable).</div>`]
 ];
 function vCours(open) {
-  // fiches des compétences de ce DS seulement (les fiches 10 à 14 sont pour le DS 2)
+  // fiches des compétences de ce CC seulement (les fiches 10 à 14 sont pour le CC2)
   const FI = new Set(SK.map(k => k.fiche));
-  app.innerHTML = `<div><p class="eyebrow">${CCN === 2 ? 'Tout le cours · DS 2' : 'Chapitres 1 à 4 du cours · DS 1'}</p><h1>Le cours utile</h1><p class="lede">${CCN === 2 ? 'Le cours de P. Rannou condensé : les fiches 1 à 10 du DS 1, puis la récursivité, les graphes, les piles, files et parcours, Dijkstra, la terminaison et la correction (fiches 11 à 15).' : 'Le cours de P. Rannou condensé en 9 fiches, plus une sur les exercices du DS de l\'an dernier'} : définitions, syntaxe Python, méthodes et pièges. Chaque fiche dit à quel type de question elle sert.</p></div>
+  app.innerHTML = `<div><p class="eyebrow">${CCN === 2 ? 'Tout le cours · CC2' : 'Chapitres 1 à 4 du cours · CC1'}</p><h1>Le cours utile</h1><p class="lede">${CCN === 2 ? 'Le cours de P. Rannou condensé : les fiches 1 à 10 du CC1, puis la récursivité, les graphes, les piles, files et parcours, Dijkstra, la terminaison et la correction (fiches 11 à 15).' : 'Le cours de P. Rannou condensé en 9 fiches, plus une sur les exercices du CC de l\'an dernier'} : définitions, syntaxe Python, méthodes et pièges. Chaque fiche dit à quel type de question elle sert.</p></div>
     ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
     ${FICHES.map(([t, tag, b], i) => FI.has(i) ? `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>` : '').join('')}
-    ${CCN === 1 ? '<section class="card"><h2>Après le DS 1</h2><p class="sub">Récursivité (cas de base + appel sur un problème plus petit), graphes (matrice et listes d\'adjacence), piles et files, parcours en profondeur et en largeur, graphes pondérés, preuves de programmes : c\'est le programme du DS 2 (7/12), déjà prêt sur la page « DS 2 ».</p></section>' : ''}`;
+    ${CCN === 1 ? '<section class="card"><h2>Après le CC1</h2><p class="sub">Récursivité (cas de base + appel sur un problème plus petit), graphes (matrice et listes d\'adjacence), piles et files, parcours en profondeur et en largeur, graphes pondérés, preuves de programmes : c\'est le programme du CC2 (7/12), déjà prêt sur la page « CC2 ».</p></section>' : ''}`;
   if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
 }
 
-/* ---------- Antisèche : la feuille A4 recto verso autorisée au DS 1 (contenu dans antiseche.js) ---------- */
+/* ---------- Antisèche : la feuille A4 recto verso autorisée au CC1 (contenu dans antiseche.js) ---------- */
 function vAnti() {
   const A = window.ALGO_ANTI;
   if (!A) { app.innerHTML = '<section class="card"><h2>Antisèche indisponible</h2><p class="sub">Le fichier de la feuille ne s\'est pas chargé : recharge la page.</p></section>'; return; }
@@ -1400,24 +1400,24 @@ function vAnti() {
     document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap">');
     const st = document.createElement('style'); st.id = 'antiCss'; st.textContent = A.css; document.head.appendChild(st);
   }
-  app.innerHTML = `<div><p class="eyebrow">Feuille autorisée · A4 recto verso · DS 1</p><h1>Antisèche</h1>
-    <p class="lede">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. Celle-ci couvre les chapitres 1 à 4 au format du DS de l'an dernier : le recto sur ce que fait vraiment Python (pièges du QCM, erreurs, listes, copies, chaînes, dictionnaires), le verso sur la complexité, la méthode et les modèles de code (min/max, fusion, dichotomie, suites, dictionnaires). Chaque valeur et chaque modèle ont été vérifiés dans Python.</p>
-    ${CCN === 2 ? '<p class="sub" style="margin-top:10px">Cette feuille est celle du DS 1. Pour le DS 2, il faudra y ajouter la récursivité, les graphes, les piles et files, Dijkstra et les preuves.</p>' : ''}
+  app.innerHTML = `<div><p class="eyebrow">Feuille autorisée · A4 recto verso · CC1</p><h1>Antisèche</h1>
+    <p class="lede">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. Celle-ci couvre les chapitres 1 à 4 au format du CC de l'an dernier : le recto sur ce que fait vraiment Python (pièges du QCM, erreurs, listes, copies, chaînes, dictionnaires), le verso sur la complexité, la méthode et les modèles de code (min/max, fusion, dichotomie, suites, dictionnaires). Chaque valeur et chaque modèle ont été vérifiés dans Python.</p>
+    ${CCN === 2 ? '<p class="sub" style="margin-top:10px">Cette feuille est celle du CC1. Pour le CC2, il faudra y ajouter la récursivité, les graphes, les piles et files, Dijkstra et les preuves.</p>' : ''}
     <p class="sub" style="margin-top:10px">Demande au prof si elle doit être <b>écrite à la main</b>. Si oui, recopie-la : c'est aussi une très bonne révision. Le texte imprimé est petit (environ 7 pt) : garde en priorité ce qui te sert.</p>
-    <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-act="antiPrint">Imprimer</button><a class="btn" href="antiseche-ds1.pdf" download="Antiseche-Algo-DS1.pdf">Télécharger le PDF</a></div></div>
+    <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-act="antiPrint">Imprimer</button><a class="btn" href="antiseche-cc1.pdf" download="Antiseche-Algo-CC1.pdf">Télécharger le PDF</a></div></div>
     <div id="antiSheet" class="anti">${A.html}</div>`;
 }
 
 /* ---------- Sujet blanc ---------- */
 let EXAM = null;
 const DUR = 5400;
-// format du DS de l'an dernier (souvenir d'un étudiant) ; EXAM_POLY = l'ancien sujet blanc au format des TD
+// format du CC de l'an dernier (souvenir d'un étudiant) ; EXAM_POLY = l'ancien sujet blanc au format des TD
 const EXAM_PLAN = [['Exercice 1 · QCM (points négatifs)', [['qcm', 2]], 6], ['Exercice 2 · Minimum / maximum', [['minmax', 1]], 3], ['Exercice 3 · Fusionner deux tableaux triés', [['fusion', 1]], 4], ['Exercice 4 · Suites', [['suite', 1]], 3], ['Exercice 5 · Dictionnaires', [['code3', 2]], 4]];
 const EXAM_POLY = [['Exercice 1 · Types et valeurs', [['types', 1]], 4], ['Exercice 2 · Que calcule ce programme ?', [['boucles', 2], ['trace', 2]], 4], ['Exercice 3 · Fonctions, listes, copies et matrices', [['fonc', 1], ['alias', 2], ['list', 1], ['mat', 1]], 4], ['Exercice 4 · Complexité et recherche dichotomique', [['cplx', 1], ['dicho', 0]], 2], ['Exercice 5 · Écrire des fonctions', [['code2', 1], ['code3', 1]], 6]];
-// DS 2 : les chapitres 5 à 10 (pas d'annales ; exercices des slides et du poly)
+// CC2 : les chapitres 5 à 10 (pas d'annales ; exercices des slides et du poly)
 const EXAM_PLAN2 = [['Exercice 1 · Récursivité', [['rec', 1], ['reccode', 1]], 5], ['Exercice 2 · Graphes', [['graphe', 1], ['grcode', 0]], 5], ['Exercice 3 · Piles, files et parcours', [['pile', 1], ['parcours', 0]], 4],
   ['Exercice 4 · Plus court chemin (Dijkstra)', [['dijkstra', 1]], 3], ['Exercice 5 · Terminaison et correction', [['preuve', 1]], 3]];
-// DS d'un sujet blanc : celui pour lequel il a été commencé (les sujets d'avant le 22/11 sont du DS 1)
+// CC d'un sujet blanc : celui pour lequel il a été commencé (les sujets d'avant le 22/11 sont du CC1)
 const examCC = () => EXAM ? (EXAM.cc || 1) : CCN;
 function examExos(seed) { const g = G(rng(seed)); return examPlan(EXAM && EXAM.fmt === 'poly' ? EXAM_POLY : examCC() === 2 ? EXAM_PLAN2 : EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
 function vBlanc() {
@@ -1426,18 +1426,18 @@ function vBlanc() {
   if (EXAM) return renderExam();
   const H = ls.get(HK, []).filter(r => (r.cc || 1) === CCN);
   if (CCN === 2) {
-    app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc du DS 2</h1><p class="lede">Les chapitres 5 à 10 : récursivité, lire puis écrire une fonction (5 pts) ; graphes, représentations et une fonction (5 pts) ; piles, files et parcours (4 pts) ; plus court chemin avec Dijkstra (3 pts) ; terminaison et correction (3 pts). Chaque fonction compte pour ¾ de sa question (au prorata des tests réussis), sa complexité pour le reste.</p></div>
-    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<span class="fine">Le DS est sur papier : écris d'abord tes fonctions et tes tableaux de Dijkstra à la main, puis recopie.</span></div></section>
-    <section class="card"><h2>Mes copies du DS 2</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+    app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc du CC2</h1><p class="lede">Les chapitres 5 à 10 : récursivité, lire puis écrire une fonction (5 pts) ; graphes, représentations et une fonction (5 pts) ; piles, files et parcours (4 pts) ; plus court chemin avec Dijkstra (3 pts) ; terminaison et correction (3 pts). Chaque fonction compte pour ¾ de sa question (au prorata des tests réussis), sa complexité pour le reste.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<span class="fine">Le CC est sur papier : écris d'abord tes fonctions et tes tableaux de Dijkstra à la main, puis recopie.</span></div></section>
+    <section class="card"><h2>Mes copies du CC2</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
     return;
   }
-  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Au format du DS de l'an dernier : QCM à points négatifs (6 pts, 8 questions, +1 / −0,5 / 0), minimum ou maximum (3 pts), fusion de tableaux triés (4 pts), suite (3 pts), dictionnaires un peu plus durs (4 pts). Chaque fonction compte pour ¾ de son exercice (au prorata des tests réussis), sa complexité pour le reste.</p></div>
-    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<button type="button" class="btn" data-act="examPoly">Format des TD (ancien sujet blanc)</button><span class="fine">Pour être au plus près du DS, écris d'abord tes fonctions sur papier, puis recopie-les.</span></div></section>
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Au format du CC de l'an dernier : QCM à points négatifs (6 pts, 8 questions, +1 / −0,5 / 0), minimum ou maximum (3 pts), fusion de tableaux triés (4 pts), suite (3 pts), dictionnaires un peu plus durs (4 pts). Chaque fonction compte pour ¾ de son exercice (au prorata des tests réussis), sa complexité pour le reste.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<button type="button" class="btn" data-act="examPoly">Format des TD (ancien sujet blanc)</button><span class="fine">Pour être au plus près du CC, écris d'abord tes fonctions sur papier, puis recopie-les.</span></div></section>
     <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
 }
 function renderExam() {
   const exs = examExos(EXAM.seed);
-  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : EXAM.fmt === 'poly' ? 'Format des TD · ' : examCC() === 2 ? 'Chapitres 5 à 10 · ' : 'Format de l’an dernier · '}Sujet blanc d'algorithmique</p><h1>DS ${examCC()} · 1 h 30</h1></div>`
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : EXAM.fmt === 'poly' ? 'Format des TD · ' : examCC() === 2 ? 'Chapitres 5 à 10 · ' : 'Format de l’an dernier · '}Sujet blanc d'algorithmique</p><h1>CC ${examCC()} · 1 h 30</h1></div>`
     + exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><div class="q">${p.q}</div><div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}</div></details>` : ''}</div>`).join('')}</section>`).join('')
     + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
       : `<div class="row" style="justify-content:center"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button><span class="fine pyload" id="pyNote"></span></div>`);

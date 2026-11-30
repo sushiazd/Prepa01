@@ -9,7 +9,8 @@
      S'il y a moins de CC que de pages, les dernières pages partagent le dernier CC (shared: true), sauf avec
      later: true (CC pas encore placé, qui tombera après : date à confirmer, tbc: true)
    - count : nombre de CC de l'année quand certains ne sont pas encore dans ADE ; ceux qui manquent sont
-     comptés AVANT ceux qui y sont (CC1 sans date, CC2 déjà placé) et rendus avec tbc: true
+     comptés AVANT ceux qui y sont (CC1 sans date, CC2 déjà placé) et rendus avec tbc: true,
+     ou APRÈS avec tbcLast: true (CC1 déjà placé, CC2 sans date)
    - ignore : ancien créneau d'un CC déplacé, ignoré tant qu'ADE ne le retire pas
    - cc1 : compétences au programme du CC1 quand la page prépare deux CC (le CC2 porte sur tout le parcours).
      La page est ouverte pour un CC (ccNum : ?cc=1 ou ?cc=2 dans l'adresse, venant des cases de l'accueil, sinon
@@ -39,9 +40,10 @@
     // Électronique numérique (CUPGE1-ELECn-S1) : CC1 (Séquence A) le 4/12, CC2 (Séquences A, B, C) le 12/01
     { id: 'eln', name: 'Élec num.', page: 'elecn/', ade: /ELECn/i, dates: ['2026-12-04T08:45:00Z', '2027-01-12T14:00:00Z'], skills: 12,
       cc1: ['num', 'addb', 'boole', 'canon', 'karn', 'mux'] },
-    // DS 1 (23/10, puis 5/11, puis « semaine du 9/11 ») jamais passé et absent d'ADE au 17/11 : count 2 le place avant
-    // le DS 2 du 7/12, « date à confirmer » ; l'oral sur machine les 6-7/01 (avec { oral: true })
-    { id: 'algo', name: 'Algo', page: 'algo/', ade: word('ALGO'), count: 2, dates: ['2026-12-07T11:45:00Z'], skills: 26,
+    // CC1 (chapitres 1 à 4 ; prévu le 23/10, puis le 5/11, puis la semaine du 9/11) le 7/12 ; CC2 (tout le cours)
+    // bien plus tard, pas encore dans ADE : count 2 + tbcLast le met après, « date à confirmer » ;
+    // l'oral sur machine les 6-7/01 (avec { oral: true })
+    { id: 'algo', name: 'Algo', page: 'algo/', ade: word('ALGO'), count: 2, tbcLast: true, dates: ['2026-12-07T11:45:00Z'], skills: 26,
       cc1: ['types', 'trace', 'boucles', 'fonc', 'code1', 'suite', 'cplx', 'dicho', 'list', 'alias', 'str', 'mat', 'minmax', 'code2', 'fusion', 'dict', 'code3', 'qcm'] },
     // CC1 de physique le 28/09 (avant le site) : la page prépare le CC2
     { id: 'phys', name: 'Méca du point', page: 'phys/', ade: word('PHYS'), nth: 1, dates: ['2026-09-28T11:15:00Z', '2026-12-02T08:45:00Z'], skills: 16 },
@@ -72,13 +74,15 @@
     // CC manquants : un créneau ADE du même jour qu'une date de secours prend son rang (dates = les derniers CC de
     // l'année quand il y en a moins que count) ; les autres CC connus vont aux derniers rangs libres, les manquants
     // restent sans date (ex. ATO : le CC1 du 25/11 est dans ADE, le CC2 n'y est plus → CC2 « à confirmer »)
-    const dates = s.dates || [], off = s.count - dates.length, day = t => new Date(t).toDateString();
+    // tbcLast : les dates sont les premiers CC de l'année, les manquants viennent après
+    const dates = s.dates || [], off = s.tbcLast ? 0 : s.count - dates.length, day = t => new Date(t).toDateString();
     const out = Array.from({ length: s.count }, () => null), rest = [];
     list.forEach(x => {
       const k = dates.findIndex(d => day(Date.parse(d)) === day(x.ts)) + off;
       if (k >= off && !out[k]) out[k] = x; else rest.push(x);
     });
-    for (let k = s.count - 1; k >= 0 && rest.length; k--) if (!out[k]) out[k] = rest.pop();
+    if (s.tbcLast) { for (let k = 0; k < s.count && rest.length; k++) if (!out[k]) out[k] = rest.shift(); }
+    else for (let k = s.count - 1; k >= 0 && rest.length; k--) if (!out[k]) out[k] = rest.pop();
     return out.map((x, i) => Object.assign(x || { ts: null, ev: null }, { n: i + 1 }));
   }
   // Contrôle de la page : { ts, ev (créneau ADE ou null pour une date de secours), n, past, shared, tbc, before }.

@@ -33,7 +33,7 @@
         { h: 'Une affectation range une valeur, une fois',
           guess: { q: `${pre('a = 3\nb = a\na = 5\nprint(b)')}Qu'est-ce qui s'affiche ?`, items: [I('affichage', 3)] },
           body: `<p><code>b = a</code> ne crée pas un lien permanent entre a et b : Python calcule la valeur de <code>a</code> à ce moment-là (3) et la range dans b. Quand a change ensuite, b garde 3.</p>
-            <p>La méthode du DS : un <b>tableau</b>, une colonne par variable, une ligne par instruction exécutée. On ne garde jamais rien de tête.</p>`,
+            <p>La méthode du CC : un <b>tableau</b>, une colonne par variable, une ligne par instruction exécutée. On ne garde jamais rien de tête.</p>`,
           ask: { q: `${pre('x = 2\ny = 7\nx = x + y\ny = x - y\nx = x - y')}Que vaut x à la fin ?`, items: [I('x', 7)],
             why: 'Tableau : x=2, y=7 ; x=9 ; y=9−7=2 ; x=9−2=7. Les valeurs de x et y ont été échangées (x = 7, y = 2).' } },
         { h: 'L\'échange de deux variables',
@@ -56,7 +56,7 @@
         { h: 'return n\'est pas print',
           guess: { q: `${pre('def g(x):\n    print(2 * x)\n\ny = g(3)')}Que vaut y ?`, items: [C('y', [['6', '6'], ['n', 'None'], ['e', 'une erreur']], 'n')] },
           body: `<p><code>print</code> <b>montre</b> une valeur à l'écran, mais ne la donne pas au programme. <code>return</code> la <b>renvoie</b> à celui qui a appelé la fonction, qui peut la ranger dans une variable. Une fonction sans return renvoie <code>None</code>.</p>
-            <p>Ici, <code>g(3)</code> affiche 6, mais y vaut <code>None</code>. Au DS, « écrire une fonction qui renvoie… » veut dire return, et rien à l'écran.</p>`,
+            <p>Ici, <code>g(3)</code> affiche 6, mais y vaut <code>None</code>. Au CC, « écrire une fonction qui renvoie… » veut dire return, et rien à l'écran.</p>`,
           ask: { q: 'Une fonction qui calcule un résultat pour qu\'on s\'en serve ensuite doit finir par :', items: [C('réponse', [['r', 'return resultat'], ['p', 'print(resultat)']], 'r')], why: 'return : le résultat revient au programme appelant.' } },
         { h: 'Les variables d\'une fonction restent dedans',
           guess: { q: `${pre('def f(x):\n    x = x + 1\n\na = 3\nf(a)\nprint(a)')}Qu'affiche ce programme ?`, items: [I('affichage', 3)] },
@@ -67,7 +67,7 @@
       ] },
 
       code1: { title: 'Écrire une fonction : accumulateur et boucle', meth: 'recopie la signature, choisis un accumulateur (<code>s = 0</code>, <code>c = 0</code>, <code>res = []</code>), une boucle qui le met à jour, <code>return</code> à la fin ; teste à la main sur l\'exemple et sur un cas limite.', steps: [
-        { h: 'Le squelette de presque toutes les fonctions du DS',
+        { h: 'Le squelette de presque toutes les fonctions du CC',
           body: `<p>Presque toutes les fonctions demandées suivent le même plan : une variable qui <b>accumule</b> le résultat, une boucle qui la met à jour, et un return.</p>${pre('def nb_multiples(n, k):\n    """Nombre de multiples de k entre 1 et n."""\n    c = 0\n    for i in range(1, n + 1):\n        if i % k == 0:\n            c = c + 1\n    return c')}
             <p>Pour une somme : <code>s = 0</code> puis <code>s = s + …</code>. Pour un produit : <code>p = 1</code> (pas 0 !). Pour construire une liste : <code>res = []</code> puis <code>res.append(…)</code>.</p>`,
           ask: { q: 'Pour calculer un produit de n nombres avec un accumulateur p, on initialise :', items: [C('réponse', [['0', 'p = 0'], ['1', 'p = 1'], ['n', 'p = n']], '1')], why: '0 annulerait tout le produit ; 1 est neutre pour la multiplication, comme 0 pour l\'addition.' } },
@@ -158,7 +158,7 @@
             <p>L'accès par la clé est immédiat (O(1)), même avec un million d'entrées, alors que chercher dans une liste demande de la parcourir (O(n)).</p>`,
           ask: { q: '<code>d = {\'x\': 5, \'y\': 2}</code>. Que vaut <code>\'5\' in d</code> ?', items: [C('valeur', [['t', 'True'], ['f', 'False']], 'f')], why: '<code>in</code> teste les clés (\'x\' et \'y\'), et de toute façon \'5\' est une chaîne, pas l\'entier 5 : False.' } },
         { h: 'Le schéma pour compter',
-          body: `${pre('def compte(s):\n    d = {}\n    for c in s:\n        if c in d:\n            d[c] = d[c] + 1\n        else:\n            d[c] = 1\n    return d')}<p>Chaque lettre déjà vue voit son compteur augmenter ; une nouvelle lettre est créée avec 1. Ce schéma revient à presque chaque DS.</p>`,
+          body: `${pre('def compte(s):\n    d = {}\n    for c in s:\n        if c in d:\n            d[c] = d[c] + 1\n        else:\n            d[c] = 1\n    return d')}<p>Chaque lettre déjà vue voit son compteur augmenter ; une nouvelle lettre est créée avec 1. Ce schéma revient à presque chaque CC.</p>`,
           ask: { q: 'Dans <code>compte(\'banane\')</code>, que vaut la valeur associée à \'n\' ?', items: [I('d[\'n\']', 2)], why: 'b, a, n, a, n, e : deux n.' } }
       ] },
 
@@ -168,7 +168,7 @@
           ask: { q: 'Pour trouver le mot le plus fréquent d\'un texte, la clé du dictionnaire est :', items: [C('réponse', [['m', 'le mot'], ['n', 'le nombre d\'apparitions'], ['p', 'la position dans le texte']], 'm')], why: 'On compte par mot (clé = mot, valeur = compteur), puis on cherche la clé de plus grande valeur.' } }
       ] }
     };
-    /* ---------- Étapes ajoutées : exercices guidés au format du DS (suivre, compléter, écrire) ---------- */
+    /* ---------- Étapes ajoutées : exercices guidés au format du CC (suivre, compléter, écrire) ---------- */
     const guided = '<p class="fine">Exercice guidé : fais le tableau des variables sur ta feuille, puis tape les résultats.</p>';
     const MORE = {
       types: [
@@ -260,7 +260,7 @@
     };
     Object.entries(MORE).forEach(([k, st]) => { if (L[k]) L[k].steps.push(...st); });
 
-    // les exercices du DS de l'an dernier (souvenir d'un étudiant) : suites, min/max, fusion, QCM à points négatifs
+    // les exercices du CC de l'an dernier (souvenir d'un étudiant) : suites, min/max, fusion, QCM à points négatifs
     Object.assign(L, {
       suite: { title: 'Programmer une suite', meth: 'une variable v = u₀, puis une boucle de n tours qui applique la relation (<code>v = 3 * v - 1</code>) ; <code>range(n)</code> fait n tours, donc u(0) renvoie u₀ ; si la relation contient n, c\'est la variable de boucle ; deux termes → deux variables.', steps: [
         { h: 'Une variable qui avance d\'un rang par tour',
@@ -278,7 +278,7 @@
       minmax: { title: 'Minimum et maximum : l\'exo bateau', meth: 'on part du premier élément (<code>m = t[0]</code>, pas 0), on parcourt, on remplace dès qu\'on trouve mieux ; pour un indice on garde l\'indice ; <code>&gt;</code> garde le premier en cas d\'égalité, <code>&gt;=</code> le dernier.', steps: [
         { h: 'Le schéma, et son piège',
           guess: { q: `${pre('def maximum(t):\n    m = 0\n    for x in t:\n        if x > m:\n            m = x\n    return m')}Que renvoie <code>maximum([-3, -1, -7])</code> ?`, items: [C('valeur', [['0', '0'], ['m1', '-1'], ['m7', '-7'], ['e', 'une erreur']], '0')] },
-          body: `<p>Avec <code>m = 0</code>, aucun élément négatif n'est « plus grand » : la fonction renvoie 0, qui n'est même pas dans la liste. On part donc du <b>premier élément</b> : <code>m = t[0]</code> (la liste est non vide, l'énoncé le précise toujours).</p>${pre('def maximum(t):\n    m = t[0]\n    for x in t:\n        if x > m:\n            m = x\n    return m')}<p>Un seul parcours : O(n). Au DS, <code>max</code>, <code>min</code> et <code>sorted</code> sont interdits dans ce genre d'exercice.</p>`,
+          body: `<p>Avec <code>m = 0</code>, aucun élément négatif n'est « plus grand » : la fonction renvoie 0, qui n'est même pas dans la liste. On part donc du <b>premier élément</b> : <code>m = t[0]</code> (la liste est non vide, l'énoncé le précise toujours).</p>${pre('def maximum(t):\n    m = t[0]\n    for x in t:\n        if x > m:\n            m = x\n    return m')}<p>Un seul parcours : O(n). Au CC, <code>max</code>, <code>min</code> et <code>sorted</code> sont interdits dans ce genre d'exercice.</p>`,
           ask: { q: 'Pour avoir le minimum ET le maximum en un seul parcours, on garde :', items: [C('réponse', [['2', 'deux variables, mini et maxi, initialisées à t[0]'], ['tri', 'on trie puis on prend t[0] et t[-1]'], ['2b', 'deux boucles, une pour chacun']], '2')], why: 'Deux variables mises à jour dans la même boucle : un seul parcours. Deux boucles marchent aussi (toujours O(n)) mais ne répondent pas à « un seul parcours » ; trier est plus coûteux et interdit.' } },
         { h: 'Indice : le premier ou le dernier ?',
           body: `<p>Pour renvoyer une <b>position</b>, on garde l'indice <code>im</code> du meilleur vu jusqu'ici et on compare <code>t[i]</code> à <code>t[im]</code>. Avec <code>t[i] &lt; t[im]</code>, une égalité ne remplace pas : on garde le <b>premier</b>. Avec <code>t[i] &lt;= t[im]</code>, une égalité remplace : on garde le <b>dernier</b>. Lis l'énoncé.</p>${pre('def indice_minimum(t):\n    im = 0\n    for i in range(len(t)):\n        if t[i] < t[im]:\n            im = i\n    return im')}`,
@@ -303,7 +303,7 @@
           ask: { q: "Qu'affiche <code>print('5' + str(2))</code> ?", items: [C('affichage', [['52', '52'], ['7', '7'], ['e', 'Erreur (TypeError)']], '52')], why: 'str(2) = \'2\' : deux chaînes, + les colle, \'52\' (affiché sans guillemets).' } }
       ] }
     });
-    /* ---------- DS 2 : chapitres 5 à 10 (récursivité, graphes, piles et files, parcours, Dijkstra, preuves) ---------- */
+    /* ---------- CC2 : chapitres 5 à 10 (récursivité, graphes, piles et files, parcours, Dijkstra, preuves) ---------- */
     Object.assign(L, {
       rec: { title: 'Une fonction qui s\'appelle elle-même', meth: 'déroule les appels jusqu\'au cas de base en notant chaque appel sur une ligne (f(3) → f(2) → f(1) → f(0)), puis remonte les résultats de bas en haut.', steps: [
         { h: 'Résoudre un problème avec un plus petit',
@@ -321,7 +321,7 @@
             <p>Il ne faut pas « suivre » tous les appels en écrivant : on suppose que <code>puissance(n, m − 1)</code> marche (c'est la récurrence des maths).</p>`,
           ask: { q: 'Pour somme_carres(n) = 0² + 1² + … + n², la relation récursive est :', items: [C('réponse', [['a', 'S(n) = n² + S(n − 1)'], ['b', 'S(n) = n × S(n − 1)'], ['c', 'S(n) = S(n − 1)²']], 'a')], why: 'S(n) = S(n − 1) + n², avec le cas de base S(0) = 0.' } },
         { h: 'Prouver la terminaison',
-          body: `<p>Au DS on demande souvent : « Montrez la terminaison ». Réponse type : <i>à chaque appel, m diminue strictement de 1 ; m est un entier positif ou nul ; il atteint donc 0, le cas de base, après un nombre fini d'appels.</i> Pour nombre_de_chiffres(n) : n // 10 &lt; n tant que n ≥ 10.</p>`,
+          body: `<p>Au CC on demande souvent : « Montrez la terminaison ». Réponse type : <i>à chaque appel, m diminue strictement de 1 ; m est un entier positif ou nul ; il atteint donc 0, le cas de base, après un nombre fini d'appels.</i> Pour nombre_de_chiffres(n) : n // 10 &lt; n tant que n ≥ 10.</p>`,
           ask: { q: 'nombre_de_chiffres(n) appelle nombre_de_chiffres(n // 10) tant que n ≥ 10. Sa complexité :', items: [C('réponse', [['n', 'O(n)'], ['l', 'O(log n)'], ['1', 'O(1)']], 'l')], why: 'n est divisé par 10 à chaque appel : autant d\'appels que de chiffres, soit environ log₁₀(n).' } }
       ] },
       graphe: { title: 'Des points et des flèches', meth: 'matrice : M[i][j] = 1 s\'il y a un arc de i vers j ; listes : L[i] = voisins de i ; d⁺(u) = len(L[u]) ; un chemin suit le sens des flèches ; sa longueur est son nombre d\'arcs.', steps: [

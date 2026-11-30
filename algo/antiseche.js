@@ -1,7 +1,7 @@
 /* =====================================================================
-   Onglet « Antisèche » de l'algo : la feuille A4 recto verso autorisée au DS 1 (chapitres 1 à 4).
+   Onglet « Antisèche » de l'algo : la feuille A4 recto verso autorisée au CC1 (chapitres 1 à 4).
    Contenu et styles de la feuille ; la vue (vAnti) est dans index.html. Chaque valeur piège et chaque
-   modèle de code ont été vérifiés dans Python. Le PDF (antiseche-ds1.pdf) est la même feuille imprimée :
+   modèle de code ont été vérifiés dans Python. Le PDF (antiseche-cc1.pdf) est la même feuille imprimée :
    le régénérer si le contenu change (impression de l'onglet en A4, marges 5 mm, 2 pages).
    ===================================================================== */
 window.ALGO_ANTI = {
@@ -65,7 +65,7 @@ window.ALGO_ANTI = {
   html: String.raw`
   <!-- ============================ RECTO ============================ -->
   <section class="sheet" aria-label="Recto">
-    <div class="face"><b>ALGO · DS 1 · RECTO · Python : ce que fait vraiment le langage</b><span>Ch. 1 à 4 · P. Rannou · CUPGE ESIR</span></div>
+    <div class="face"><b>ALGO · CC1 · RECTO · Python : ce que fait vraiment le langage</b><span>Ch. 1 à 4 · P. Rannou · CUPGE ESIR</span></div>
     <div class="cols">
 
       <div class="blk">
@@ -240,7 +240,7 @@ for v in d.values(): ...</code></pre>
 
   <!-- ============================ VERSO ============================ -->
   <section class="sheet" aria-label="Verso">
-    <div class="face"><b>ALGO · DS 1 · VERSO · Complexité, méthode et modèles de code</b><span>Format de l'an dernier : QCM, min/max, fusion, suite, dictionnaire, complexité</span></div>
+    <div class="face"><b>ALGO · CC1 · VERSO · Complexité, méthode et modèles de code</b><span>Format de l'an dernier : QCM, min/max, fusion, suite, dictionnaire, complexité</span></div>
     <div class="cols">
 
       <div class="blk">
@@ -266,7 +266,7 @@ for v in d.values(): ...</code></pre>
       </div>
 
       <div class="blk">
-        <h2>Méthode : écrire une fonction au DS</h2>
+        <h2>Méthode : écrire une fonction au CC</h2>
         <ul>
           <li>Recopier la <b>signature</b> demandée. Lire les contraintes : <code>max</code>, <code>min</code>, <code>sum</code>, <code>sorted</code>, <code>count</code> interdits ? renvoyer une <b>nouvelle</b> liste ou modifier t ?</li>
           <li><b>Accumulateur avant la boucle</b> (<code>s = 0</code>, <code>c = 0</code>, <code>res = []</code>, <code>d = {}</code>), sinon il repart de 0 à chaque tour.</li>

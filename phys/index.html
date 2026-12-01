@@ -10,9 +10,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<script src="../subjects.js?v=2026113002"></script>
-<script src="../core.js?v=2026112901"></script>
-<script src="learn.js?v=2026102806"></script>
+<script src="../subjects.js?v=2026120103"></script>
+<script src="../core.js?v=2026120102"></script>
+<script src="../anim.js?v=2026120120"></script>
+<script src="learn.js?v=2026120101"></script>
 <script defer src="../account.js" data-lazy></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
 <style>
@@ -287,6 +288,96 @@ const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
 const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
 const GEN = {};
 const sinD = a => Math.sin(a * D2R), cosD = a => Math.cos(a * D2R), tanD = a => Math.tan(a * D2R);
+
+/* ---------- Chapitre 0 : les bases, pour qui part de zéro (compétences « intro », voir core.js) ---------- */
+const OUINON = [['o', 'oui'], ['n', 'non']];
+GEN['b-vec'] = (d, g) => {
+  if (d === 0) {
+    const F = g.pick([10, 20, 40, 50]), t = g.pick([30, 45, 60]), fx = F * cosD(t), fy = F * sinD(t);
+    return { title: 'Les deux composantes d\'une force', q: `<p>Une corde tire un objet avec une force \\(F = ${Q(F, 'N')}\\), vers la droite et vers le haut, en faisant un angle \\(\\theta = ${t}^\\circ\\) avec l'horizontale. Donner sa composante horizontale \\(F_x\\) et sa composante verticale \\(F_y\\).</p><p class="fine">\\(\\cos 30^\\circ \\approx 0{,}866\\), \\(\\cos 45^\\circ = \\sin 45^\\circ \\approx 0{,}707\\), \\(\\sin 30^\\circ = 0{,}5\\).</p>`,
+      items: [Nn('F_x', fx, 'N'), Nn('F_y', fy, 'N'), Ch('Le côté collé à l\'angle \\(\\theta\\) se calcule avec', [['cos', '\\(\\cos\\theta\\)'], ['sin', '\\(\\sin\\theta\\)'], ['tan', '\\(\\tan\\theta\\)']], 'cos')],
+      corr: `<p>On dessine la flèche et on « projette » : on descend un trait pointillé jusqu'à l'axe horizontal, puis jusqu'à l'axe vertical. On obtient un triangle rectangle dont \\(F\\) est l'hypoténuse.</p><p>Le côté <b>collé</b> à l'angle (ici l'horizontale) vaut \\(F\\cos\\theta = ${Q(fx, 'N')}\\) ; le côté <b>en face</b> de l'angle vaut \\(F\\sin\\theta = ${Q(fy, 'N')}\\).</p><p class="fine">Vérification : à \\(0^\\circ\\), tout est horizontal (\\(\\cos 0 = 1\\)) ; à \\(90^\\circ\\), tout est vertical.</p>` };
+  }
+  if (d === 1) {
+    const m = g.pick([2, 4, 5, 10]), a = g.pick([20, 30, 40]), P = m * gE, pl = P * sinD(a), pp = P * cosD(a);
+    return { title: 'Le poids sur une pente', q: `<p>Un bloc de masse \\(m = ${Q(m, 'kg')}\\) est posé sur une pente d'angle \\(\\alpha = ${a}^\\circ\\). On prend un axe le long de la pente et un axe perpendiculaire à la pente. Donner la partie du poids qui tire le bloc le long de la pente, \\(P_\\parallel\\), et celle qui le plaque contre la pente, \\(P_\\perp\\).</p>` + G_DATA,
+      items: [Nn('P_\\parallel', pl, 'N'), Nn('P_\\perp', pp, 'N'), Ch('Si la pente devient plus raide, \\(P_\\parallel\\)', [['up', 'augmente'], ['down', 'diminue'], ['eq', 'ne change pas']], 'up')],
+      corr: `<p>Poids : \\(P = mg = ${Q(P, 'N')}\\), vertical. L'angle entre le poids et la perpendiculaire à la pente est le même \\(\\alpha\\) que la pente.</p><p>Le long de la pente : \\(P_\\parallel = mg\\sin\\alpha = ${Q(pl, 'N')}\\). Perpendiculairement : \\(P_\\perp = mg\\cos\\alpha = ${Q(pp, 'N')}\\).</p><p class="fine">Pente nulle : \\(\\sin 0 = 0\\), rien ne tire le long du sol. Plus la pente est raide, plus \\(\\sin\\alpha\\) grandit.</p>` };
+  }
+  const T = g.pick([10, 20, 30]), t = g.pick([20, 30, 40]), tx = T * sinD(t), ty = T * cosD(t);
+  return { title: 'Piège : l\'angle avec la verticale', q: `<p>Un fil tire sur un objet avec une tension \\(T = ${Q(T, 'N')}\\). Le fil fait un angle \\(\\theta = ${t}^\\circ\\) avec la <b>verticale</b>. Donner la composante horizontale \\(T_x\\) et la composante verticale \\(T_y\\). Puis, pour un bloc de masse \\(m\\) sur une pente d'angle \\(\\alpha\\), exprimer la partie du poids le long de la pente.</p>`,
+    items: [Nn('T_x', tx, 'N'), Nn('T_y', ty, 'N'), Ex('P_\\parallel', ['m', 'g', 'alpha'], v => v.m * v.g * Math.sin(v.alpha), 'P_\\parallel = mg\\sin\\alpha')],
+    corr: `<p>L'angle est pris avec la verticale : c'est maintenant le côté <b>vertical</b> qui est collé à l'angle. Donc \\(T_y = T\\cos\\theta = ${Q(ty, 'N')}\\) et \\(T_x = T\\sin\\theta = ${Q(tx, 'N')}\\).</p><p>Ne retiens pas « horizontal = cos » : retiens « collé à l'angle = cos ».</p><p>Sur la pente : \\(P_\\parallel = mg\\sin\\alpha\\) (et \\(P_\\perp = mg\\cos\\alpha\\)).</p>` };
+};
+const B_SCENES = [
+  ['un livre posé sur une table', { P: 'o', N: 'o', T: 'n', f: 'n', m: 'n' }, 2],
+  ['une lampe suspendue à un fil', { P: 'o', N: 'n', T: 'o', f: 'n', m: 'n' }, 2],
+  ['une balle en l\'air, juste après le lancer, qui monte encore (air négligé)', { P: 'o', N: 'n', T: 'n', f: 'n', m: 'n' }, 1],
+  ['une caisse tirée par une corde sur un sol rugueux, à vitesse constante', { P: 'o', N: 'o', T: 'o', f: 'o', m: 'n' }, 4],
+  ['un bloc qui descend une pente rugueuse', { P: 'o', N: 'o', T: 'n', f: 'o', m: 'n' }, 3]
+];
+const B_WHY = 'Une force vient de la Terre (le poids, toujours là) ou de quelque chose qui <b>touche</b> l\'objet : un support (réaction), un fil (tension), une surface rugueuse sur laquelle il glisse (frottement). Le mouvement n\'est pas une force : un objet peut avancer sans être poussé.';
+GEN['b-forces'] = (d, g) => {
+  if (d === 0) {
+    const [nm, F] = g.pick(B_SCENES);
+    return { title: 'Bilan des forces', q: `<p>Système : ${nm}. Pour chaque force, dire si elle s'exerce sur l'objet.</p>`,
+      items: [Ch('Poids', OUINON, F.P), Ch('Réaction d\'un support', OUINON, F.N), Ch('Tension d\'un fil', OUINON, F.T), Ch('Frottement', OUINON, F.f), Ch('« Force du mouvement » ou « du lancer »', OUINON, F.m)],
+      corr: `<p>${B_WHY}</p><p>Ici : ${['P', 'N', 'T', 'f'].filter(k => F[k] === 'o').map(k => ({ P: 'le poids', N: 'la réaction du support', T: 'la tension du fil', f: 'le frottement' })[k]).join(', ')}. Rien d'autre.</p>` };
+  }
+  if (d === 1) {
+    const bank = [
+      Ch('La réaction normale d\'un support est', [['perp', 'perpendiculaire au support'], ['vert', 'toujours verticale'], ['mvt', 'dans le sens du mouvement']], 'perp'),
+      Ch('Sur un bloc qui descend une pente rugueuse, le frottement', [['up', 'remonte la pente'], ['down', 'descend la pente'], ['perp', 'est perpendiculaire à la pente']], 'up'),
+      Ch('La tension d\'un fil tendu est dirigée', [['fil', 'le long du fil, vers le point d\'attache'], ['bas', 'vers le bas'], ['perp', 'perpendiculairement au fil']], 'fil'),
+      Ch('Le poids est toujours', [['vert', 'vertical, vers le bas'], ['perp', 'perpendiculaire au sol, même penché'], ['mvt', 'dans le sens du mouvement']], 'vert'),
+      Ch('Une balle lancée vers le haut, en l\'air (air négligé), subit', [['p', 'seulement son poids'], ['pl', 'son poids et la force du lancer'], ['l', 'seulement la force du lancer']], 'p')
+    ];
+    const [nm, , n] = g.pick(B_SCENES);
+    return { title: 'Le sens de chaque force', q: `<p>Réponds aux questions, puis compte les forces qui s'exercent sur ${nm}.</p>`,
+      items: g.shuffle(bank).slice(0, 3).concat([Nn('\\text{nombre de forces}', n)]),
+      corr: `<p>Poids : vertical vers le bas. Réaction normale : perpendiculaire au support, elle l'empêche de traverser. Tension : le long du fil, elle tire vers le point d'attache. Frottement : le long de la surface, contre le glissement.</p><p>${B_WHY}</p><p>Ici : ${n} force${n > 1 ? 's' : ''}.</p>` };
+  }
+  const m = g.pick([2, 5, 10, 20]), F = g.pick([15, 20, 30, 40]);
+  return { title: 'Équilibre : les forces se compensent', q: `<p>Une caisse de masse \\(m = ${Q(m, 'kg')}\\) est tirée par une corde horizontale avec une force \\(F = ${Q(F, 'N')}\\). Elle glisse sur un sol rugueux <b>à vitesse constante</b>. Donner la réaction normale \\(N\\) du sol et le frottement \\(f\\).</p>` + G_DATA,
+    items: [Nn('N', m * gE, 'N'), Nn('f', F, 'N'), Ch('Si on tire plus fort que le frottement, la caisse', [['acc', 'accélère'], ['cst', 'garde la même vitesse'], ['stop', 'ralentit']], 'acc')],
+    corr: `<p>Vitesse constante en ligne droite : la somme des forces est nulle (première loi de Newton).</p><p>Verticalement : \\(N = mg = ${Q(m * gE, 'N')}\\). Horizontalement : le frottement compense exactement la traction, \\(f = F = ${Q(F, 'N')}\\).</p><p>Si \\(F > f\\), la somme pointe vers l'avant : la caisse accélère.</p>` };
+};
+GEN['b-pfd'] = (d, g) => {
+  if (d === 0) {
+    const F = g.pick([6, 10, 12, 20]), m = g.pick([2, 4, 5]);
+    return { title: 'Force et accélération', q: `<p>Une seule force horizontale \\(F = ${Q(F, 'N')}\\) agit sur un chariot de masse \\(m = ${Q(m, 'kg')}\\) (pas de frottement). Donner son accélération. Puis : un objet avance tout droit à vitesse constante, que vaut la somme des forces ?</p>`,
+      items: [Nn('a', F / m, 'm/s²'), Ch('Somme des forces sur un objet à vitesse constante, en ligne droite', [['0', 'nulle'], ['mvt', 'dans le sens du mouvement'], ['contre', 'contre le mouvement']], '0')],
+      corr: `<p>PFD : \\(\\sum\\vec F = m\\vec a\\), donc \\(a = F/m = ${Q(F / m, 'm/s²')}\\).</p><p>Vitesse constante en ligne droite : \\(\\vec a = \\vec 0\\), donc \\(\\sum\\vec F = \\vec 0\\). Une force sert à <b>changer</b> la vitesse, pas à l'entretenir.</p>` };
+  }
+  if (d === 1) {
+    const F = g.pick([10, 12, 15, 20]), f = g.pick([2, 4, 5, 6]), m = g.pick([2, 4, 5]);
+    return { title: 'Traction et frottement', q: `<p>Un chariot de masse \\(m = ${Q(m, 'kg')}\\) est tiré vers l'avant avec \\(F = ${Q(F, 'N')}\\) ; un frottement \\(f = ${Q(f, 'N')}\\) s'oppose au mouvement. Donner son accélération. Que se passe-t-il si on règle \\(F = f\\) pendant qu'il roule ?</p>`,
+      items: [Nn('a', (F - f) / m, 'm/s²'), Ch('Avec \\(F = f\\), le chariot', [['cst', 'continue à vitesse constante'], ['stop', 'ralentit puis s\'arrête'], ['acc', 'accélère']], 'cst')],
+      corr: `<p>Axe horizontal vers l'avant : \\(F - f = ma\\), donc \\(a = \\dfrac{F - f}{m} = ${Q((F - f) / m, 'm/s²')}\\).</p><p>Si \\(F = f\\), la somme est nulle : \\(a = 0\\), la vitesse ne change plus. Il continue à la même vitesse (il ne s'arrête pas).</p>` };
+  }
+  const m = g.pick([2, 4, 5]), F = g.pick([30, 40, 50]), mu = g.pick([0.2, 0.25, 0.3, 0.4]), N = m * gE, f = mu * N;
+  return { title: 'La méthode complète : système, bilan, axes, projection', q: `<p>Un bloc de masse \\(m = ${Q(m, 'kg')}\\) est tiré sur un sol horizontal par une force horizontale \\(F = ${Q(F, 'N')}\\). Le coefficient de frottement de glissement vaut \\(\\mu = ${tN(mu)}\\) (frottement \\(f = \\mu N\\)). Donner \\(N\\), \\(f\\) et l'accélération.</p>` + G_DATA,
+    items: [Nn('N', N, 'N'), Nn('f', f, 'N'), Nn('a', (F - f) / m, 'm/s²')],
+    corr: `<ol><li>Système : le bloc. Référentiel : le sol.</li><li>Bilan : poids \\(mg\\) (bas), réaction \\(N\\) (haut), traction \\(F\\) (avant), frottement \\(f\\) (arrière).</li><li>Axes : \\(x\\) vers l'avant, \\(y\\) vers le haut.</li><li>Sur \\(y\\), rien ne bouge : \\(N - mg = 0\\), \\(N = ${Q(N, 'N')}\\). Donc \\(f = \\mu N = ${Q(f, 'N')}\\).</li><li>Sur \\(x\\) : \\(F - f = ma\\), \\(a = ${Q((F - f) / m, 'm/s²')}\\).</li></ol><p class="fine">C'est exactement la méthode du plan incliné, avec des axes penchés en plus.</p>` };
+};
+GEN['b-energ'] = (d, g) => {
+  if (d === 0) {
+    const m = g.pick([1, 2, 5]), v = g.pick([2, 3, 4, 6]), z = g.pick([2, 5, 10]);
+    return { title: 'Énergie cinétique, énergie potentielle', q: `<p>Un objet de masse \\(m = ${Q(m, 'kg')}\\) roule à \\(v = ${Q(v, 'm/s')}\\). Donner son énergie cinétique. Le même objet est posé sur une étagère à \\(z = ${Q(z, 'm')}\\) du sol : donner son énergie potentielle de pesanteur (origine au sol).</p>` + G_DATA,
+      items: [Nn('E_c', m * v * v / 2, 'J'), Nn('E_p', m * gE * z, 'J')],
+      corr: `<p>Énergie cinétique : l'énergie du mouvement, \\(E_c = \\tfrac12 mv^2 = ${Q(m * v * v / 2, 'J')}\\). Attention au carré : deux fois plus vite, quatre fois plus d'énergie.</p><p>Énergie potentielle de pesanteur : l'énergie « en réserve » grâce à la hauteur, \\(E_p = mgz = ${Q(m * gE * z, 'J')}\\).</p>` };
+  }
+  if (d === 1) {
+    const h = g.pick([2, 5, 8, 10]), v = Math.sqrt(2 * gE * h);
+    return { title: 'La chute : Ep devient Ec', q: `<p>Un objet est lâché sans vitesse d'une hauteur \\(h = ${Q(h, 'm')}\\) (frottements négligés). Exprimer puis calculer sa vitesse en arrivant au sol.</p>` + G_DATA,
+      items: [Ex('v', ['g', 'h'], x => Math.sqrt(2 * x.g * x.h), 'v = \\sqrt{2gh}'), Nn('v', v, 'm/s'), Ch('Pendant la chute', [['ok', 'Ep diminue et Ec augmente d\'autant'], ['both', 'Ep et Ec augmentent'], ['same', 'Ec ne change pas']], 'ok')],
+      corr: `<p>Sans frottement, l'énergie mécanique \\(E_m = E_c + E_p\\) se conserve : ce que perd \\(E_p\\) passe en \\(E_c\\).</p>\\[mgh = \\tfrac12 mv^2 \\Longrightarrow v = \\sqrt{2gh} = ${Q(v, 'm/s')}\\]<p class="fine">La masse se simplifie : une plume et une boule tomberaient pareil sans air.</p>` };
+  }
+  const m = g.pick([1, 2, 4]), h = g.pick([3, 4, 5]), v = g.pick([4, 5, 6]), lost = m * gE * h - m * v * v / 2;
+  return { title: 'Avec frottement : l\'énergie perdue', q: `<p>Une luge de masse \\(m = ${Q(m, 'kg')}\\) part sans vitesse en haut d'une piste de dénivelé \\(h = ${Q(h, 'm')}\\) et arrive en bas à \\(v = ${Q(v, 'm/s')}\\). Combien d'énergie le frottement a-t-il fait perdre ? Donner le travail du frottement \\(W_f\\).</p>` + G_DATA,
+    items: [Nn('E_{perdue}', lost, 'J'), Nn('W_f', -lost, 'J'), Ch('Le travail d\'un frottement est toujours', [['neg', 'négatif'], ['pos', 'positif'], ['nul', 'nul']], 'neg')],
+    corr: `<p>Au départ : \\(E_m = mgh = ${Q(m * gE * h, 'J')}\\). En bas : \\(E_m = \\tfrac12mv^2 = ${Q(m * v * v / 2, 'J')}\\).</p><p>Il manque \\(${Q(lost, 'J')}\\) : c'est devenu de la chaleur. Le travail du frottement vaut \\(W_f = \\Delta E_m = ${Q(-lost, 'J')}\\), négatif car le frottement est toujours contre le mouvement.</p><p class="fine">C'est le théorème de l'énergie cinétique : \\(\\tfrac12mv^2 - 0 = W_{poids} + W_f = mgh + W_f\\).</p>` };
+};
 
 GEN.polar = (d, g) => {
   const F = '<p>Rappel : \\(\\vec{OM} = r\\,\\vec u_r\\), \\(\\vec v = \\dot r\\,\\vec u_r + r\\dot\\theta\\,\\vec u_\\theta\\), \\(\\vec a = (\\ddot r - r\\dot\\theta^2)\\,\\vec u_r + (r\\ddot\\theta + 2\\dot r\\dot\\theta)\\,\\vec u_\\theta\\).</p>';
@@ -666,25 +757,29 @@ const HELP = '<p class="fine" style="margin-top:12px">Formules : tape par exempl
 /* =====================================================================
    COMPÉTENCES ET PROGRESSION (mêmes règles que les autres matières)
    ===================================================================== */
-const CH = ['Cinématique : vitesse et accélération (à savoir par cœur)', 'Dynamique : le PFD', 'Énergie', 'Oscillateurs (un peu au CC2)', 'Moment cinétique et gravitation (peu au CC2)'];
+const CH = ['Les bases (si tu pars de zéro)', 'Cinématique : vitesse et accélération (à savoir par cœur)', 'Dynamique : le PFD', 'Énergie', 'Oscillateurs (un peu au CC2)', 'Moment cinétique et gravitation (peu au CC2)'];
 const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, esc }) : {};
 const SK = [
-  { id: 'polar', ch: 0, name: 'Vitesse et accélération en polaires', fiche: 0 },
-  { id: 'chute', ch: 0, name: 'Tir dans le champ de pesanteur', fiche: 0 },
-  { id: 'plan', ch: 1, name: 'PFD sur un plan incliné (frottement solide)', fiche: 1 },
-  { id: 'visq', ch: 1, name: 'Frottement fluide, vitesse limite', fiche: 1 },
-  { id: 'inert', ch: 1, name: 'Référentiels non galiléens', fiche: 2 },
-  { id: 'choc', ch: 1, name: 'Quantité de mouvement et chocs', fiche: 3 },
-  { id: 'travail', ch: 2, name: 'Travail d\'une force', fiche: 4 },
-  { id: 'tec', ch: 2, name: 'Théorème de l\'énergie cinétique', fiche: 4 },
-  { id: 'loop', ch: 2, name: 'Looping : réaction du support, vitesse minimale', fiche: 4 },
-  { id: 'qcmE', ch: 2, name: 'QCM forces et énergies (CC2 2025-26)', fiche: 4 },
-  { id: 'pot', ch: 2, name: 'Énergie potentielle, équilibre, stabilité', fiche: 5 },
-  { id: 'oh', ch: 3, name: 'Oscillateur harmonique', fiche: 6 },
-  { id: 'amorti', ch: 3, name: 'Oscillateur amorti : régimes', fiche: 6 },
-  { id: 'force', ch: 3, name: 'Oscillations forcées, résonance', fiche: 6 },
-  { id: 'moment', ch: 4, name: 'Moment cinétique', fiche: 7 },
-  { id: 'kepler', ch: 4, name: 'Orbites, lois de Kepler', fiche: 7 }
+  { id: 'b-vec', ch: 0, name: 'Projeter une force sur deux axes (cos, sin)', fiche: 0, intro: true },
+  { id: 'b-forces', ch: 0, name: 'Faire le bilan des forces', fiche: 0, intro: true },
+  { id: 'b-pfd', ch: 0, name: 'Le PFD : les forces font changer la vitesse', fiche: 0, intro: true },
+  { id: 'b-energ', ch: 0, name: 'Énergie cinétique, potentielle, frottement', fiche: 0, intro: true },
+  { id: 'polar', ch: 1, name: 'Vitesse et accélération en polaires', fiche: 1 },
+  { id: 'chute', ch: 1, name: 'Tir dans le champ de pesanteur', fiche: 1 },
+  { id: 'plan', ch: 2, name: 'PFD sur un plan incliné (frottement solide)', fiche: 2 },
+  { id: 'visq', ch: 2, name: 'Frottement fluide, vitesse limite', fiche: 2 },
+  { id: 'inert', ch: 2, name: 'Référentiels non galiléens', fiche: 3 },
+  { id: 'choc', ch: 2, name: 'Quantité de mouvement et chocs', fiche: 4 },
+  { id: 'travail', ch: 3, name: 'Travail d\'une force', fiche: 5 },
+  { id: 'tec', ch: 3, name: 'Théorème de l\'énergie cinétique', fiche: 5 },
+  { id: 'loop', ch: 3, name: 'Looping : réaction du support, vitesse minimale', fiche: 5 },
+  { id: 'qcmE', ch: 3, name: 'QCM forces et énergies (CC2 2025-26)', fiche: 5 },
+  { id: 'pot', ch: 3, name: 'Énergie potentielle, équilibre, stabilité', fiche: 6 },
+  { id: 'oh', ch: 4, name: 'Oscillateur harmonique', fiche: 7 },
+  { id: 'amorti', ch: 4, name: 'Oscillateur amorti : régimes', fiche: 7 },
+  { id: 'force', ch: 4, name: 'Oscillations forcées, résonance', fiche: 7 },
+  { id: 'moment', ch: 5, name: 'Moment cinétique', fiche: 8 },
+  { id: 'kepler', ch: 5, name: 'Orbites, lois de Kepler', fiche: 8 }
 ];
 
 let CUR = null, EXAM = null;
@@ -741,7 +836,7 @@ function vHome() {
     <p class="lede">Le prof a annoncé le barème (mail du 18/11) : un <b>QCM de 5 questions de cours</b> (5 points), un <b>exercice</b> (5 points), puis un <b>problème de 7 questions très guidées</b> (15 points). Pour réviser, il conseille les deux TD sur les plans inclinés (travail de chaque force) et les TaC du cours des chapitres II et III.</p></div>
     <section class="card"><div class="count"><b>${days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC de physique : ${esc(when)}</span></div></section>
     <div class="grid2">
-      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées. Du tir parabolique jusqu'aux orbites, avec une progression qui s'adapte à tes résultats.</p>
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées. Tu pars de zéro ? Il commence par les bases (projeter une force, faire le bilan, PFD, énergie), avec des schémas animés à manipuler. Ensuite tout le programme, du plan incliné au looping, avec une progression qui s'adapte à tes résultats.</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
         <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
       <section class="card"><h2>Sujet blanc (1 h 15)</h2><p class="sub">Au format annoncé par le prof : QCM de cours (5 points), un exercice (5 points), puis un problème sur le plan incliné (15 points), soit avec frottement et le travail de chaque force, soit suivi d'un looping. ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
@@ -774,6 +869,10 @@ function vExos() {
 
 /* ---------- Cours ---------- */
 const FICHES = [
+  ['0. Les bases (si tu pars de zéro)', 'projections, forces, PFD, énergie', `<p><b>Projeter une flèche.</b> Une force \\(F\\) qui fait un angle \\(\\theta\\) avec un axe : le côté <b>collé</b> à l'angle vaut \\(F\\cos\\theta\\), le côté <b>en face</b> vaut \\(F\\sin\\theta\\). Sur une pente d'angle \\(\\alpha\\), le poids donne \\(mg\\sin\\alpha\\) le long de la pente et \\(mg\\cos\\alpha\\) vers le support.</p>
+    <p><b>Les forces.</b> Le poids \\(mg\\) (vertical, vers le bas, toujours là) ; sinon, seulement ce qui <b>touche</b> l'objet : réaction d'un support (perpendiculaire au support), tension d'un fil (le long du fil), frottement (le long de la surface, contre le glissement). Le mouvement n'est pas une force.</p>
+    <p><b>Le PFD.</b> \\(\\sum\\vec F = m\\vec a\\). Somme nulle : vitesse constante (ou immobile). Méthode : système, bilan des forces, axes, projection sur chaque axe.</p>
+    <p><b>L'énergie.</b> \\(E_c = \\tfrac12mv^2\\), \\(E_p = mgz\\). Sans frottement, \\(E_c + E_p\\) se conserve (chute : \\(v = \\sqrt{2gh}\\)). Avec frottement, une partie part en chaleur : le travail du frottement est négatif.</p>`],
   ['1. Rappels de cinématique', 'polaires, tir', `<p>En coordonnées polaires (\\(\\vec u_r\\), \\(\\vec u_\\theta\\) tournent avec M : \\(\\dot{\\vec u}_r = \\dot\\theta\\,\\vec u_\\theta\\), \\(\\dot{\\vec u}_\\theta = -\\dot\\theta\\,\\vec u_r\\)) :</p>
     \\[\\vec{OM} = r\\vec u_r,\\quad \\vec v = \\dot r\\,\\vec u_r + r\\dot\\theta\\,\\vec u_\\theta,\\quad \\vec a = (\\ddot r - r\\dot\\theta^2)\\,\\vec u_r + (r\\ddot\\theta + 2\\dot r\\dot\\theta)\\,\\vec u_\\theta\\]
     <p>Mouvement circulaire (\\(r = R\\)) : \\(\\vec v = R\\dot\\theta\\,\\vec u_\\theta\\), \\(\\vec a = -R\\dot\\theta^2\\vec u_r + R\\ddot\\theta\\,\\vec u_\\theta\\) ; s'il est uniforme, \\(a = \\dfrac{v^2}{R}\\) vers le centre.</p>
@@ -827,7 +926,7 @@ const FICHES = [
     <div class="box key"><h5>Conseil</h5>Recopie chaque démonstration une fois, puis refais-la de mémoire sur une feuille blanche : c'est ce qui sera demandé au CC.</div>`]
 ];
 function vCours(open) {
-  app.innerHTML = `<div><p class="eyebrow">Surtout chapitres II et III, plus vitesse et accélération (chap. I) · CC du 2/12</p><h1>Le cours utile</h1><p class="lede">Le cours de B. Bêche condensé en 9 fiches : lois, formules, méthodes et pièges. Chaque fiche dit à quel type d'exercice elle sert.</p></div>
+  app.innerHTML = `<div><p class="eyebrow">Surtout chapitres II et III, plus vitesse et accélération (chap. I) · CC du 2/12</p><h1>Le cours utile</h1><p class="lede">Le cours de B. Bêche condensé en 10 fiches : lois, formules, méthodes et pièges. Chaque fiche dit à quel type d'exercice elle sert.</p></div>
     ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
     ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
   mathIn(app);

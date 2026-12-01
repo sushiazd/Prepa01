@@ -9,6 +9,63 @@
   window.SITE_LEARN = function (H) {
     const { Ch, Nn } = H;
     const L = {
+      /* =================== Les bases (si tu pars de zéro) : animations de anim.js (data-anim) =================== */
+      'b-vec': { title: 'Projeter une flèche : d\'où viennent les cos et les sin', meth: 'trace la flèche et l\'angle ; le côté collé à l\'angle prend le cos, le côté en face prend le sin ; sur une pente d\'angle \\(\\alpha\\), le poids donne \\(mg\\sin\\alpha\\) le long de la pente et \\(mg\\cos\\alpha\\) vers le support.', steps: [
+        { h: 'Une flèche a deux ombres',
+          guess: { q: 'Une corde tire avec 10 N, à 60° au-dessus de l\'horizontale. La partie qui tire vraiment vers l\'avant (horizontalement) vaut :', items: [Ch('réponse', [['10', '10 N'], ['5', '5 N'], ['87', '8,7 N']], '5')] },
+          body: `<p>Une force penchée fait deux choses à la fois : elle tire un peu vers l'avant et un peu vers le haut. Pour calculer, on la remplace par ses deux « ombres » sur les axes : ses <b>composantes</b>. Fais bouger l'angle :</p>
+            <div data-anim="vec" data-o='{"a":60}'></div>
+            <p>La flèche et ses deux ombres forment un triangle rectangle. Le côté <b>collé</b> à l'angle vaut \\(F\\cos\\theta\\), le côté <b>en face</b> vaut \\(F\\sin\\theta\\). À 60°, la corde tire surtout vers le haut : seulement \\(10\\cos 60^\\circ = 5\\) N vers l'avant.</p>`,
+          ask: { q: 'Une force de 20 N fait 30° avec l\'horizontale. Sa composante horizontale ? (\\(\\cos 30^\\circ \\approx 0{,}866\\))', items: [Nn('F_x', 20 * Math.cos(Math.PI / 6), 'N')], why: '\\(F_x = 20\\cos 30^\\circ \\approx 17{,}3\\) N : à 30°, la force est presque horizontale, la composante horizontale est grande.' } },
+        { h: 'Le poids sur une pente',
+          guess: { q: 'Sur une pente, la partie du poids qui fait glisser l\'objet le long de la pente est :', items: [Ch('réponse', [['sin', '\\(mg\\sin\\alpha\\)'], ['cos', '\\(mg\\cos\\alpha\\)'], ['mg', '\\(mg\\) en entier']], 'sin')] },
+          body: `<p>C'est le calcul de tout le chapitre sur le plan incliné. On penche les axes pour qu'ils suivent la pente : un axe le long de la pente, un axe perpendiculaire. Seul le poids reste « de travers », alors on le projette. Clique sur « Axes le long d'une pente » et change l'angle :</p>
+            <div data-anim="vec" data-o='{"mode":"pente","a":30}'></div>
+            <p>L'angle entre le poids et la perpendiculaire à la pente est <b>le même α</b> que la pente. Donc le long de la pente : \\(mg\\sin\\alpha\\) (en face de α) ; vers le support : \\(mg\\cos\\alpha\\) (collé à α). Vérification sans calcul : sur un sol plat (α = 0), rien ne fait glisser, \\(\\sin 0 = 0\\).</p>`,
+          ask: { q: 'Bloc de 2 kg, pente de 30°, \\(g = 10\\). La partie du poids le long de la pente vaut :', items: [Nn('P_\\parallel', 10, 'N')], why: '\\(mg\\sin 30^\\circ = 20\\times0{,}5 = 10\\) N.' } }
+      ] },
+
+      'b-forces': { title: 'Le bilan des forces : ce qui touche, plus la Terre', meth: 'le poids est toujours là ; ensuite, seulement ce qui touche l\'objet : support (réaction, perpendiculaire), fil (tension, le long du fil), surface rugueuse où il glisse (frottement, contre le glissement) ; jamais de « force du mouvement ».', steps: [
+        { h: 'Qui touche l\'objet ?',
+          guess: { q: 'Une balle lancée vers le haut est encore en train de monter. Quelles forces s\'exercent sur elle (air négligé) ?', items: [Ch('réponse', [['p', 'seulement son poids'], ['pl', 'son poids et la force du lancer'], ['l', 'seulement la force du lancer']], 'p')] },
+          body: `<p>Le bilan des forces, c'est la première ligne de tout exercice de mécanique, et la source de la plupart des erreurs. La règle tient en une phrase : <b>le poids, plus tout ce qui touche l'objet</b>. Rien d'autre.</p>
+            <div data-anim="forces" data-o='{"scene":2}'></div>
+            <p>La balle monte parce qu'elle a déjà une vitesse, pas parce que quelque chose la pousse : la main l'a lâchée. Seul le poids agit, et il la ralentit jusqu'au sommet. Passe aux autres situations avec « Situation suivante ».</p>`,
+          ask: { q: 'Combien de forces s\'exercent sur un livre posé sur une table ?', items: [Nn('\\text{nombre}', 2)], why: 'Le poids (vers le bas) et la réaction de la table (vers le haut). Elles se compensent : le livre reste immobile.' } },
+        { h: 'Le sens de chaque flèche',
+          body: `<ul><li><b>Poids</b> \\(m\\vec g\\) : vertical, vers le bas, même sur une pente.</li><li><b>Réaction normale</b> \\(\\vec N\\) : perpendiculaire au support (penchée sur une pente). Elle empêche de traverser.</li><li><b>Tension</b> \\(\\vec T\\) : le long du fil, vers le point d'attache. Un fil tire, il ne pousse jamais.</li><li><b>Frottement</b> : le long de la surface, contre le glissement.</li></ul>
+            <p>Au CC, on dessine ces flèches sur le schéma <b>avant</b> d'écrire la moindre équation : c'est noté.</p>`,
+          ask: { q: 'Un bloc descend une pente rugueuse. Son frottement :', items: [Ch('réponse', [['up', 'remonte la pente'], ['down', 'descend la pente'], ['v', 'est vertical']], 'up')], why: 'Le frottement s\'oppose au glissement : le bloc descend, le frottement remonte la pente.' } }
+      ] },
+
+      'b-pfd': { title: 'Le PFD : une force change la vitesse', meth: 'système, bilan des forces, axes, puis \\(\\sum\\vec F = m\\vec a\\) projeté sur chaque axe ; sur un axe où rien ne bouge, la somme est nulle ; somme nulle = vitesse constante.', steps: [
+        { h: 'Pas besoin de force pour avancer',
+          guess: { q: 'Un palet glisse sur une glace parfaite (aucun frottement), et plus rien ne le pousse. Il :', items: [Ch('réponse', [['cst', 'continue tout droit à la même vitesse'], ['stop', 'ralentit puis s\'arrête'], ['acc', 'accélère']], 'cst')] },
+          body: `<p>L'intuition dit qu'il faut pousser pour avancer. C'est faux : il faut pousser pour <b>changer</b> de vitesse. C'est le principe fondamental de la dynamique (PFD) :</p>\\[\\sum\\vec F = m\\,\\vec a\\]
+            <p>Règle la traction et le frottement, puis lance le chariot. Essaie surtout traction = frottement :</p>
+            <div data-anim="pfd" data-o='{"F":10,"f":4}'></div>
+            <p>Somme vers l'avant : il accélère. Somme nulle : il garde sa vitesse (même s'il roule). Somme vers l'arrière : il ralentit. Dans la vraie vie, le palet finit par s'arrêter à cause d'un petit frottement, pas parce que « la force s'use ».</p>`,
+          ask: { q: 'Chariot de 2 kg, traction 10 N, frottement 4 N. Accélération ?', items: [Nn('a', 3, 'm/s²')], why: '\\(a = \\dfrac{10 - 4}{2} = 3\\) m/s².' } },
+        { h: 'La méthode en quatre temps',
+          body: `<ol><li><b>Système</b> : l'objet étudié (et le référentiel, souvent le sol).</li><li><b>Bilan des forces</b>, dessinées sur le schéma.</li><li><b>Axes</b> : un axe dans le sens du mouvement, un perpendiculaire.</li><li><b>Projection</b> du PFD sur chaque axe. Sur l'axe où rien ne bouge, la somme est nulle : c'est ce qui donne la réaction \\(N\\).</li></ol>
+            <p>Exemple : bloc de 5 kg tiré par 30 N sur un sol plat, frottement \\(f = \\mu N\\) avec \\(\\mu = 0{,}2\\), \\(g = 10\\). Vertical : \\(N = mg = 50\\) N, donc \\(f = 10\\) N. Horizontal : \\(30 - 10 = 5a\\), \\(a = 4\\) m/s².</p>`,
+          ask: { q: 'Même bloc (5 kg, \\(\\mu = 0{,}2\\), \\(g = 10\\)) tiré par 20 N. Accélération ?', items: [Nn('a', 2, 'm/s²')], why: '\\(N = 50\\) N, \\(f = 10\\) N, \\(a = (20 - 10)/5 = 2\\) m/s².' } }
+      ] },
+
+      'b-energ': { title: 'L\'énergie : deux réservoirs et une fuite', meth: '\\(E_c = \\tfrac12mv^2\\), \\(E_p = mgz\\) ; sans frottement \\(E_c + E_p\\) se conserve (\\(v = \\sqrt{2gh}\\) après une chute de \\(h\\)) ; avec frottement, l\'énergie perdue est le travail du frottement, négatif.', steps: [
+        { h: 'La hauteur se transforme en vitesse',
+          guess: { q: 'Un skateur part sans vitesse de 5 m de haut (aucun frottement, \\(g = 10\\)). Sa vitesse en bas ?', items: [Nn('v', 10, 'm/s')] },
+          body: `<p>Deux réservoirs d'énergie : l'énergie <b>potentielle</b> \\(E_p = mgz\\), stockée grâce à la hauteur, et l'énergie <b>cinétique</b> \\(E_c = \\tfrac12mv^2\\), celle de la vitesse. Lâche le bloc et regarde les barres :</p>
+            <div data-anim="energy" data-o='{"h":5,"mu":0}'></div>
+            <p>Sans frottement, la barre bleue se vide exactement dans la rouge : \\(E_c + E_p\\) ne change pas. D'où le calcul éclair : \\(mgh = \\tfrac12mv^2\\), \\(v = \\sqrt{2gh} = \\sqrt{100} = 10\\) m/s. La masse se simplifie, et le chemin suivi ne compte pas.</p>`,
+          ask: { q: 'Même chose depuis 20 m (\\(g = 10\\)). Vitesse en bas ?', items: [Nn('v', 20, 'm/s')], why: '\\(v = \\sqrt{2\\times10\\times20} = \\sqrt{400} = 20\\) m/s. Quatre fois plus haut, seulement deux fois plus vite.' } },
+        { h: 'Le frottement fait fuir l\'énergie',
+          body: `<p>Avec un frottement, une partie de l'énergie part en <b>chaleur</b>. Monte le frottement et relâche :</p>
+            <div data-anim="energy" data-o='{"h":4,"mu":0.2}'></div>
+            <p>La chaleur produite, c'est (au signe près) le <b>travail du frottement</b> : \\(W_f = -(\\text{énergie perdue})\\), toujours négatif. Le bilan s'écrit \\(\\tfrac12mv_B^2 - \\tfrac12mv_A^2 = W_{poids} + W_f\\) : c'est le théorème de l'énergie cinétique, l'outil du problème du CC.</p>`,
+          ask: { q: 'Un objet de 1 kg descend de 5 m (\\(g = 10\\)) et arrive à 6 m/s. Énergie perdue en frottement ?', items: [Nn('E_{perdue}', 32, 'J')], why: 'Départ : \\(mgh = 50\\) J. Arrivée : \\(\\tfrac12\\times1\\times36 = 18\\) J. Perdu : \\(32\\) J, donc \\(W_f = -32\\) J.' } }
+      ] },
+
       /* =================== Cinématique =================== */
       polar: { title: 'Coordonnées polaires : la base qui tourne', meth: '\\(\\vec{OM} = r\\vec u_r\\) et les vecteurs de base tournent : \\(\\dot{\\vec u}_r = \\dot\\theta\\,\\vec u_\\theta\\), \\(\\dot{\\vec u}_\\theta = -\\dot\\theta\\,\\vec u_r\\) ; on dérive deux fois avec la règle du produit, sans oublier ces termes.', steps: [
         { h: 'Pourquoi dériver r u_r donne deux termes',
@@ -35,7 +92,9 @@
         { h: 'Choisir les axes le long de la pente',
           guess: { q: 'Un objet posé sur une pente. La réaction normale \\(N\\) du support est :', items: [Ch('réponse', [['eq', 'égale à \\(mg\\)'], ['lt', 'plus petite que \\(mg\\)'], ['gt', 'plus grande que \\(mg\\)']], 'lt')] },
           body: `<p>Avec un axe le long de la pente et un axe perpendiculaire, une seule force est « de travers » : le poids. Il se décompose en \\(mg\\sin\\alpha\\) qui tire vers le bas de la pente, et \\(mg\\cos\\alpha\\) qui plaque contre le support.</p>
-            <p>Perpendiculairement, rien ne bouge : \\(N = mg\\cos\\alpha < mg\\). (Vérification : pente nulle, \\(\\cos 0 = 1\\), \\(N = mg\\) ; paroi verticale, \\(N = 0\\).) Le long de la pente : \\(m\\ddot x = mg\\sin\\alpha - T\\) pour une descente.</p>`,
+            <p>Perpendiculairement, rien ne bouge : \\(N = mg\\cos\\alpha < mg\\). (Vérification : pente nulle, \\(\\cos 0 = 1\\), \\(N = mg\\) ; paroi verticale, \\(N = 0\\).) Le long de la pente : \\(m\\ddot x = mg\\sin\\alpha - T\\) pour une descente.</p>
+            <p>À toi : décompose le poids, change l'angle et le frottement, et trouve l'angle où le bloc se met à glisser.</p>
+            <div data-anim="plan" data-o='{"a":25,"mu":0.6}'></div>`,
           ask: { q: '\\(m = 2\\) kg, \\(g = 10\\) m/s², \\(\\alpha = 30°\\). \\(N\\) ≈ ?', items: [Nn('N', 17.3, 'N')], why: '\\(N = 2\\times10\\times\\cos 30° = 20\\times0{,}866 \\approx 17{,}3\\) N.' } },
         { h: 'Le frottement solide : juste ce qu\'il faut',
           body: `<p>Un objet immobile sur une pente ne glisse pas parce que le frottement compense exactement \\(mg\\sin\\alpha\\). Il vaut <b>ce qu'il faut</b> pour l'équilibre, dans la limite \\(T \\leq \\mu_s N\\). Si la pente devient trop forte, \\(mg\\sin\\alpha > \\mu_s mg\\cos\\alpha\\) : ça glisse, et alors \\(T = \\mu_d N\\), opposé au mouvement.</p>`,
@@ -79,7 +138,9 @@
         { h: 'Pas besoin du temps',
           guess: { q: 'Un objet lâché sans vitesse tombe de 5 m (\\(g = 10\\), sans frottement). Sa vitesse en bas ?', items: [Nn('v', 10, 'm/s')] },
           body: `<p>Le PFD donne l'accélération, puis il faut intégrer en temps. Si on veut juste une vitesse à une position, le TEC est bien plus rapide : la variation d'énergie cinétique est la somme des travaux.</p>\\[\\Delta E_c = \\sum W \\qquad \\tfrac12mv^2 - 0 = mgh \\Longrightarrow v = \\sqrt{2gh} = \\sqrt{100} = 10\\ \\text{m/s}\\]
-            <p>La masse se simplifie. Sur un plan incliné avec frottement, on ajoute simplement \\(W_T = -T\\,L\\).</p>`,
+            <p>La masse se simplifie. Sur un plan incliné avec frottement, on ajoute simplement \\(W_T = -T\\,L\\).</p>
+            <p>Les barres montrent le bilan : le travail du poids remplit l'énergie cinétique, celui du frottement part en chaleur. Mets le frottement à 0, puis augmente-le.</p>
+            <div data-anim="energy" data-o='{"h":4,"mu":0.15}'></div>`,
           ask: { q: 'Même chute de 5 m, mais un frottement retire 30 J à un objet de 1 kg. \\(v\\) en bas ?', items: [Nn('v', Math.sqrt(40), 'm/s')], why: '\\(\\tfrac12v^2 = 50 - 30 = 20\\), donc \\(v = \\sqrt{40} \\approx 6{,}3\\) m/s.' } }
       ] },
 
@@ -87,7 +148,10 @@
         { h: 'Pourquoi on ne tombe pas en haut',
           guess: { q: 'En haut d\'un looping, le wagon a la tête en bas. Ce qui l\'empêche de tomber, c\'est :', items: [Ch('réponse', [['v', 'sa vitesse : le poids sert juste à le faire tourner'], ['f', 'une force centrifuge qui compense le poids'], ['c', 'la ceinture']], 'v')] },
           body: `<p>Pour suivre un cercle de rayon \\(r\\) à la vitesse \\(v\\), il faut une force totale vers le centre de \\(m\\dfrac{v^2}{r}\\). En haut, le poids et la réaction de la piste pointent tous les deux vers le centre (vers le bas) :</p>\\[R + mg = m\\frac{v^2}{r}\\]
-            <p>Si le wagon va vite, le poids ne suffit pas et la piste doit pousser (\\(R > 0\\)). S'il va trop lentement, il faudrait \\(R < 0\\) : la piste devrait « tirer », impossible, le wagon décolle. La limite \\(R = 0\\) donne \\(v_{min}^2 = g\\,r\\) en haut.</p>`,
+            <p>Si le wagon va vite, le poids ne suffit pas et la piste doit pousser (\\(R > 0\\)). S'il va trop lentement, il faudrait \\(R < 0\\) : la piste devrait « tirer », impossible, le wagon décolle. La limite \\(R = 0\\) donne \\(v_{min}^2 = g\\,r\\) en haut.</p>
+            <p>Choisis la hauteur de départ et lâche le wagon. La flèche bleue est la réaction de la piste : regarde-la fondre en montant. Cherche la plus petite hauteur qui passe.</p>
+            <div data-anim="loop" data-o='{"H":2}'></div>
+            <p class="fine">Avec le TEC, \\(v^2 = 2g(H - 2r)\\) en haut, donc \\(R = mg\\left(\\dfrac{2H}{r} - 5\\right)\\) : il faut \\(H \\geq \\dfrac{5r}{2}\\). C'est la question finale du problème du CC 2025-26.</p>`,
           ask: { q: 'Looping de rayon 2 m (\\(g = 10\\)). Vitesse minimale en haut ?', items: [Nn('v_{min}', Math.sqrt(20), 'm/s')], why: '\\(v_{min} = \\sqrt{gr} = \\sqrt{20} \\approx 4{,}5\\) m/s. Ensuite le TEC donne de quelle hauteur il faut partir.' } }
       ] },
 

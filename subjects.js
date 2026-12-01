@@ -46,7 +46,7 @@
     { id: 'algo', name: 'Algo', page: 'algo/', ade: word('ALGO'), count: 2, tbcLast: true, dates: ['2026-12-07T11:45:00Z'], skills: 26,
       cc1: ['types', 'trace', 'boucles', 'fonc', 'code1', 'suite', 'cplx', 'dicho', 'list', 'alias', 'str', 'mat', 'minmax', 'code2', 'fusion', 'dict', 'code3', 'qcm'] },
     // CC1 de physique le 28/09 (avant le site) : la page prépare le CC2
-    { id: 'phys', name: 'Méca du point', page: 'phys/', ade: word('PHYS'), nth: 1, dates: ['2026-09-28T11:15:00Z', '2026-12-02T08:45:00Z'], skills: 16 },
+    { id: 'phys', name: 'Méca du point', page: 'phys/', ade: word('PHYS'), nth: 1, dates: ['2026-09-28T11:15:00Z', '2026-12-02T08:45:00Z'], skills: 20 },
     { id: 'meca', name: 'Ingé méca', page: 'meca/', ade: word('MECA'), dates: ['2026-12-09T12:15:00Z'], skills: 11 }
   ];
   const CC = word('CC'), byId = {};

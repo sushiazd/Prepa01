@@ -188,6 +188,7 @@
       if (st.guess && guessed) items(k, i, 'guess').forEach(fb);
       if (seen) items(k, i, 'ask').forEach(fb);
       if (o.typeset) o.typeset(host);
+      if (window.SiteAnim) SiteAnim.mount(host);   // animations interactives (anim.js) : <div data-anim="…"> dans la leçon
     }
     function act(a) {
       if (!LES) return;
@@ -297,7 +298,10 @@
     const sprint = () => window.SiteSubjects && SiteSubjects.sprint ? SiteSubjects.sprint(id) : null;
     // compétences au programme du prochain CC (cfg.scope, par ex. le CC1 d'ATO sur une partie du parcours) ; tout par défaut
     const scope = () => (cfg.scope && cfg.scope()) || cfg.SK;
-    const frontier = P => cfg.SK.find(k => !isVal(skS(P, k.id))) || null;
+    // compétences « intro » (les bases, pour qui part de zéro) : sautées par le parcours dès qu'on a déjà travaillé
+    // une vraie compétence (ceux qui avaient commencé avant leur ajout ne sont pas renvoyés en arrière) ; ouvrables dans la carte
+    const started = P => cfg.SK.some(k => !k.intro && P.sk[k.id] && (P.sk[k.id].n > 0 || isVal(P.sk[k.id])));
+    const frontier = P => { const st = started(P); return cfg.SK.find(k => !(k.intro && st) && !isVal(skS(P, k.id))) || null; };
     // révision : une compétence validée dont la maîtrise est passée sous 60 % revient en priorité ; sinon, de temps
     // en temps, celle qui a le plus baissé
     function pickNext(P) {
@@ -317,7 +321,8 @@
     function startEx(k, o = {}) {
       const P = pst(), s = skS(P, k.id), R = o.resume || null;
       // test d'entrée du sprint : compétence jamais travaillée, tirée par le parcours
-      const probe = R ? !!R.probe : (o.mode || 'path') === 'path' && !o.review && o.d == null && !s.n && !isVal(s) && sprint() != null;
+      // (pas pour les bases « intro » : elles visent ceux qui partent de zéro, donc leçon d'abord puis niveaux 1, 2, 3)
+      const probe = R ? !!R.probe : (o.mode || 'path') === 'path' && !o.review && o.d == null && !s.n && !isVal(s) && sprint() != null && !k.intro;
       const d = R ? R.d : o.d != null ? o.d : o.review ? 2 : probe ? M.TOP : levelOf(s), seed = R ? R.seed : newSeed();
       cfg.CUR = { mode: o.mode || 'path', k, d, seed, review: R ? !!R.review : !!o.review, probe, ans: R ? Object.assign({}, R.ans) : {}, first: R ? Object.assign({}, R.first) : {}, peek: !!(R && R.peek), hint: R ? R.hint || 0 : 0, done: false };
       cfg.CUR.ex = build(k.id, d, seed);
@@ -489,7 +494,7 @@
         ${CUR && CUR.mode === 'path' && !CUR.done ? '<button type="button" class="btn btn-ghost" data-act="skip">Changer d\'exercice</button>' : `<button type="button" class="btn btn-primary btn-lg" data-act="next">${P.n ? 'Continuer' : 'Commencer'}</button>`}</div>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
         <p class="sub" style="margin-top:8px">${f ? `Prochaine étape : <b>${esc(f.name)}</b>` : 'Tout est validé : fais un sujet blanc.'}${(() => { const d = SK.filter(k => M.due(skS(P, k.id))).length; return d ? ` · <b>${d} compétence${d > 1 ? 's' : ''} à revoir</b> : ta maîtrise y a baissé depuis ta dernière séance.` : ''; })()}</p>
-        ${sprintHTML(scope().filter(k => !isVal(skS(P, k.id))).length)}
+        ${sprintHTML(scope().filter(k => !isVal(skS(P, k.id)) && !(k.intro && started(P))).length)}
         <details style="margin-top:8px"><summary class="fine" style="cursor:pointer">Comment marche la maîtrise ?</summary><ul class="fine" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px">
           <li>Un sans-faute fait monter le niveau de 25 (35 si le précédent était aussi parfait), un exercice à moitié juste de 10, un raté le fait baisser de 15. La compétence est validée à 75 % : 3 sans-faute, un à chaque niveau, dont le dernier au niveau 3 (celui du CC), et la suivante se débloque.</li>
           <li><b>La maîtrise baisse chaque jour sans pratique</b>, comme la mémoire. Au début, elle tient environ 2 jours ; chaque révision réussie après une pause la fait tenir plus longtemps (une semaine, puis un mois…). Refaire le même exercice dix fois le même jour ne l'allonge presque pas.</li>

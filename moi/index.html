@@ -136,18 +136,47 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
   const fmtD = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   let sb = null, me = null, groups = [], gid = null, booted = false, SITE = null, ALL = null;
   // pseudo cliquable : ouvre la fiche détaillée du compte (tous les comptes, le tien compris)
-  // pastille de présence (SiteAccount.presence) : verte = actif, orange = site ouvert mais inactif, grise = absent
+  /* Pastille de présence devant chaque pseudo, d'après deux sources :
+     - les données de révision (admin_site_data, relues chaque minute) : « time » = dernier envoi du temps actif
+       (account.js l'envoie toutes les 2 min tant que le compte touche l'écran), « activity » = dernier exercice,
+       leçon ou sujet blanc. Marche aussi pour les onglets ouverts avec une ancienne version du site.
+     - le canal temps réel (SiteAccount.presence) : 'on' / 'afk' instantané pour les onglets à jour.
+     Verte = actif (temps compté depuis moins de 4 min) ET un exercice depuis moins de 15 min.
+     Orange = venu sur le site depuis moins de 15 min (ou onglet ouvert) mais inactif ou sans exercice. Grise = absent. */
+  const PW = { act: 4 * 60e3, exo: 15 * 60e3, open: 15 * 60e3 };
+  let PT = new Map(), PX = new Map();
+  function setPresData(d) {
+    PT = new Map((d.time || []).map(x => [x.user_id, Date.parse(x.updated_at) || 0]));
+    PX = new Map((d.activity || []).map(x => [x.user_id, Number(x.last) || 0]));
+  }
+  const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+  function presOf(id) {
+    const now = Date.now(), rt = ((window.SiteAccount && window.SiteAccount.presence) || new Map()).get(id);
+    const t = PT.get(id) || 0, x = PX.get(id) || 0;
+    const active = rt === 'on' || now - t < PW.act, exo = now - x < PW.exo;
+    const s = active && exo ? 'on' : active || exo || rt || now - t < PW.open ? 'afk' : '';
+    const lab = s === 'on' ? 'Actif' : s === 'afk' ? (active ? 'Sur le site, pas d\'exercice récent' : 'Inactif') : 'Absent';
+    const info = [x ? 'dernier exercice ' + ago(x) : 'aucun exercice', t ? 'temps actif compté ' + ago(t) : ''].filter(Boolean).join(' · ');
+    return { s, t: `${lab} (${info})` };
+  }
   const dot = id => `<i class="dot" data-dot="${esc(id)}" role="img" aria-label="Absent" title="Absent"></i>`;
   const nm = m => `${dot(m.id)}<button type="button" class="lnk" data-who="${esc(m.id)}" title="Voir la fiche détaillée">${esc(m.pseudo)}</button>`;
-  const PRES = { on: 'Actif sur le site', afk: 'Site ouvert, inactif' };
   function paintDots() {
-    const P = (window.SiteAccount && window.SiteAccount.presence) || new Map();
+    const cache = new Map();
     document.querySelectorAll('[data-dot]').forEach(el => {
-      const s = P.get(el.dataset.dot), c = 'dot' + (s ? ' ' + s : ''), t = PRES[s] || 'Absent';
+      const id = el.dataset.dot, p = cache.get(id) || (cache.set(id, presOf(id)), cache.get(id)), c = 'dot' + (p.s ? ' ' + p.s : '');
       if (el.className !== c) el.className = c;
-      if (el.title !== t) { el.title = t; el.setAttribute('aria-label', t); }
+      if (el.title !== p.t) { el.title = p.t; el.setAttribute('aria-label', p.t); }
     });
   }
+  // relit les données chaque minute (onglet visible seulement), repeint toutes les 20 s (les fenêtres glissent)
+  async function refreshPres() {
+    if (!sb || !SITE || document.hidden) return;
+    const { data } = await sb.rpc('admin_site_data').catch(() => ({}));
+    if (data) { setPresData(data); paintDots(); }
+  }
+  setInterval(refreshPres, 60e3); setInterval(paintDots, 20e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPres(); });
   // repeint après chaque rendu (tableaux, fiche) : seuls les ajouts de nœuds déclenchent, pas les changements de classe
   let dotRaf = 0;
   new MutationObserver(() => { if (!dotRaf) dotRaf = requestAnimationFrame(() => { dotRaf = 0; paintDots(); }); }).observe(document.body, { childList: true, subtree: true });
@@ -177,7 +206,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     loadFeedback();
     const { data, error: e2 } = await sb.rpc('admin_site_data');
     if (e2 || !data) { document.getElementById('gstats').innerHTML = `<section class="card"><p class="sub">Stats indisponibles : ${esc(e2 ? e2.message : 'aucune donnée')}</p></section>`; return; }
-    SITE = data;
+    SITE = data; setPresData(data);
     groups = (data.groups || []).slice().sort((x, y) => x.name.localeCompare(y.name));
     const sel = document.getElementById('gsel');
     sel.insertAdjacentHTML('beforeend', groups.map(g => `<option value="${g.id}">Groupe ${esc(g.name)} (${(data.memberships || []).filter(m => m.group_id === g.id).length})</option>`).join(''));
@@ -282,7 +311,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     const T = {}; (Array.isArray(SITE.time) ? SITE.time : []).forEach(r => { T[r.user_id] = +r.s || 0; });
     const fmtT = s => { if (!(s > 0)) return '—'; if (s < 60) return '< 1 min'; const mn = Math.round(s / 60); return mn < 60 ? mn + ' min' : Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0'); };
     const timeCell = m => { const ex = m.attempts.reduce((t, a) => t + (a.used || 0), 0); return `<td><b>${fmtT(T[m.id])}</b>${ex > 0 ? `<br><span class="fine">dont épreuves de maths : ${fmtT(ex)}</span>` : ''}</td>`; };
-    return `<section class="card"><h2>Comptes</h2><p class="sub">Tous les comptes${gid === 'all' ? ' du site' : ' du groupe'}, du plus récemment actif au moins actif. Pastille : verte = sur le site et actif, orange = site ouvert mais rien touché depuis 2 min (ou onglet en arrière-plan), grise = absent. 🙈 = profil masqué aux autres membres (visible ici seulement). Temps sur le site : temps réellement actif (onglet ouvert et utilisé), compté depuis la mise en place de la mesure ; le temps d'avant n'est pas connu, sauf pour les épreuves de maths.</p>
+    return `<section class="card"><h2>Comptes</h2><p class="sub">Tous les comptes${gid === 'all' ? ' du site' : ' du groupe'}, du plus récemment actif au moins actif. Pastille (mise à jour chaque minute, détail au survol) : verte = actif avec un exercice fait dans le quart d'heure, orange = venu sur le site dans le quart d'heure mais inactif ou sans exercice récent, grise = absent. 🙈 = profil masqué aux autres membres (visible ici seulement). Temps sur le site : temps réellement actif (onglet ouvert et utilisé), compté depuis la mise en place de la mesure ; le temps d'avant n'est pas connu, sauf pour les épreuves de maths.</p>
       <div style="overflow-x:auto"><table><thead><tr><th>Pseudo</th><th>Inscrit le</th><th>Groupes</th><th>Épreuves</th><th>Copies du prof</th><th>Dernière activité</th><th>Temps sur le site</th></tr></thead><tbody>
       ${L.map(m => { const lr = lastRev(m), t = lr ? lr.at : 0; return `<tr><td><b>${nm(m)}</b>${m.hidden ? ' 🙈' : ''}${m.me ? ' <span class="fine">(toi)</span>' : ''}</td><td>${m.created ? fmtD(m.created) : '—'}</td><td>${m.groups.length ? esc(m.groups.join(', ')) : '<span class="fine">aucun</span>'}</td><td>${m.attempts.length}</td><td>${m.controls.length}</td><td>${t ? `${fmtD(t)}<br><span class="fine">${esc(lr.where)}</span>` : '<span class="fine">jamais</span>'}</td>${timeCell(m)}</tr>`; }).join('')}
       </tbody></table></div></section>`;

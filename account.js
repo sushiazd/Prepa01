@@ -10,6 +10,7 @@
          .signIn(email, pw), .signUp(email, pw, pseudo), .signOut(), .touch(key), .syncNow()
          .sendReset(email) (lien « mot de passe oublié »), .recovery, .setPassword(pw), .skipRecovery()
          .qrLogin(el) (QR de connexion), .qrInfo(id), .qrApprove(id) (validation depuis le téléphone)
+         .presence (Map id → 'on' | 'afk' des comptes qui ont le site ouvert), on('presence', f)
    ===================================================================== */
 (function () {
   'use strict';
@@ -140,6 +141,7 @@
     get user() { return user; },
     get profile() { return profile; },
     get status() { return status; },
+    get presence() { return pres; },
     get configured() { const C = window.QCM_CONFIG || {}; return !!(C.supabaseUrl && C.supabaseAnonKey); },
     touch(key) {
       if (!SYNC.hasOwnProperty(key)) return;
@@ -251,6 +253,7 @@
     if ((user && user.id) === uid && (uid || status !== 'off')) return;
     const seq = ++userSeq;
     user = session ? session.user : null; profile = null;
+    presJoin();
     if (!user) { endRecovery(); setStatus('off'); emit('change', null); readyFn(); return; }
     const { data } = await sb.from('profiles').select('id,pseudo,visible').eq('id', uid).maybeSingle();
     if (seq !== userSeq) return;
@@ -382,7 +385,38 @@
     put(TIME, t); unsent = true; flushTime(false);
   }, TICK);
 
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { flushTime(true); if (pushT) { clearTimeout(pushT); push(); } } else { lastTick = Date.now(); pull(false); } });
+  /* ---------- Présence (pastilles de la page moi/) ----------
+     Chaque onglet d'un compte connecté rejoint le canal temps réel « site-presence » (clé = id du compte) avec
+     s = 'on' (onglet visible et action dans les 2 dernières minutes) ou 'afk' (site ouvert, sinon). Rien n'est
+     écrit en base et rien d'autre n'est envoyé : un compte sans onglet ouvert sort du canal (absent).
+     SiteAccount.presence = Map(id → 'on' | 'afk'), événement 'presence' à chaque changement. */
+  let pch = null, pUid = null, pS = null, pres = new Map();
+  const presNow = () => (document.hidden || Date.now() - lastAct > IDLE ? 'afk' : 'on');
+  function presTrack(force) {
+    if (!pch || !pch.ok) return;
+    const s = presNow();
+    if (!force && s === pS) return;
+    pS = s; pch.ch.track({ s }).catch(() => { pS = null; });
+  }
+  function presJoin() {
+    const uid = user ? user.id : null;
+    if (pUid === uid) return;
+    if (pch) { sb.removeChannel(pch.ch); pch = null; }
+    pUid = uid; pS = null; pres = new Map(); emit('presence', pres);
+    if (!uid || !sb || !sb.channel) return;
+    const ch = sb.channel('site-presence', { config: { presence: { key: uid } } }), me = pch = { ch, ok: false };
+    ch.on('presence', { event: 'sync' }, () => {
+      const st = ch.presenceState(), m = new Map();
+      Object.keys(st).forEach(id => { const l = st[id] || []; if (l.length) m.set(id, l.some(x => x.s === 'on') ? 'on' : 'afk'); });
+      pres = m; emit('presence', pres);
+    });
+    // à chaque (re)connexion du canal, on renvoie l'état
+    ch.subscribe(s => { if (pch !== me) return; me.ok = s === 'SUBSCRIBED'; if (me.ok) presTrack(true); });
+  }
+  setInterval(() => presTrack(false), TICK);
+  ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel', 'mousemove'].forEach(ev => window.addEventListener(ev, () => { if (pS === 'afk') presTrack(false); }, { passive: true, capture: true }));
+
+  document.addEventListener('visibilitychange', () => { presTrack(false); if (document.hidden) { flushTime(true); if (pushT) { clearTimeout(pushT); push(); } } else { lastTick = Date.now(); pull(false); } });
   window.addEventListener('online', () => pull(true));
   window.addEventListener('pagehide', () => { flushTime(true); if (pushT) { clearTimeout(pushT); push(); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => boot(false)); else boot(false);

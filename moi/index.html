@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <script defer src="../account.js"></script>
+<script defer src="../gemini.js?v=2026120103"></script>
 <script src="../maths/elo.js?v=2026102801"></script>
 <script src="../subjects.js?v=2026120103"></script>
 <style>
@@ -201,9 +202,10 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     if (error || !adm) { gate(`<p class="eyebrow">Page privée</p><h2>Accès réservé</h2><p class="sub">Cette page est réservée à l'administrateur du site.</p><p><a class="btn" href="../">Retour à l'accueil</a></p>`); return; }
     app.innerHTML = `<header><p class="eyebrow">Page privée · administrateur</p><h1>Tableau de bord</h1><p class="lede">Les suggestions envoyées depuis l'accueil, et les stats de tous les comptes du site : Elo, avancement dans les autres matières et comptes.</p></header>
       <section class="card" id="fbCard"><p class="sub">Chargement des suggestions…</p></section>
+      <section class="card" id="aiCard"><p class="sub">Chargement des questions à Gemini…</p></section>
       <section class="card"><div class="row"><h2>Stats</h2><span class="sp"></span><select id="gsel" aria-label="Portée"><option value="all">Tout le site</option></select></div><p class="fine" id="scopeInfo"></p></section>
       <div id="gstats" style="display:grid;gap:22px"><section class="card"><p class="sub">Chargement des stats…</p></section></div>`;
-    loadFeedback();
+    loadFeedback(); loadAI();
     const { data, error: e2 } = await sb.rpc('admin_site_data');
     if (e2 || !data) { document.getElementById('gstats').innerHTML = `<section class="card"><p class="sub">Stats indisponibles : ${esc(e2 ? e2.message : 'aucune donnée')}</p></section>`; return; }
     SITE = data; setPresData(data);
@@ -212,6 +214,29 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     sel.insertAdjacentHTML('beforeend', groups.map(g => `<option value="${g.id}">Groupe ${esc(g.name)} (${(data.memberships || []).filter(m => m.group_id === g.id).length})</option>`).join(''));
     sel.addEventListener('change', () => { gid = sel.value; loadScope(); });
     gid = 'all'; loadScope();
+  }
+
+  /* ---------- « Demander à Gemini » : questions posées (table ai_requests, fonction explain) ----------
+     Quotas de la fonction : 30 questions par compte et 600 pour le site, sur 24 h glissantes. */
+  async function loadAI() {
+    const el = document.getElementById('aiCard');
+    const since = new Date(Date.now() - 7 * 864e5).toISOString();
+    const { data, error } = await sb.from('ai_requests').select('id,created_at,page,turn,question,passage,ok,chars_out,user_id,profiles(pseudo)')
+      .gte('created_at', since).order('created_at', { ascending: false }).limit(1000);
+    if (error) { el.innerHTML = `<h2>Questions à Gemini</h2><p class="sub">Indisponible : ${esc(error.message)}. Relance <b>supabase.sql</b> dans Supabase (SQL Editor) si la table ai_requests n'existe pas encore.</p>`; return; }
+    const R = data || [], day = Date.now() - 864e5;
+    const d1 = R.filter(r => new Date(r.created_at) > day);
+    const by = {};
+    R.forEach(r => { const k = r.user_id || '?'; const o = by[k] = by[k] || { pseudo: r.profiles && r.profiles.pseudo || 'compte supprimé', d1: 0, d7: 0, fail: 0 }; o.d7++; if (new Date(r.created_at) > day) o.d1++; if (r.ok === false) o.fail++; });
+    const users = Object.values(by).sort((x, y) => y.d1 - x.d1 || y.d7 - x.d7);
+    const page = p => esc((p || '').replace(/^\/(Prepa01\/)?/, '').replace(/\/(index\.html)?$/, '') || 'accueil');
+    el.innerHTML = `<h2>Questions à Gemini</h2>
+      <p class="sub">${d1.length} question${d1.length > 1 ? 's' : ''} sur les dernières 24 h (limite du site : 600), ${R.length} sur 7 jours. Limite par compte : 30 par 24 h. Ta clé Gemini est en formule gratuite : au-delà de sa limite, Google refuse les questions, rien n'est facturé.</p>
+      ${users.length ? `<div class="scroll"><table><thead><tr><th>Compte</th><th>24 h</th><th>7 jours</th><th>Échecs</th></tr></thead><tbody>${users.map(u => `<tr><td>${esc(u.pseudo)}</td><td>${u.d1}</td><td>${u.d7}</td><td>${u.fail || ''}</td></tr>`).join('')}</tbody></table></div>
+      <details style="margin-top:12px"><summary>Les ${Math.min(R.length, 100)} dernières questions</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Compte</th><th>Page</th><th>Question</th></tr></thead><tbody>${R.slice(0, 100).map(r => {
+        const q = r.turn > 1 ? r.question : (r.passage || '').replace(/^[\s\S]*?"""\n?/, '').replace(/\n?"""[\s\S]*$/, '');
+        return `<tr><td>${fmtDT(r.created_at)}</td><td>${esc(r.profiles && r.profiles.pseudo || '?')}</td><td>${page(r.page)}</td><td>${r.turn > 1 ? '<i>suite :</i> ' : ''}${esc((q || '').slice(0, 220))}${r.ok === false ? ' <b>(échec)</b>' : ''}</td></tr>`;
+      }).join('')}</tbody></table></div></details>` : '<p class="sub">Aucune question pour le moment.</p>'}`;
   }
 
   /* ---------- Suggestions ---------- */

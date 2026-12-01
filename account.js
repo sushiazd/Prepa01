@@ -10,6 +10,7 @@
          .signIn(email, pw), .signUp(email, pw, pseudo), .signOut(), .touch(key), .syncNow()
          .sendReset(email) (lien « mot de passe oublié »), .recovery, .setPassword(pw), .skipRecovery()
          .qrLogin(el) (QR de connexion), .qrInfo(id), .qrApprove(id) (validation depuis le téléphone)
+         .accessToken() (jeton de session pour les fonctions du serveur, ex. explain de gemini.js)
          .presence (Map id → 'on' | 'afk' des comptes qui ont le site ouvert), on('presence', f)
    ===================================================================== */
 (function () {
@@ -150,6 +151,13 @@
       clearTimeout(pushT); pushT = setTimeout(push, 1200);
     },
     syncNow: () => pull(true),
+    // jeton de la session (pour appeler une fonction du serveur au nom du compte), null sans connexion
+    async accessToken() {
+      if (!hasSession()) return null;
+      await boot(true);
+      const { data } = await sb.auth.getSession();
+      return (data && data.session && data.session.access_token) || null;
+    },
     // arrivé par le lien « mot de passe oublié » : l'accueil demande le nouveau mot de passe
     get recovery() { return recovery && !!user; },
     async sendReset(email) {
@@ -294,6 +302,9 @@
      l'accueil avec ?qr=<id>, et valide (A.qrInfo / A.qrApprove). Côté serveur : fonction « qr-login »
      (supabase/functions/qr-login). Le QR ne contient que l'id : le secret qui récupère la session reste ici. */
   const QR_JS = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  // en test local (localhost), le téléphone ne peut pas ouvrir l'adresse du PC : le QR mène au site en ligne,
+  // qui valide via le serveur, et c'est bien l'onglet local qui se connecte
+  const QR_ROOT = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://sushiazd.github.io/Prepa01/' : ROOT;
   async function qrCall(body) {
     await boot(true);
     const C = window.QCM_CONFIG, h = { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey };
@@ -345,7 +356,7 @@
       } catch (e) { console.warn('QR de connexion', e); msg('QR code indisponible (connexion au serveur).', true); return; }
       if (gone()) return;
       img(''); const q = el.querySelector('[data-qr-img]');
-      new window.QRCode(q, { text: ROOT + '?qr=' + cur.id, width: 148, height: 148, colorDark: '#121211', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M });
+      new window.QRCode(q, { text: QR_ROOT + '?qr=' + cur.id, width: 148, height: 148, colorDark: '#121211', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M });
       q.title = '';
       t = setTimeout(poll, 2000);
     }

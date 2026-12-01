@@ -480,3 +480,26 @@ create policy elec_copies_obj_select on storage.objects for select to authentica
 drop policy if exists elec_copies_obj_delete on storage.objects;
 create policy elec_copies_obj_delete on storage.objects for delete to authenticated
   using (bucket_id = 'elec-copies' and (storage.foldername(name))[2] = auth.uid()::text);
+
+-- ---------- « Demander à Gemini » : journal des questions (fonction explain) ----------
+-- Écrit seulement par la fonction explain (clé de service) ; lu par l'administrateur (page moi/).
+create table if not exists public.ai_requests (
+  id         bigserial primary key,
+  user_id    uuid references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  page       text,
+  turn       int not null default 1,
+  question   text,
+  passage    text,
+  chars_in   int,
+  chars_out  int,
+  ok         boolean
+);
+create index if not exists ai_requests_created_idx on public.ai_requests (created_at desc);
+create index if not exists ai_requests_user_idx on public.ai_requests (user_id, created_at desc);
+alter table public.ai_requests enable row level security;
+grant select, delete on public.ai_requests to authenticated;
+drop policy if exists ai_requests_admin on public.ai_requests;
+create policy ai_requests_admin on public.ai_requests for select to authenticated using (public.is_admin());
+drop policy if exists ai_requests_admin_del on public.ai_requests;
+create policy ai_requests_admin_del on public.ai_requests for delete to authenticated using (public.is_admin());

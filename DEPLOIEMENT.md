@@ -19,6 +19,7 @@ Le site regroupe plusieurs outils de révision :
 | `core.js` + `core.css` | le moteur et les styles communs des 7 pages à parcours (ato, algo, elec2, phys, meca, maths-s1, maths-s1-analyse) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc, palette de couleurs. Une nouveauté ajoutée ici arrive dans les 7 matières. Après une modification, change le `?v=` des balises qui les chargent pour que les téléphones ne gardent pas l'ancienne version |
 | `planning.js` | l'onglet Planning de l'accueil : emploi du temps ADE (lien d'export `.shu` enregistré dans le compte), prochaines évaluations repérées automatiquement |
 | `supabase/functions/planning/` | la fonction Supabase qui relaie l'emploi du temps (le serveur de l'université bloque la lecture directe depuis le site) ; déjà déployée sous le nom `planning` |
+| `supabase/functions/explain/` + `gemini.js` | « Demander à Gemini » : sélectionner un passage du site ouvre un panneau où Gemini l'explique (sans donner la réponse). La fonction appelle l'API Gemini avec la clé de l'administrateur (secret `GEMINI_API_KEY`, formule gratuite, sans facturation), réservée aux comptes connectés, 30 questions par compte et 600 pour le site sur 24 h, journal dans la table `ai_requests` (page moi/). Déployée sans vérification JWT (`--no-verify-jwt`) : elle vérifie elle-même le jeton |
 | `config.js` | l'adresse de ta base Supabase (à remplir, étape 4), utilisée par tout le site |
 | `supabase.sql` | la base de données et ses règles de sécurité (étape 2) |
 | `DEPLOIEMENT.md` | ce guide |

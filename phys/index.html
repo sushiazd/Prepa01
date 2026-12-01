@@ -157,13 +157,42 @@ function parseNum(raw, unit) {
   const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
   if (!s) return { err: '' };
   const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
-  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
-  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
-  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
-  if (!u) return { v };
-  const f = (UN[unit] || {})[u];
-  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
-  return { v: v * f };
+  if (m) {
+    const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+    const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+    if (!u) return { v };
+    const f = (UN[unit] || {})[u];
+    if (f !== undefined) return { v: v * f };
+  }
+  // pas un simple nombre : un calcul tapé tel quel (sans calculatrice, comme au CC), par ex. sqrt(2*9.81*5), 20*cos(30), 10*sqrt(3)/2
+  const c = calcNum(String(raw), unit);
+  if (c) return c;
+  if (m) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
+  return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3) ou un calcul (ex : sqrt(2*9.81*5), 20*cos(30))' + (unit ? ', éventuellement suivi de l\'unité' : '') };
+}
+// Calcul dans une case « nombre » : unité éventuelle à la fin, puis la formule (sans lettre autre que pi et les fonctions).
+// Les angles des sin, cos, tan sont pris en degrés (ceux des énoncés) ; v2 = le même calcul en radians, accepté aussi.
+function calcNum(raw, unit) {
+  let s = raw.trim(), f = 1;
+  const us = Object.keys(UN[unit] || {}).sort((a, b) => b.length - a.length);
+  for (const u of us) { if (s.endsWith(u) && /[\s)\d]$/.test(s.slice(0, -u.length))) { f = UN[unit][u]; s = s.slice(0, -u.length).trim(); break; } }
+  const deg = s.includes('°');
+  s = s.replace(/°/g, '').replace(/(\d)\s*[eE]\s*([-+]?\d+)/g, '$1*10^($2)');   // 4,2e-3 dans un calcul
+  if (!/[()+*/^√a-z-]/i.test(s.replace(/^[-+]/, ''))) return null;   // rien à calculer
+  const P = parseF(s, [], false); if (P.err !== undefined || !P.ast) return null;
+  const ev = (n, d) => {
+    switch (n.t) {
+      case 'num': return n.v;
+      case 'pi': return Math.PI;
+      case 'var': return NaN;
+      case 'neg': return -ev(n.a, d);
+      case 'fn': { const x = ev(n.a, d); return (d && /^(sin|cos|tan)$/.test(n.f)) ? FUNCS[n.f](x * Math.PI / 180) : FUNCS[n.f](x); }
+      default: { const a = ev(n.a, d), b = ev(n.b, d); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+    }
+  };
+  const vd = ev(P.ast, true) * f, vr = ev(P.ast, false) * f;
+  if (!isFinite(vd) && !isFinite(vr)) return null;
+  return deg || !isFinite(vr) ? { v: vd } : !isFinite(vd) ? { v: vr } : { v: vd, v2: vr };
 }
 
 /* ---------- formules littérales ---------- */
@@ -731,7 +760,7 @@ function check(it, raw) {
   const q = parseNum(raw, it.unit);
   if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
   const tol = Math.max((it.tol || 0.02) * Math.abs(it.val), 1e-9);
-  if (Math.abs(q.v - it.val) <= tol) return { st: 'ok' };
+  if (Math.abs(q.v - it.val) <= tol || (q.v2 != null && Math.abs(q.v2 - it.val) <= tol)) return { st: 'ok' };
   if (Math.abs(q.v + it.val) <= tol) return { st: 'bad', msg: 'attention au signe.' };
   const ratio = q.v / it.val;
   if (it.val && [1e3, 1e-3, 1e2, 1e-2, 1e6, 1e-6].some(f => Math.abs(ratio / f - 1) < 0.02)) return { st: 'bad', msg: 'bon nombre, mauvaise puissance de 10 : vérifie les unités.' };
@@ -742,7 +771,7 @@ function itemHTML(it, id, val) {
   if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
   const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
   if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
-  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="valeur" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" autocomplete="off" spellcheck="false" placeholder="valeur ou calcul" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
 }
 const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
 function preview(inp) {
@@ -752,6 +781,7 @@ function preview(inp) {
   const P = parseF(inp.value, it.vars, false);
   pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
 }
+const NUMHELP = '<p class="fine" style="margin-top:8px">Pas de calculatrice au CC : dans une case « valeur », tu peux taper le calcul tel quel, par exemple <code>sqrt(2*9.81*5)</code>, <code>20*cos(30)</code> (angles en degrés) ou <code>10*sqrt(3)/2</code>. Le site fait le calcul.</p>';
 const HELP = '<p class="fine" style="margin-top:12px">Formules : tape par exemple <code>sqrt(2*g*h)</code>, <code>v0^2*sin(2*alpha)/g</code>, <code>m*g/alpha</code>. Fonctions : <code>sqrt</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>exp</code>, <code>ln</code>, <code>pi</code>. Mets des parenthèses en cas de doute : l\'aperçu montre comment ta formule est lue. Valeurs : virgule ou point, puissances de 10 en <code>4,2e-3</code> ; l\'unité est facultative (tu peux en écrire une autre, comme km/h ou min).</p>';
 
 /* =====================================================================
@@ -792,6 +822,7 @@ function exHTML(ex) {
   return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>
     <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
     ${ex.items.some(it => it.type === 'expr') ? HELP : ''}
+    ${ex.items.some(it => it.type === 'num') ? NUMHELP : ''}
     <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
     <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details></article>`;
 }

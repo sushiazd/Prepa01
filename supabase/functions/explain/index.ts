@@ -90,8 +90,9 @@ Deno.serve(async (req: Request) => {
       if (r.ok && r.body) break attempts;
       err = await r.text().catch(() => '');
       console.error('Gemini', model, r.status, err.slice(0, 300));
-      if (r.status === 404) break;                              // modèle inconnu : le suivant
-      if (r.status !== 503 && r.status !== 429 && r.status !== 500) break attempts;   // clé invalide, requête refusée…
+      // modèle inconnu (404) ou quota du modèle épuisé (429, ~20 par jour pour Flash en gratuit) : directement le suivant
+      if (r.status === 404 || r.status === 429) break;
+      if (r.status !== 503 && r.status !== 500) break attempts;   // clé invalide, requête refusée…
       if (k === 0) await new Promise(res => setTimeout(res, 800));
     }
   }

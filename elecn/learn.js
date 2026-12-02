@@ -62,8 +62,8 @@
       },
 
       addb: {
-        title: 'Addition binaire, opérateur ADD et complément à 2',
-        meth: 'addition binaire de droite à gauche : \\(1+1 = 0\\) (retenue 1), \\(1+1+1 = 1\\) (retenue 1). L\'opérateur ADD sur \\(n\\) bits fournit la somme \\(\\text{SOM}\\) et la retenue sortante \\(\\text{rep} = r_n\\). En complément à 2 sur \\(n\\) bits : bit de gauche = signe (\\(1\\) si négatif) ; pour opposer un nombre, inverse tous les bits et ajoute 1.',
+        title: 'Additions en binaire, octal et hexadécimal',
+        meth: 'addition de droite à gauche : \\(1+1 = 0\\) (retenue 1), \\(1+1+1 = 1\\) (retenue 1). En base \\(B\\) (8 ou 16), si une colonne fait \\(B\\) ou plus, on écrit somme \\(- B\\) et on retient 1. L\'opérateur ADD sur \\(n\\) bits fournit la somme \\(\\text{SOM}\\) et la retenue sortante \\(\\text{rep} = r_n\\). Nombres non signés seulement.',
         steps: [
           {
             h: 'Additionner bit par bit et propager la retenue',
@@ -83,26 +83,32 @@
             }
           },
           {
-            h: 'Entiers signés : le complément à 2 (TD Séquence A)',
-            body: `<p>Pour coder les nombres négatifs sur \\(n\\) bits en <b>complément à 2</b> :</p>
-              <ul><li>Le bit de poids fort (à gauche) donne le <b>signe</b> : <code>0</code> = positif, <code>1</code> = négatif.</li>
-              <li>Pour passer de \\(+X\\) à \\(-X\\) : on <b>inverse tous les bits</b> (complément à 1) puis on <b>ajoute 1</b>. (Astuce rapide : en partant de la droite, garde tous les bits jusqu'au premier <code>1</code> inclus, puis inverse tous les bits suivants.)</li></ul>`,
+            h: 'Additionner en octal et en hexadécimal (TD Chap A1 Ex 2)',
+            guess: {
+              q: 'En hexadécimal, que donne \\(\\mathrm{8} + \\mathrm{A}\\) ?',
+              items: [Ch('réponse', [['12', '\\(12_{16}\\) : on écrit 2 et on retient 1'], ['18', '\\(18_{16}\\)'], ['I', '\\(\\mathrm{I}_{16}\\)']], '12')]
+            },
+            body: `<p>Même méthode qu'en décimal, de droite à gauche, avec la base \\(B\\) (8 ou 16) à la place de 10 :</p>
+              <ul><li>si la somme d'une colonne (retenue comprise) est <b>inférieure à \\(B\\)</b>, on l'écrit ;</li>
+              <li>sinon on écrit <b>somme \\(- B\\)</b> et on retient <b>1</b>.</li></ul>
+              <p>Exemple du cours en hexa : \\(8 + \\mathrm{A} = 8 + 10 = 18 \\ge 16\\), on écrit \\(18 - 16 = 2\\) et on retient 1 : \\(12_{16}\\). En octal : \\(7 + 6 = 13 \\ge 8\\), on écrit \\(5\\), retenue 1 : \\(15_8\\).</p>
+              <p class="fine">Le cours ne traite que les nombres <b>non signés</b> : pas de complément à 2 au CC1.</p>`,
             ask: {
-              q: 'Code \\(-2\\) en complément à 2 sur 4 bits :',
-              items: [Bw('-2\\text{ sur 4 bits}', '1110')],
-              why: '\\(+2 = 0010_2\\). En inversant tous les bits : \\(1101\\), plus \\(1\\) : \\(1110\\).'
+              q: 'Pose \\(\\mathrm{2FA}_{16} + \\mathrm{4C}_{16}\\) (TD) :',
+              items: [Bw('\\text{Somme}_{16}', '346')],
+              why: 'Unités : \\(\\mathrm{A} + \\mathrm{C} = 10 + 12 = 22 = 16 + 6\\), on écrit 6, retenue 1. Seizaines : \\(1 + \\mathrm{F} + 4 = 20 = 16 + 4\\), on écrit 4, retenue 1. Puis \\(1 + 2 = 3\\). Résultat \\(346_{16}\\).'
             }
           },
           {
-            h: 'Calcul guidé : décoder un octet signé en complément à 2',
-            body: `${guided}<p>On donne l'octet signé en complément à 2 : <code>11011001</code> (TD Chap A1 Ex 3).</p>
-              <ol><li>Bit de gauche = <code>1</code>, donc le nombre est négatif.</li>
-              <li>Inverse tous les bits : <code>00100110</code>, puis ajoute 1 : <code>00100111</code>.</li>
-              <li>Convertis cette valeur absolue en décimal, puis remets le signe moins.</li></ol>`,
+            h: 'Calcul guidé : une addition en octal',
+            body: `${guided}<p>On pose \\(457_8 + 376_8\\) (TD Chap A1 Ex 2).</p>
+              <ol><li>Unités : \\(7 + 6 = 13 \\ge 8\\) : on écrit \\(13 - 8 = 5\\), retenue 1.</li>
+              <li>Huitaines : \\(1 + 5 + 7 = 13\\) : on écrit 5, retenue 1.</li>
+              <li>Rang suivant : \\(1 + 4 + 3 = 8\\) : on écrit 0, retenue 1, qui donne un nouveau rang.</li></ol>`,
             ask: {
-              q: 'Valeur décimale :',
-              items: [Nn('N_{10}', -39)],
-              why: '\\(00100111_2 = 32 + 4 + 2 + 1 = 39\\), donc <code>11011001</code> code \\(-39\\).'
+              q: 'Résultat en octal :',
+              items: [Bw('\\text{Somme}_8', '1055')],
+              why: 'On lit \\(1055_8\\). Vérification : \\(303 + 254 = 557 = 512 + 5\\times 8 + 5\\).'
             }
           }
         ]

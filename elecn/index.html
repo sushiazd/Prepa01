@@ -12,7 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120103"></script>
 <script src="../core.js?v=2026120102"></script>
-<script src="learn.js?v=2026111001"></script>
+<script src="learn.js?v=2026120201"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120103"></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
@@ -261,7 +261,7 @@ GEN.num = (d, g) => {
   };
 };
 
-/* ---------- 2. addb : Addition binaire, opérateur ADD et complément à 2 ---------- */
+/* ---------- 2. addb : Additions en bases 2, 8 et 16, opérateur ADD (non signés) ---------- */
 GEN.addb = (d, g) => {
   if (d === 0) {
     const x = g.int(5, 14), y = g.int(3, 14), s = x + y, som = bin(s & 15, 4), rep = s > 15 ? 1 : 0;
@@ -274,25 +274,39 @@ GEN.addb = (d, g) => {
         <p>Sur 4 bits : les 4 bits de poids faible forment \\(\\text{SOM} = ${som}_2\\) et la retenue sortante du 4<sup>e</sup> rang vaut \\(\\text{rep} = ${rep}\\).</p>`
     };
   }
+  // addition posée en base B, colonne par colonne (TD Chap A1 Ex 2)
+  const posee = (x, y, B) => {
+    const dg = n => n.toString(B).toUpperCase(), X = dg(x), Y = dg(y), L = Math.max(X.length, Y.length);
+    const xs = X.padStart(L, '0'), ys = Y.padStart(L, '0'), out = [];
+    let r = 0;
+    for (let i = L - 1; i >= 0; i--) {
+      const a = parseInt(xs[i], B), b = parseInt(ys[i], B), t = a + b + r;
+      out.push(`${r ? '1 + ' : ''}\\mathrm{${xs[i]}} + \\mathrm{${ys[i]}} = ${t}` + (t >= B ? ` \\ge ${B}\\) : on écrit \\(${t} - ${B} = ${dg(t - B)}\\), retenue 1` : `\\) : on écrit \\(${dg(t)}\\)`));
+      r = t >= B ? 1 : 0;
+    }
+    return out.map((s, k) => `<li>Rang ${k} : \\(${s}.</li>`).join('') + (r ? '<li>La dernière retenue donne un rang de plus : on écrit 1.</li>' : '');
+  };
   if (d === 1) {
-    const pos = g.int(2, 7), neg = -g.int(1, 7), c2Neg = bin((16 + neg) & 15, 4);
     const x = g.int(35, 110), y = g.int(25, 110);
+    let o1, o2;
+    do { o1 = g.int(0o300, 0o677); o2 = g.int(0o140, 0o577); } while (o1 % 8 + o2 % 8 < 8); // au moins une retenue
     return {
-      title: 'Addition sur 8 bits et codage en complément à 2 (4 bits)',
-      q: `<p>1) Poser l'addition binaire non signée \\(${bin(x, 8)}_2 + ${bin(y, 8)}_2\\).</p><p>2) Coder en <b>complément à 2 sur 4 bits</b> les entiers signés \\(+${pos}\\) et \\(${neg}\\) (écris bien les 4 bits).</p>`,
-      items: [Bw('\\text{Somme binaire}', bin(x + y, 8)), Bw(`+${pos}\\text{ (4 bits C2)}`, bin(pos, 4), true, '4 bits'), Bw(`${neg}\\text{ (4 bits C2)}`, c2Neg, true, '4 bits')],
-      corr: `<p>1) \\(${x} + ${y} = ${x + y} = ${bin(x + y, 8)}_2\\).</p>
-        <p>2) \\(+${pos} = ${bin(pos, 4)}_2\\). Pour \\(${neg}\\) : on part de \\(+${-neg} = ${bin(-neg, 4)}_2\\), on inverse tous les bits (\\(${bin((~(-neg)) & 15, 4)}\\)) et on ajoute 1 : <b>\\(${c2Neg}\\)</b>.</p>`
+      title: 'Additions en binaire et en octal (TD Chap A1 Ex 2)',
+      q: `<p>1) Poser l'addition binaire \\(${bin(x, 8)}_2 + ${bin(y, 8)}_2\\).</p><p>2) Poser l'addition en octal \\(${oct(o1)}_8 + ${oct(o2)}_8\\), sans repasser par le décimal.</p>`,
+      items: [Bw('\\text{Somme}_2', bin(x + y)), Bw('\\text{Somme}_8', oct(o1 + o2))],
+      corr: `<p>1) \\(${x} + ${y} = ${x + y} = ${bin(x + y)}_2\\) (vérification en décimal).</p>
+        <p>2) En octal, dès qu'une colonne atteint 8, on retranche 8 et on retient 1 :</p><ul>${posee(o1, o2, 8)}</ul><p>Résultat : \\(${oct(o1 + o2)}_8\\).</p>`
     };
   }
-  const absV = g.int(18, 115), code8 = bin((256 - absV) & 255, 8);
+  let h1, h2;
+  do { h1 = g.int(0x2A0, 0xCFF); h2 = g.int(0x3C, 0x5FF); } while (h1 % 16 + h2 % 16 < 16);
   const subA = g.int(18, 29), subB = g.int(6, 15);
   return {
-    title: 'Décodage en complément à 2 sur 8 bits (TD Chap A1 Ex 3)',
-    q: `<p>1) L'octet <code>${code8}</code> représente un entier signé en <b>complément à 2 sur 8 bits</b>. Quelle est sa valeur décimale (avec son signe) ?</p><p>2) Calculer la soustraction binaire \\(${bin(subA, 5)}_2 - ${bin(subB, 5)}_2\\) et donner le résultat en binaire.</p>`,
-    items: [Nn('\\text{Valeur décimale}', -absV), Bw('\\text{Différence binaire}', bin(subA - subB))],
-    corr: `<p>1) Le bit de poids fort de <code>${code8}</code> vaut <code>1</code> : le nombre est <b>négatif</b>. On inverse tous les bits (<code>${bin((~(256 - absV)) & 255, 8)}</code>) et on ajoute 1 : <code>${bin(absV, 8)}</code> \\(= ${absV}_{10}\\), donc la valeur codée est <b>\\(-${absV}\\)</b>.</p>
-      <p>2) \\(${subA} - ${subB} = ${subA - subB} = ${bin(subA - subB)}_2\\).</p>`
+    title: 'Addition en hexadécimal et soustraction binaire',
+    q: `<p>1) Poser l'addition en hexadécimal \\(\\mathrm{${hex(h1)}}_{16} + \\mathrm{${hex(h2)}}_{16}\\).</p><p>2) Calculer la soustraction binaire (non signée) \\(${bin(subA, 5)}_2 - ${bin(subB, 5)}_2\\).</p>`,
+    items: [Bw('\\text{Somme}_{16}', hex(h1 + h2)), Bw('\\text{Différence}_2', bin(subA - subB))],
+    corr: `<p>1) En hexa, dès qu'une colonne atteint 16, on retranche 16 et on retient 1 (A = 10, …, F = 15) :</p><ul>${posee(h1, h2, 16)}</ul><p>Résultat : \\(\\mathrm{${hex(h1 + h2)}}_{16}\\).</p>
+      <p>2) \\(${subA} - ${subB} = ${subA - subB} = ${bin(subA - subB)}_2\\). En binaire : \\(0 - 1\\) donne 1 avec un emprunt sur le rang suivant.</p>`
   };
 };
 
@@ -766,7 +780,7 @@ const CH = ['Séquence A · Logique combinatoire', 'Séquence B · Logique séqu
 const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Bw, esc }) : {};
 const SK_ALL = [
   { id: 'num', ch: 0, name: 'Bases 2, 8, 10, 16 et conversions', fiche: 0 },
-  { id: 'addb', ch: 0, name: 'Addition binaire, opérateur ADD et complément à 2', fiche: 0 },
+  { id: 'addb', ch: 0, name: 'Additions en bases 2, 8 et 16, opérateur ADD', fiche: 0 },
   { id: 'boole', ch: 0, name: 'Portes logiques, Boole et De Morgan', fiche: 1 },
   { id: 'canon', ch: 0, name: 'Formes canoniques (SDP, PDS) et liste de poids', fiche: 2 },
   { id: 'karn', ch: 0, name: 'Tableaux de Karnaugh (3 et 4 variables, états X)', fiche: 2 },
@@ -826,14 +840,14 @@ function vHome() {
   const when = cc == null ? (CCN === 1 ? 'semaine 49' : 'semaine 2') : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc);
   const H = ls.get(HK, []);
   app.innerHTML = `<div><p class="eyebrow">Électronique numérique · ELECn · J. Bézy-Wendling</p><h1>Réussir le CC${CCN} d'électronique numérique</h1>
-    <p class="lede">${CCN === 1 ? 'Le CC1 (1 h) porte sur la <b>Séquence A, logique combinatoire</b> : numération, complément à 2, algèbre de Boole, tableaux de Karnaugh, multiplexeurs et additionneurs. Cette page ne montre que ce programme : les Séquences B et C sont pour le CC2.' : 'Le CC2 (1 h) porte sur <b>tout le cours</b> : Séquence A (logique combinatoire), <b>Séquence B</b> (bascules RS/D/JK, compteurs asynchrones et synchrones, registres) et <b>Séquence C</b> (échantillonnage-quantification, convertisseurs CNA et CAN).'}</p>
+    <p class="lede">${CCN === 1 ? 'Le CC1 (1 h) porte sur la <b>Séquence A, logique combinatoire</b> : numération et additions en bases 2, 8 et 16, algèbre de Boole, tableaux de Karnaugh, multiplexeurs et additionneurs. Cette page ne montre que ce programme : les Séquences B et C sont pour le CC2.' : 'Le CC2 (1 h) porte sur <b>tout le cours</b> : Séquence A (logique combinatoire), <b>Séquence B</b> (bascules RS/D/JK, compteurs asynchrones et synchrones, registres) et <b>Séquence C</b> (échantillonnage-quantification, convertisseurs CNA et CAN).'}</p>
     ${otherCC() ? `<p class="sub" style="margin-top:10px">${otherCC()}</p>` : ''}</div>
     <section class="card"><div class="count"><b>${days == null ? '?' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC${CCN} d'électronique numérique (1 h) : ${esc(when)}</span></div></section>
     <div class="grid2">
       <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées ${CCN === 1 ? 'en Séquence A (programme du CC1)' : 'sur les 3 séquences (6 en Séquence A, 4 en Séquence B, 2 en Séquence C)'}.</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
         <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
-      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">${CCN === 1 ? 'Entraînement chronométré sur la Séquence A : numération et complément à 2 (6 pts), Boole et Karnaugh (8 pts), multiplexeurs (6 pts).' : 'Entraînement chronométré sur les 3 séquences : logique combinatoire (8 pts), logique séquentielle (6 pts), conversion CAN/CNA (6 pts).'} ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">${CCN === 1 ? 'Entraînement chronométré sur la Séquence A : numération et additions (6 pts), Boole et Karnaugh (8 pts), multiplexeurs (6 pts).' : 'Entraînement chronométré sur les 3 séquences : logique combinatoire (8 pts), logique séquentielle (6 pts), conversion CAN/CNA (6 pts).'} ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
     <section class="card"><h2>Organisation du module (3 notes)</h2><p class="sub">La note finale d'ELECn dépend du <b>CC1</b> (1 h en semaine 49, portant sur la Séquence A), du <b>CC2</b> (1 h en semaine 2, portant sur les Séquences B et C / tout le cours) et de la note de <b>TP</b> (3 séances de 2 h). Les fiches de cours reprennent l'intégralité des diapositives de CM, des 4 quizz et des 3 TD corrigés.</p>
@@ -853,7 +867,7 @@ function vExos() {
    COURS COMPLET (9 FICHES COUVRANT LES SÉQUENCES A, B ET C)
    ===================================================================== */
 const FICHES = [
-  ['A1. Systèmes de numération, opérateur ADD et complément à 2', 'Séquence A · Chap A1', `<p>En base \\(B\\), un nombre \\(N\\) s'écrit avec \\(B\\) symboles (poids forts à gauche, poids faibles à droite) : \\[N = \\sum_{i=0}^{n-1} a_i\\,B^i\\] Après la virgule, les chiffres portent les poids \\(B^{-1}, B^{-2}, B^{-3}\\dots\\) (en binaire : \\(2^{-1}=0{,}5\\), \\(2^{-2}=0{,}25\\), \\(2^{-3}=0{,}125\\)). Sur \\(n\\) bits, on code \\(2^n\\) valeurs (de \\(0\\) à \\(2^n - 1\\)).</p>
+  ['A1. Systèmes de numération et additions', 'Séquence A · Chap A1', `<p>En base \\(B\\), un nombre \\(N\\) s'écrit avec \\(B\\) symboles (poids forts à gauche, poids faibles à droite) : \\[N = \\sum_{i=0}^{n-1} a_i\\,B^i\\] Après la virgule, les chiffres portent les poids \\(B^{-1}, B^{-2}, B^{-3}\\dots\\) (en binaire : \\(2^{-1}=0{,}5\\), \\(2^{-2}=0{,}25\\), \\(2^{-3}=0{,}125\\)). Sur \\(n\\) bits, on code \\(2^n\\) valeurs (de \\(0\\) à \\(2^n - 1\\)).</p>
     <table class="t"><tr><th>Base</th><th>Symboles</th><th>Conversion rapide avec le binaire</th></tr>
       <tr><td><b>Base 2 (binaire)</b></td><td><code>0, 1</code> (bits)</td><td>—</td></tr>
       <tr><td><b>Base 8 (octal)</b></td><td><code>0 … 7</code></td><td>Groupes de <b>3 bits</b> de part et d'autre de la virgule (\\(8 = 2^3\\))</td></tr>
@@ -861,8 +875,8 @@ const FICHES = [
       <tr><td><b>Base 16 (hexa)</b></td><td><code>0 … 9, A(10), B(11), C(12), D(13), E(14), F(15)</code></td><td>Groupes de <b>4 bits</b> de part et d'autre de la virgule (\\(16 = 2^4\\))</td></tr></table>
     <div class="box key"><h5>Addition binaire et opérateur ADD sur n bits</h5>
       Addition bit par bit de droite à gauche avec retenue \\(r_0 = 0\\) : \\(0+0=0\\), \\(0+1=1\\), \\(1+1=0\\) (retenue 1), \\(1+1+1=1\\) (retenue 1). L'opérateur <b>ADD</b> reçoit deux mots \\(X, Y\\) de \\(n\\) bits et fournit la somme \\(\\text{SOM} = s_{n-1}\\dots s_0\\) sur \\(n\\) bits et le bit <b>rep</b> (report ou retenue sortante \\(r_n\\)).</div>
-    <div class="box key"><h5>Entiers signés en complément à 2 (TD Séquence A)</h5>
-      Sur \\(n\\) bits, le bit de gauche indique le signe (<code>0</code> = positif, <code>1</code> = négatif). Pour coder \\(-X\\) à partir de \\(+X\\) : <b>inverser tous les bits</b> puis <b>ajouter 1</b> (ou garder les bits de droite jusqu'au premier <code>1</code> inclus et inverser tous les suivants).</div>`],
+    <div class="box key"><h5>Additions en octal et en hexadécimal (TD Chap A1 Ex 2)</h5>
+      Même méthode, de droite à gauche : si une colonne (retenue comprise) atteint la base \\(B\\), on écrit somme \\(- B\\) et on retient 1. Hexa : \\(8 + \\mathrm{A} = 18 = 16 + 2\\), on écrit 2, retenue 1, soit \\(12_{16}\\). Octal : \\(7 + 6 = 13 = 8 + 5\\), soit \\(15_8\\). Le cours ne traite que les nombres <b>non signés</b>.</div>`],
 
   ['A2. Algèbre de Boole et portes logiques élémentaires', 'Séquence A · Chap A2', `<p>Le cours présente simultanément les symboles américains (formes distinctives) et européens (rectangles CEI/IEEE) :</p>
     <table class="t"><tr><th>Fonction</th><th>Notation</th><th>Symbole IEEE</th><th>Condition pour que \\(S = 1\\)</th></tr>
@@ -963,7 +977,7 @@ function vCours(open) {
 const DUR = 3600;
 // CC1 : Séquence A seule
 const EXAM_PLAN1 = [
-  ['Exercice 1 · Numération et complément à 2', [['num', 1], ['addb', 1]], 6],
+  ['Exercice 1 · Numération et additions', [['num', 1], ['addb', 1]], 6],
   ['Exercice 2 · Algèbre de Boole et Karnaugh', [['boole', 1], ['canon', 1], ['karn', 1]], 8],
   ['Exercice 3 · Multiplexeurs et additionneurs', [['mux', 1], ['mux', 2]], 6]
 ];
@@ -981,7 +995,7 @@ function vBlanc() {
   if (E0 && !E0.closed && !EXAM) { EXAM = E0; EXAM.running = !E0.done; }
   if (EXAM) return renderExam();
   const H = ls.get(HK, []);
-  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">${CCN === 1 ? 'Un sujet d\'une heure sur la Séquence A, programme du CC1 : numération et complément à 2 (6 pts), algèbre de Boole et Karnaugh (8 pts), multiplexeurs et additionneurs (6 pts).' : 'Un sujet complet d\'une heure couvrant les 3 séquences : Séquence A (numération, Boole, Karnaugh, MUX · 8 pts), Séquence B (bascules et compteurs · 6 pts) et Séquence C (échantillonnage, CNA et CAN · 6 pts).'}</p></div>
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">${CCN === 1 ? 'Un sujet d\'une heure sur la Séquence A, programme du CC1 : numération et additions (6 pts), algèbre de Boole et Karnaugh (8 pts), multiplexeurs et additionneurs (6 pts).' : 'Un sujet complet d\'une heure couvrant les 3 séquences : Séquence A (numération, Boole, Karnaugh, MUX · 8 pts), Séquence B (bascules et compteurs · 6 pts) et Séquence C (échantillonnage, CNA et CAN · 6 pts).'}</p></div>
     <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h)</button>${weakButton()}<span class="fine">Sans calculatrice : pose les divisions, les tableaux de Karnaugh et les équations sur brouillon.</span></div></section>
     <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
 }

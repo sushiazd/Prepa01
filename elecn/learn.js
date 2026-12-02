@@ -39,7 +39,8 @@
             body: `<p>Comme \\(8 = 2^3\\) et \\(16 = 2^4\\), on convertit <b>sans passer par la base 10</b> :</p>
               <ul><li><b>Binaire ↔ Octal</b> : coupe en paquets de <b>3 bits</b> en partant de la virgule (ajoute des 0 aux extrémités si besoin).</li>
               <li><b>Binaire ↔ Hexadécimal</b> : coupe en paquets de <b>4 bits</b> en partant de la virgule.</li></ul>
-              <p>Pour convertir un grand entier décimal vers la base \\(B\\), on divise successivement le quotient par \\(B\\) jusqu'à obtenir un quotient nul, et on lit les <b>restes de bas en haut</b> (le dernier reste est le poids fort).</p>`,
+              <p>Pour convertir un grand entier décimal vers la base \\(B\\), on divise successivement le quotient par \\(B\\) jusqu'à obtenir un quotient nul, et on lit les <b>restes de bas en haut</b> (le dernier reste est le poids fort).</p>
+              <p>Clique sur les bits ou bouge le curseur : regarde les paquets de 3 et de 4 se former en partant de la droite.</p><div data-anim="bases"></div>`,
             ask: {
               q: 'Convertis \\(1011\\,1001_2\\) en hexadécimal :',
               items: [Bw('N_{16}', 'B9')],
@@ -75,7 +76,8 @@
               <ul><li>0 ou un seul <code>1</code> : \\(s_i = x_i + y_i + r_i\\), retenue \\(r_{i+1} = 0\\) ;</li>
               <li>deux <code>1</code> (total 2, soit \\(10_2\\)) : \\(s_i = 0\\), retenue \\(r_{i+1} = 1\\) ;</li>
               <li>trois <code>1</code> (total 3, soit \\(11_2\\)) : \\(s_i = 1\\), retenue \\(r_{i+1} = 1\\).</li></ul>
-              <p>L'opérateur <b>ADD</b> sur \\(n\\) bits reçoit \\(X\\) et \\(Y\\), et délivre le mot \\(\\text{SOM} = s_{n-1}\\dots s_0\\) ainsi que le bit <b>rep</b> (report ou retenue sortante \\(r_n\\)).</p>`,
+              <p>L'opérateur <b>ADD</b> sur \\(n\\) bits reçoit \\(X\\) et \\(Y\\), et délivre le mot \\(\\text{SOM} = s_{n-1}\\dots s_0\\) ainsi que le bit <b>rep</b> (report ou retenue sortante \\(r_n\\)).</p>
+              <div data-anim="addcol" data-o='{"B":2}'></div>`,
             ask: {
               q: 'Pour \\(X = 1011_2\\) et \\(Y = 0011_2\\) sur 4 bits, que valent \\(\\text{SOM}\\) et \\(\\text{rep}\\) ?',
               items: [Bw('\\text{SOM}', '1110'), Nn('\\text{rep}', 0)],
@@ -92,7 +94,8 @@
               <ul><li>si la somme d'une colonne (retenue comprise) est <b>inférieure à \\(B\\)</b>, on l'écrit ;</li>
               <li>sinon on écrit <b>somme \\(- B\\)</b> et on retient <b>1</b>.</li></ul>
               <p>Exemple du cours en hexa : \\(8 + \\mathrm{A} = 8 + 10 = 18 \\ge 16\\), on écrit \\(18 - 16 = 2\\) et on retient 1 : \\(12_{16}\\). En octal : \\(7 + 6 = 13 \\ge 8\\), on écrit \\(5\\), retenue 1 : \\(15_8\\).</p>
-              <p class="fine">Le cours ne traite que les nombres <b>non signés</b> : pas de complément à 2 au CC1.</p>`,
+              <p class="fine">Le cours ne traite que les nombres <b>non signés</b> : pas de complément à 2 au CC1.</p>
+              <p>À toi : pose une addition rang par rang. Change de base en haut.</p><div data-anim="addcol" data-o='{"B":16}'></div>`,
             ask: {
               q: 'Pose \\(\\mathrm{2FA}_{16} + \\mathrm{4C}_{16}\\) (TD) :',
               items: [Bw('\\text{Somme}_{16}', '346')],
@@ -129,11 +132,31 @@
               <li><b>OU (OR)</b> : \\(S = A + B\\), symbole rectangle <code>&gt;=1</code>.</li>
               <li><b>NON-ET (NAND)</b> : \\(\\overline{A\\cdot B}\\), et <b>NON-OU (NOR)</b> : \\(\\overline{A+B}\\).</li>
               <li><b>OU exclusif (XOR)</b> : \\(A\\oplus B = \\bar{A}B + A\\bar{B}\\) (sortie à 1 si un nombre impair d'entrées vaut 1), symbole <code>=1</code>.</li>
-              <li><b>Coïncidence (XNOR)</b> : \\(\\overline{A\\oplus B} = \\bar{A}\\bar{B} + AB\\) (sortie à 1 si \\(A = B\\)), symbole <code>=1</code> avec sortie inversée.</li></ul>`,
+              <li><b>Coïncidence (XNOR)</b> : \\(\\overline{A\\oplus B} = \\bar{A}\\bar{B} + AB\\) (sortie à 1 si \\(A = B\\)), symbole <code>=1</code> avec sortie inversée.</li></ul>
+              <p>Essaie chaque porte : clique sur A et B, passe au symbole européen, ajoute une 3e entrée. La ligne de la table de vérité où tu es s'allume.</p>
+              <div data-anim="gate"></div>`,
             ask: {
               q: 'Que vaut \\(A \\oplus 1\\) ?',
               items: [Ch('réponse', [['na', '\\(\\bar{A}\\)'], ['a', '\\(A\\)'], ['1', '\\(1\\)'], ['0', '\\(0\\)']], 'na')],
               why: '\\(A\\oplus 1 = \\bar{A}\\cdot 1 + A\\cdot 0 = \\bar{A}\\) : un XOR avec une entrée forcée à 1 agit comme un inverseur commandé.'
+            }
+          },
+          {
+            h: 'Les chronogrammes (TD A2 Ex 1 à 6)',
+            guess: {
+              q: 'A est en haut de t0 à t4, B est en haut de t2 à t6. Pour une porte ET, S est en haut :',
+              items: [Ch('réponse', [['24', 'de t2 à t4 (là où les deux sont en haut)'], ['06', 'de t0 à t6'], ['0', 'jamais']], '24')]
+            },
+            body: `<p>Un <b>chronogramme</b> montre les niveaux (haut = 1, bas = 0) des entrées au cours du temps. Pour tracer la sortie :</p>
+              <ol><li>trace un trait vertical à <b>chaque front</b> (changement) de n'importe quelle entrée ;</li>
+              <li>entre deux traits, toutes les entrées sont constantes : lis la <b>table de vérité</b> de la porte ;</li>
+              <li>reporte le niveau de S, intervalle par intervalle.</li></ol>
+              <p>Ci-dessous, passe en mode « Deviner la sortie » : dessine S en cliquant, puis vérifie. Change de porte (NON-ET, NON-OU, OU exclusif…) et modifie A ou B en cliquant dessus. « Lecture pas à pas » balaie le temps intervalle par intervalle.</p>
+              <div data-anim="chrono" data-o='{"g":"NAND","guess":true}'></div>`,
+            ask: {
+              q: 'Porte NON-OU à 2 entrées : sur un intervalle où A = 0 et B = 1, S vaut :',
+              items: [Nn('S', 0)],
+              why: 'NON-OU : S = 1 seulement quand toutes les entrées sont à 0. Ici B = 1, donc S = 0.'
             }
           },
           {
@@ -142,11 +165,30 @@
               \\[A + A\\cdot B = A \\qquad ; \\qquad A + \\bar{A}\\cdot B = A + B\\]
               <p><b>Théorèmes de De Morgan</b> : couper une grande barre inverse l'opérateur sous la barre :</p>
               \\[\\overline{A\\cdot B} = \\bar{A} + \\bar{B} \\qquad ; \\qquad \\overline{A + B} = \\bar{A}\\cdot\\bar{B}\\]
-              <p>Pour réaliser une fonction <b>uniquement avec des portes NAND</b> (ou uniquement NOR), on écrit \\(F = \\overline{\\overline{F}}\\) et on casse la barre du bas avec De Morgan.</p>`,
+              <p>En circuit, De Morgan dit qu'une bulle peut « traverser » la porte : un NON-ET est un OU dont on a inversé les entrées. Vérifie-le sur toutes les combinaisons :</p>
+              <div data-anim="morgan"></div>`,
             ask: {
               q: 'Simplifie \\(F = A + \\bar{A}B + \\bar{A}\\bar{B}C\\) :',
               items: [Ch('réponse', [['abc', '\\(A + B + C\\)'], ['ab', '\\(A + B\\)'], ['p', '\\(A\\cdot B\\cdot C\\)']], 'abc')],
               why: '\\(A + \\bar{A}B = A + B\\), puis \\((A+B) + \\overline{(A+B)}\\,C = A + B + C\\) (Quizz Boole Q2).'
+            }
+          },
+          {
+            h: 'Tout faire avec des NAND (ou des NOR) : TD A2 Ex 7 et 8',
+            guess: {
+              q: 'Combien de portes NAND à 2 entrées faut-il au minimum pour fabriquer un OU ?',
+              items: [Ch('réponse', [['3', '3'], ['1', '1'], ['2', '2']], '3')]
+            },
+            body: `<p>Le NAND et le NOR sont des portes <b>universelles</b> : avec une seule sorte, on refait NON, ET et OU, donc n'importe quelle fonction.</p>
+              <ul><li><b>NON</b> : on relie les deux entrées (\\(\\overline{a\\cdot a} = \\bar{a}\\)), ou on force l'autre entrée à 1 pour un NAND, à 0 pour un NOR. 1 porte.</li>
+              <li><b>Même famille</b> (ET avec des NAND, OU avec des NOR) : la porte, puis un inverseur. 2 portes.</li>
+              <li><b>Famille opposée</b> (OU avec des NAND, ET avec des NOR) : on inverse a et b, puis une porte (De Morgan). 3 portes.</li></ul>
+              <p>Pour réaliser une fonction quelconque en tout-NAND, on écrit \\(F = \\overline{\\overline{F}}\\) et on casse la barre du bas avec De Morgan.</p>
+              <div data-anim="univ"></div>`,
+            ask: {
+              q: 'Combien de portes NOR à 2 entrées faut-il pour fabriquer un ET ?',
+              items: [Nn('\\text{portes}', 3)],
+              why: '\\(a\\cdot b = \\overline{\\bar{a} + \\bar{b}}\\) : deux NOR en inverseurs pour \\(\\bar{a}\\) et \\(\\bar{b}\\), puis un NOR. Soit 3 portes.'
             }
           },
           {
@@ -220,7 +262,9 @@
               <ul><li>Regrouper <b>2 cases</b> (doublet) élimine <b>1 variable</b> ;</li>
               <li>Regrouper <b>4 cases</b> (quartet) élimine <b>2 variables</b> ;</li>
               <li>Regrouper <b>8 cases</b> (octet) élimine <b>3 variables</b>.</li></ul>
-              <p>On ne garde dans le produit que les variables qui <b>ne changent pas</b> à l'intérieur du groupement.</p>`,
+              <p>On ne garde dans le produit que les variables qui <b>ne changent pas</b> à l'intérieur du groupement.</p>
+              <p>Clique sur les cases pour mettre des 1, cherche les paquets, puis affiche les regroupements : chaque couleur est un terme de l'expression. Essaie les 4 coins, une ligne entière, un carré au centre.</p>
+              <div data-anim="kmap" data-o='{"n":4,"ones":[0,2,5,7,8,10,13,15],"solve":0}'></div>`,
             ask: {
               q: 'Sur une grille à 4 variables \\((a,b,c,d)\\), combien de variables restent dans le terme d\'un quartet (4 cases) ?',
               items: [Nn('\\text{variables}', 2)],
@@ -231,7 +275,9 @@
             h: 'États indifférents X et forme Produit de Sommes',
             body: `<p>Lorsqu'une combinaison d'entrée est impossible ou indifférente, on note <b><code>X</code></b> (ou <code>-</code>, \\(\\Phi\\)) dans la case :</p>
               <ul><li>On remplace un <code>X</code> par <code>1</code> <b>seulement s'il permet de doubler la taille d'un groupement de 1</b> ; sinon on le laisse à 0.</li>
-              <li>Pour obtenir une forme <b>Produit de Sommes (PDS)</b> simplifiée : on regroupe les <b><code>0</code></b> (en prenant les <code>X</code> utiles avec les 0) pour écrire \\(\\bar{F}\\), puis on applique De Morgan pour obtenir \\(F\\).</li></ul>`,
+              <li>Pour obtenir une forme <b>Produit de Sommes (PDS)</b> simplifiée : on regroupe les <b><code>0</code></b> (en prenant les <code>X</code> utiles avec les 0) pour écrire \\(\\bar{F}\\), puis on applique De Morgan pour obtenir \\(F\\).</li></ul>
+              <p>Ici, les trois X (cases 3, 10 et 11) permettent de faire un octet : regarde, puis remets-les à 0 (un clic de plus sur un X le remet à 0) et compare l'expression.</p>
+              <div data-anim="kmap" data-o='{"n":4,"ones":[0,1,2,8,9],"x":[3,10,11]}'></div>`,
             ask: {
               q: 'Peut-on former un groupement composé uniquement de cases X ?',
               items: [Ch('réponse', [['n', 'non, jamais : cela ajouterait un terme inutile'], ['o', 'oui, il faut couvrir tous les X']], 'n')],
@@ -265,7 +311,9 @@
             body: `<p>Un <b>demi-additionneur</b> additionne 2 bits \\(A\\) et \\(B\\) : \\(S = A\\oplus B\\) et \\(R = A\\cdot B\\).</p>
               <p>Un <b>additionneur complet</b> additionne 3 bits \\((A, B, R_e)\\) (avec la retenue entrante \\(R_e\\)) :</p>
               \\[S = A \\oplus B \\oplus R_e \\qquad ; \\qquad R_s = A\\cdot B + R_e\\cdot(A \\oplus B)\\]
-              <p>En mettant 4 additionneurs complets en cascade (retenue \\(R_s\\) reliée au \\(R_e\\) suivant), on obtient un additionneur 4 bits (CI <b>7483</b>).</p>`,
+              <p>En mettant 4 additionneurs complets en cascade (retenue \\(R_s\\) reliée au \\(R_e\\) suivant), on obtient un additionneur 4 bits (CI <b>7483</b>).</p>
+              <p>Manipule les trois circuits : le demi-additionneur, l'additionneur complet (deux demi-additionneurs et un OU), puis l'additionneur 4 bits où la retenue se propage rang par rang.</p>
+              <div data-anim="adder" data-o='{"mode":"demi"}'></div>`,
             ask: {
               q: 'Pour \\(A = 1, B = 0, R_e = 1\\), que donnent les sorties \\(S\\) et \\(R_s\\) de l\'additionneur complet ?',
               items: [Nn('S', 0), Nn('R_s', 1)],
@@ -277,7 +325,9 @@
             body: `<p>Un <b>multiplexeur (MUX) \\(2^n\\) vers 1</b> aiguille l'entrée \\(E_i\\) sélectionnée par les \\(n\\) entrées d'adresse vers la sortie \\(S\\). Pour un MUX 4 vers 1 d'adresses \\(B, A\\) :</p>
               \\[S = \\bar{B}\\bar{A}\\,E_0 + \\bar{B}A\\,E_1 + B\\bar{A}\\,E_2 + BA\\,E_3\\]
               <ul><li><b>Fonction de \\(n\\) variables sur MUX \\(2^n\\to 1\\)</b> : relie les \\(n\\) variables aux adresses, et mets \\(E_i = 1\\) si \\(i\\) est dans la liste de poids, \\(0\\) sinon.</li>
-              <li><b>Fonction de \\(n+1\\) variables \\((x,y,z)\\) sur MUX \\(2^n\\to 1\\)</b> : relie \\(x,y\\) aux adresses \\(B,A\\), factorise \\(F\\) selon \\(\\bar{x}\\bar{y}, \\bar{x}y, x\\bar{y}, xy\\), et identifie chaque \\(E_i \\in \\{0, 1, z, \\bar{z}\\}\\).</li></ul>`,
+              <li><b>Fonction de \\(n+1\\) variables \\((x,y,z)\\) sur MUX \\(2^n\\to 1\\)</b> : relie \\(x,y\\) aux adresses \\(B,A\\), factorise \\(F\\) selon \\(\\bar{x}\\bar{y}, \\bar{x}y, x\\bar{y}, xy\\), et identifie chaque \\(E_i \\in \\{0, 1, z, \\bar{z}\\}\\).</li></ul>
+              <p>D'abord, vois l'aiguillage : change l'adresse en bas, la sortie recopie l'entrée choisie. Essaie aussi 8 entrées (3 bits d'adresse) et le démultiplexeur, qui fait l'inverse. Puis « Réaliser une fonction » : choisis chaque \\(E_i\\) jusqu'à ce que le MUX donne F = 1 pour (0, 3, 5, 6).</p>
+              <div data-anim="mux" data-o='{"target":[0,3,5,6]}'></div>`,
             ask: {
               q: 'On câble \\(F(x,y,z) = \\bar{x}\\bar{y}z + \\bar{x}y\\bar{z} + xy\\) sur un MUX 4 vers 1 (adresses \\(B=x, A=y\\)). Que vaut \\(E_3\\) ?',
               items: [Ch('E_3', [['1', '\\(1\\)'], ['0', '\\(0\\)'], ['z', '\\(z\\)'], ['nz', '\\(\\bar{z}\\)']], '1')],

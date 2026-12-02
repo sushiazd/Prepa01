@@ -12,7 +12,9 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120103"></script>
 <script src="../core.js?v=2026120102"></script>
-<script src="learn.js?v=2026120201"></script>
+<script src="../anim.js?v=2026120120"></script>
+<script src="../anim-logic.js?v=2026120201"></script>
+<script src="learn.js?v=2026120202"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120103"></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
@@ -128,7 +130,7 @@ const E = SiteCore({ id: 'eln', get LEARN() { return LEARN; }, get lesson() { re
 const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, skById, pst, skS, isVal, build,
   startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, startTick, stopTick, tally, examRecord, examPlan, weakButton, hideCorr, copyTag } = E;
 function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
-function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); if (el && window.SiteAnim) SiteAnim.mount(el); }
 
 /* ---------- nombres, unités et mots binaires/oct/hexa ---------- */
 function nfmt(x, s = 4) {
@@ -317,9 +319,59 @@ const BOOLE_SIMP = [
   { expr: '\\overline{a + b}\\cdot\\overline{\\bar{a} + \\bar{b}}', ans: '0', bad: ['1', 'a\\oplus b', '\\overline{a\\oplus b}'], why: 'Par De Morgan : \\((\\bar{a}\\cdot\\bar{b})\\cdot(a\\cdot b) = (a\\bar{a})(b\\bar{b}) = 0\\) (Quizz Boole Q1).' },
   { expr: '(a + b)\\cdot(a + \\bar{b})', ans: 'a', bad: ['b', 'a + b', '1'], why: 'En distribuant : \\(a + (b\\cdot\\bar{b}) = a + 0 = a\\).' },
   { expr: 'a\\cdot b + a\\cdot\\bar{b} + \\bar{a}\\cdot b', ans: 'a + b', bad: ['a\\oplus b', 'a\\cdot b', '1'], why: '\\(ab + a\\bar{b} = a(b+\\bar{b}) = a\\), puis \\(a + \\bar{a}b = a + b\\).' },
-  { expr: '\\overline{\\bar{a}\\cdot b + a\\cdot\\bar{b}}', ans: '\\bar{a}\\cdot\\bar{b} + a\\cdot b', bad: ['a + b', '\\bar{a} + \\bar{b}', 'a\\oplus b'], why: 'Le complément du OU exclusif \\(\\overline{a\\oplus b}\\) est la fonction <b>coïncidence</b> (XNOR) : \\(\\bar{a}\\bar{b} + ab\\).' }
+  { expr: '\\overline{\\bar{a}\\cdot b + a\\cdot\\bar{b}}', ans: '\\bar{a}\\cdot\\bar{b} + a\\cdot b', bad: ['a + b', '\\bar{a} + \\bar{b}', 'a\\oplus b'], why: 'Le complément du OU exclusif \\(\\overline{a\\oplus b}\\) est la fonction <b>coïncidence</b> (XNOR) : \\(\\bar{a}\\bar{b} + ab\\).' },
+  // TD A3 Ex 4 (simplification algébrique)
+  { expr: 'a\\cdot(a + b)', ans: 'a', bad: ['b', 'a\\cdot b', 'a + b'], why: 'Absorption : \\(a(a + b) = a + ab = a(1 + b) = a\\) (TD A3 Ex 4a).' },
+  { expr: '(a + b)\\cdot(\\bar{a} + b)', ans: 'b', bad: ['a', 'a\\oplus b', '1'], why: '\\((a + b)(\\bar{a} + b) = a\\bar{a} + ab + \\bar{a}b + b = b(a + \\bar{a} + 1) = b\\) (TD A3 Ex 4b).' },
+  { expr: 'ab + \\bar{c} + c(\\bar{a} + \\bar{b})', ans: '1', bad: ['ab + \\bar{c}', '\\bar{a} + \\bar{b}', 'c'], why: '\\(\\bar{c} + c(\\bar{a} + \\bar{b}) = \\bar{c} + \\bar{a} + \\bar{b}\\) (car \\(x + \\bar{x}y = x + y\\)), puis \\(ab + \\bar{a} + \\bar{b} = ab + \\overline{ab} = 1\\) (TD A3 Ex 4c).' },
+  { expr: '(x\\bar{y} + z)(x + \\bar{y})\\,z', ans: 'xz + \\bar{y}z', bad: ['x\\bar{y}z', 'z', 'x + \\bar{y}'], why: '\\(z\\cdot(x\\bar{y} + z) = x\\bar{y}z + z = z\\), il reste \\((x + \\bar{y})z = xz + \\bar{y}z\\) (TD A3 Ex 4d).' },
+  { expr: '(x + y)z + \\bar{x}(\\bar{y} + z) + \\bar{y}', ans: 'z + \\bar{y}', bad: ['z', '\\bar{x} + \\bar{y}', '1'], why: 'On développe : \\(xz + yz + \\bar{x}\\bar{y} + \\bar{x}z + \\bar{y}\\). Puis \\(xz + \\bar{x}z = z\\), qui absorbe \\(yz\\), et \\(\\bar{y}\\) absorbe \\(\\bar{x}\\bar{y}\\) : \\(z + \\bar{y}\\) (TD A3 Ex 4e).' },
+  { expr: '(a + b + c)(\\bar{a} + b + c) + ab + bc', ans: 'b + c', bad: ['a + b + c', 'b\\cdot c', 'ab + c'], why: 'Avec \\(X = b + c\\) : \\((a + X)(\\bar{a} + X) = X\\). Puis \\(ab\\) et \\(bc\\) sont absorbés par \\(b\\) : \\(b + c\\) (TD A3 Ex 4f).' },
+  { expr: 'a + abc + \\bar{a}bc + \\bar{a}b + ad + a\\bar{d}', ans: 'a + b', bad: ['a + bc', 'a', 'a + b + d'], why: '\\(ad + a\\bar{d} = a\\), et \\(a\\) absorbe \\(abc\\). \\(\\bar{a}b\\) absorbe \\(\\bar{a}bc\\). Reste \\(a + \\bar{a}b = a + b\\) (TD A3 Ex 4g).' },
+  { expr: 'a + \\bar{a}b + \\bar{a}\\bar{b}c + \\bar{a}\\bar{b}\\bar{c}d', ans: 'a + b + c + d', bad: ['a', 'abcd', 'a + b'], why: 'On applique \\(x + \\bar{x}y = x + y\\) en cascade : \\(a + b\\), puis \\(a + b + c\\), puis \\(a + b + c + d\\) (TD A3 Ex 4h).' },
+  { expr: '(a + b)(a + bc) + \\bar{a}\\bar{b} + \\bar{a}\\bar{c}', ans: '1', bad: ['a + bc', 'a', '\\bar{a}'], why: '\\((a + b)(a + bc) = a + bc\\) et \\(\\bar{a}\\bar{b} + \\bar{a}\\bar{c} = \\bar{a}(\\bar{b} + \\bar{c})\\). Or \\(a + \\bar{a}(\\bar{b} + \\bar{c}) = a + \\bar{b} + \\bar{c}\\), et \\(bc + \\bar{b} + \\bar{c} = bc + \\overline{bc} = 1\\) (TD A3 Ex 4i).' }
 ];
+// Chronogramme (TD A2 Ex 1 à 6) : niveaux des entrées par intervalle, sortie à donner en bits
+function chronoEx(d, g) {
+  const N = 10, L = window.SiteLogic;
+  const t = d === 0 ? g.pick(['AND', 'OR', 'NAND', 'NOR']) : g.pick(['XOR', 'XNOR', 'NAND', 'NOR', 'AND', 'OR']);
+  const n = d === 0 || t === 'XOR' || t === 'XNOR' ? 2 : 3, names = ['A', 'B', 'C'].slice(0, n);
+  const wave = () => { const w = [g.int(0, 1)]; for (let i = 1; i < N; i++) w.push(g.int(0, 9) < 4 ? 1 - w[i - 1] : w[i - 1]); return w; };
+  let ins, out;
+  do { ins = names.map(wave); out = ins[0].map((_, i) => L.gev(t, ins.map(x => x[i]))); } while (out.every(b => b === out[0]) || ins.some(w => w.every(b => b === w[0])));
+  const s = out.join(''), nm = L.NAMES[t];
+  const rows = names.map((x, k) => ({ name: x, bits: ins[k] }));
+  return {
+    title: `Chronogramme d'une porte ${nm} (TD Chap A2)`,
+    fig: L.waveSVG(rows.concat({ name: 'S' }), N),
+    q: `<p>Les ${n} signaux ci-dessous attaquent une porte <b>${nm}</b> à ${n} entrées. Donner la sortie \\(S\\) sur chacun des 10 intervalles \\(t_0 \\to t_1, \\dots, t_9 \\to t_{10}\\), sous forme de 10 bits (ex : <code>0110010011</code>).</p>`,
+    items: [Bw('S\\ (t_0 \\to t_{10})', s, true, '10 bits')],
+    corr: `<p>Intervalle par intervalle, on lit les entrées et la table de vérité de la porte ${nm} :</p>
+      <table class="t"><tr><th>Intervalle</th>${out.map((_, i) => `<th>${i}</th>`).join('')}</tr>${names.map((x, k) => `<tr><td>${x}</td>${ins[k].map(b => `<td>${b}</td>`).join('')}</tr>`).join('')}<tr><td><b>S</b></td>${out.map(b => `<td><b>${b}</b></td>`).join('')}</tr></table>
+      <p>Soit \\(S = ${s}\\).</p>${L.waveSVG(rows.concat({ name: 'S', bits: out, c: '#16a34a', w: 3.5 }), N)}
+      <p class="fine">Pour t'entraîner sur d'autres signaux : leçon « Portes logiques », étape des chronogrammes, mode « Deviner la sortie ».</p>`
+  };
+}
+// Tout NAND / tout NOR (TD A2 Ex 7 et 8)
+const UNIV_BANK = [
+  { f: 'un OU à 2 entrées', fam: 'NAND', n: 3, ok: '\\overline{\\bar{a}\\cdot\\bar{b}}\\ \\text{avec}\\ \\bar{a} = \\overline{a\\cdot a},\\ \\bar{b} = \\overline{b\\cdot b}', bad: ['\\overline{a\\cdot b}', '\\overline{\\overline{a\\cdot b}\\cdot\\overline{a\\cdot b}}', '\\overline{a\\cdot a}\\cdot\\overline{b\\cdot b}'], why: 'De Morgan : \\(a + b = \\overline{\\bar{a}\\cdot\\bar{b}}\\). Deux NAND en inverseurs (\\(\\bar{a}\\), \\(\\bar{b}\\)), puis un NAND : 3 portes.' },
+  { f: 'un ET à 2 entrées', fam: 'NAND', n: 2, ok: '\\overline{\\overline{a\\cdot b}\\cdot\\overline{a\\cdot b}}', bad: ['\\overline{a\\cdot b}', '\\overline{\\bar{a}\\cdot\\bar{b}}', '\\overline{a\\cdot a}\\cdot\\overline{b\\cdot b}'], why: 'Un NAND donne \\(\\overline{ab}\\) ; un 2e NAND monté en inverseur (ses deux entrées reliées) donne \\(\\overline{\\overline{ab}} = ab\\) : 2 portes.' },
+  { f: 'un ET à 2 entrées', fam: 'NOR', n: 3, ok: '\\overline{\\bar{a} + \\bar{b}}\\ \\text{avec}\\ \\bar{a} = \\overline{a + a},\\ \\bar{b} = \\overline{b + b}', bad: ['\\overline{a + b}', '\\overline{\\overline{a + b} + \\overline{a + b}}', '\\overline{a + a} + \\overline{b + b}'], why: 'De Morgan : \\(a\\cdot b = \\overline{\\bar{a} + \\bar{b}}\\). Deux NOR en inverseurs, puis un NOR : 3 portes (TD A2 Ex 8.3).' },
+  { f: 'un OU à 2 entrées', fam: 'NOR', n: 2, ok: '\\overline{\\overline{a + b} + \\overline{a + b}}', bad: ['\\overline{a + b}', '\\overline{\\bar{a} + \\bar{b}}', '\\overline{a + a} + \\overline{b + b}'], why: 'Un NOR donne \\(\\overline{a + b}\\) ; un 2e NOR en inverseur redonne \\(a + b\\) : 2 portes (TD A2 Ex 8).' },
+  { f: 'un NON (2e façon : sans relier les entrées)', fam: 'NAND', n: 1, ok: '\\overline{a\\cdot 1}', bad: ['\\overline{a\\cdot 0}', '\\overline{a + 1}', '\\overline{a + 0}'], why: 'Avec une entrée forcée à 1 : \\(\\overline{a\\cdot 1} = \\bar{a}\\). Forcée à 0, la sortie resterait à 1 (TD A2 Ex 7.1).' },
+  { f: 'un NON (2e façon : sans relier les entrées)', fam: 'NOR', n: 1, ok: '\\overline{a + 0}', bad: ['\\overline{a + 1}', '\\overline{a\\cdot 1}', '\\overline{a\\cdot 0}'], why: 'Avec une entrée forcée à 0 : \\(\\overline{a + 0} = \\bar{a}\\). Forcée à 1, la sortie resterait à 0 (TD A2 Ex 7.4).' }
+];
+function univEx(g) {
+  const U = g.pick(UNIV_BANK), F = U.f.startsWith('un NON') ? 'NOT2' : U.f.startsWith('un OU') ? 'OR' : 'AND';
+  return {
+    title: `Réaliser ${U.f.replace(/ \(.*/, '')} avec des ${U.fam} uniquement (TD A2 Ex 7–8)`,
+    q: `<p>On ne dispose que de portes <b>${U.fam}</b> à 2 entrées. On veut réaliser ${U.f}.</p><p>1) Quelle écriture correspond au montage ?</p><p>2) Combien de portes ${U.fam} faut-il au minimum ?</p>`,
+    items: [Ch('Montage', g.shuffle([['ok', `\\(${U.ok}\\)`], ...U.bad.map((b, i) => ['b' + i, `\\(${b}\\)`])]), 'ok'), Nn('\\text{portes}', U.n)],
+    corr: `<p>${U.why}</p><div data-anim="univ" data-o='{"fam":"${U.fam}","f":"${F}"}'></div>`
+  };
+}
 GEN.boole = (d, g) => {
+  if (g.int(0, 1) === 1) return d === 2 ? univEx(g) : chronoEx(d, g);
   const S = g.pick(BOOLE_SIMP);
   const opts = g.shuffle([['ok', `\\(${S.ans}\\)`], ...S.bad.map((b, i) => ['x' + i, `\\(${b}\\)`])]);
   if (d === 0) {
@@ -427,7 +479,51 @@ const KARN_BANK = [
   { vars: 4, d: 2, list: [0, 1, 2, 8, 9], x: [3, 10, 11], ans: '\\bar{b}', bad: ['\\bar{b}\\cdot\\bar{c} + \\bar{a}\\cdot\\bar{b}', '\\bar{a} + \\bar{b}', '\\bar{b}\\cdot\\bar{d}'], why: 'En prenant les trois états indifférents \\(X\\) (cases 3, 10, 11) à <code>1</code>, on forme un <b>octet</b> couvrant toutes les lignes 00 et 10 : \\(F = \\bar{b}\\).' },
   { vars: 4, d: 2, list: [5, 7, 13], x: [15], ans: 'b\\cdot d', bad: ['b\\cdot d + \\bar{a}\\cdot b\\cdot d', 'a\\cdot b\\cdot d', 'b + d'], why: 'En prenant \\(X\\) en case 15 (<code>1111</code>) à <code>1</code>, les cases 5, 7, 13, 15 forment le quartet central : \\(F = b\\cdot d\\).' }
 ];
+// Karnaugh tiré au hasard (TD A3 Ex 5) : 3 variables (niveau 1), 4 variables (niveau 2), 4 variables avec X (niveau 3).
+// La solution vient de SiteLogic.minimize (implicants premiers + couverture minimale) ; les leurres sont de vraies erreurs
+// d'élève : un littéral inversé, un paquet oublié, un paquet trop petit ou trop grand.
+function karnRandom(d, g) {
+  const L = window.SiteLogic; if (!L) return null;
+  const n = d === 0 ? 3 : 4, N = 1 << n, lits = s => s.cubes.reduce((a, c) => a + c.lits, 0);
+  let ones, xs, sol, ok = false;
+  for (let tries = 0; tries < 1500 && !ok; tries++) {
+    ones = []; xs = [];
+    for (let i = 0; i < N; i++) { const r = g.int(0, 99); if (r < (d === 0 ? 48 : 42)) ones.push(i); else if (d === 2 && r < 58) xs.push(i); }
+    if (ones.length < (d ? 4 : 3) || xs.length > 3 || ones.length + xs.length >= N) continue;
+    sol = L.minimize(n, ones, xs);
+    const nt = sol.cubes.length;
+    if (nt < 2 || nt > 3) continue;
+    if (d >= 1 && !sol.cubes.some(c => c.cov.length >= 4)) continue;
+    if (d === 2 && lits(L.minimize(n, ones, [])) <= lits(sol)) continue;   // les X doivent servir
+    ok = true;
+  }
+  if (!ok) return null;
+  const C = sol.cubes, tx = cs => L.exprTex(cs, n), okS = tx(C);
+  const same = cs => Array.from({ length: N }, (_, i) => i).every(i => xs.includes(i) || L.covers(cs, i) === ones.includes(i));
+  const cand = [];
+  C.forEach((c, k) => {
+    for (let b = 0; b < n; b++) {
+      const m = 1 << b, rep = nc => C.map((x, j) => (j === k ? nc : x));
+      if (c.mask & m) { cand.push(rep({ mask: c.mask, bits: c.bits ^ m, lits: c.lits })); cand.push(rep({ mask: c.mask & ~m, bits: c.bits & ~m, lits: c.lits - 1 })); }
+      else cand.push(rep({ mask: c.mask | m, bits: c.bits, lits: c.lits + 1 }));
+    }
+    if (C.length > 1) cand.push(C.filter((_, j) => j !== k));
+  });
+  const wrong = g.shuffle(cand.filter(cs => cs.length && !same(cs)).map(tx)).filter((s, i, a) => s !== okS && a.indexOf(s) === i).slice(0, 3);
+  const cells = Array.from({ length: N }, (_, i) => (ones.includes(i) ? 1 : xs.includes(i) ? 'X' : 0));
+  const names = ['a', 'b', 'c', 'd'].slice(0, n).join(',');
+  return {
+    title: n === 3 ? 'Tableau de Karnaugh à 3 variables' : d === 2 ? 'Tableau de Karnaugh à 4 variables avec états indifférents X' : 'Tableau de Karnaugh à 4 variables',
+    fig: kmapHTML(n, cells),
+    q: `<p>On donne le tableau de Karnaugh de \\(F(${names})\\), avec \\(F = 1\\) pour \\((${ones.slice().sort((a, b) => a - b).join(', ')})\\)${xs.length ? ` et \\(F = X\\) (indifférent) pour \\((${xs.join(', ')})\\)` : ''}. Le numéro d'une case est le nombre binaire \\(${n === 3 ? 'abc' : 'abcd'}\\) (\\(a\\) poids fort). Faire les regroupements et donner l'expression <b>minimale</b> en Somme de Produits.</p>`,
+    items: [Ch('Expression minimale \\(F =\\)', g.shuffle([['ok', `\\(${okS}\\)`], ...wrong.map((w, i) => ['b' + i, `\\(${w}\\)`])]), 'ok'), Nn('\\text{nombre de regroupements}', C.length)],
+    corr: `<p>Regroupements minimaux (chaque couleur est un terme) : \\(F = ${okS}\\).</p>
+      <div data-anim="kmap" data-o='${JSON.stringify({ n, ones, x: xs, lock: 1 })}'></div>
+      <p class="fine">Les autres propositions oublient un paquet, se trompent de littéral, ou prennent un paquet trop petit (un littéral de trop) ou trop grand (il couvrirait un 0).</p>`
+  };
+}
 GEN.karn = (d, g) => {
+  const R = karnRandom(d, g); if (R) return R;
   const K = g.pick(KARN_BANK.filter(x => x.d === d));
   const N = 1 << K.vars, cells = Array.from({ length: N }, (_, i) => K.list.includes(i) ? 1 : K.x.includes(i) ? 'X' : 0);
   const opts = g.shuffle([['ok', `\\(${K.ans}\\)`], ...K.bad.map((b, i) => ['b' + i, `\\(${b}\\)`])]);
@@ -442,6 +538,7 @@ GEN.karn = (d, g) => {
 
 /* ---------- 6. mux : Multiplexeurs (MUX), décodeurs et additionneurs ---------- */
 GEN.mux = (d, g) => {
+  const alt = muxAlt(d, g); if (alt) return alt;
   if (d === 0) {
     const a = g.int(0, 1), b = g.int(0, 1), re = g.int(0, 1), tot = a + b + re;
     return {
@@ -480,23 +577,66 @@ GEN.mux = (d, g) => {
         <ul>${[0, 1, 2, 3].map(i => `<li>\\(xy = ${bin(i, 2)}\\) (lignes ${2 * i} où \\(z=0\\) et ${2 * i + 1} où \\(z=1\\)) : \\(E_${i} = ${E4[i]}\\).</li>`).join('')}</ul>`
     };
   }
-  const wordA = g.int(40, 220), wordB = g.int(40, 220);
+  const cA = g.int(0, 15), cB = g.int(0, 15);
+  const cmp = cA > cB ? 'gt' : cA < cB ? 'lt' : 'eq';
   return {
-    title: 'Comparateur 4 bits en cascade (7485) et synthèse sur MUX',
+    title: 'Synthèse sur MUX et comparateur 4 bits (Quizz MuxAdd)',
     fig: mux4Fig('y', 'x', E4.map(x => x === '\\bar{z}' ? '/z' : x), 'F'),
-    q: `<p>1) Sur le schéma ci-dessus, un MUX 4→1 reçoit \\(E_0 = ${E4[0]}\\), \\(E_1 = ${E4[1]}\\), \\(E_2 = ${E4[2]}\\), \\(E_3 = ${E4[3]}\\). Que vaut la sortie \\(F\\) lorsque \\(x = 1, y = 0, z = 1\\) ?</p><p>2) Pour comparer deux mots de 8 bits avec deux comparateurs 4 bits <b>7485</b> en cascade (TD Chap A3 Ex 11), sur quel boîtier lit-on le résultat final de la comparaison ?</p>`,
+    q: `<p>1) Sur le schéma ci-dessus, un MUX 4→1 reçoit \\(E_0 = ${E4[0]}\\), \\(E_1 = ${E4[1]}\\), \\(E_2 = ${E4[2]}\\), \\(E_3 = ${E4[3]}\\). Que vaut la sortie \\(F\\) lorsque \\(x = 1, y = 0, z = 1\\) ?</p><p>2) On applique \\(A = ${bin(cA, 4)}\\) et \\(B = ${bin(cB, 4)}\\) aux entrées d'un comparateur 4 bits (74HC85). Que valent ses trois sorties ?</p>`,
     items: [
       Nn('F(1,0,1)', E4[2] === '1' || E4[2] === 'z' ? 1 : 0),
-      Ch('Sortie finale des deux 7485 en cascade', [
-        ['msb', 'sur le comparateur des 4 bits de poids fort (qui reçoit en cascade les sorties du comparateur de poids faible)'],
-        ['lsb', 'sur le comparateur des 4 bits de poids faible'],
-        ['xor', 'en faisant un OU exclusif des deux boîtiers']
-      ], 'msb')
+      Ch('Sorties du comparateur', [
+        ['gt', '\\((A>B) = 1,\\ (A<B) = 0,\\ (A=B) = 0\\)'],
+        ['lt', '\\((A>B) = 0,\\ (A<B) = 1,\\ (A=B) = 0\\)'],
+        ['eq', '\\((A>B) = 0,\\ (A<B) = 0,\\ (A=B) = 1\\)'],
+        ['all', '\\((A>B) = 1,\\ (A<B) = 1,\\ (A=B) = 0\\)']
+      ], cmp)
     ],
     corr: `<p>1) Pour \\(x = 1, y = 0\\), l'adresse vaut \\(BA = 10_2 = 2\\) : le MUX sélectionne \\(E_2 = ${E4[2]}\\). Avec \\(z = 1\\), on obtient \\(F = ${E4[2] === '1' || E4[2] === 'z' ? 1 : 0}\\).</p>
-      <p>2) Sur le 7485, le boîtier des bits de poids faible (\\(A_3..A_0\\)) a ses entrées d'expansion fixées à \\((A=B) = 1\\), et ses sorties sont envoyées vers les entrées d'expansion du boîtier des <b>bits de poids fort</b> (\\(A_7..A_4\\)), qui délivre le résultat final.</p>`
+      <p>2) \\(A = ${cA}\\) et \\(B = ${cB}\\) : ${cmp === 'gt' ? 'A > B' : cmp === 'lt' ? 'A < B' : 'A = B'}. Une seule sortie du comparateur vaut 1 à la fois. On compare en partant du bit de poids fort : le premier bit où A et B diffèrent décide.</p>`
   };
 };
+// Autres formats du TD et du Quizz MuxAdd, tirés une fois sur deux
+function muxAlt(d, g) {
+  if (g.int(0, 1) === 0) return null;
+  if (d === 0) {
+    if (g.int(0, 1)) {   // Quizz MuxAdd Q1 et Q3 : nombre d'adresses, sortie pour un mot donné
+      const w = Array.from({ length: 4 }, () => g.int(0, 1)), a1 = g.int(0, 1), a0 = g.int(0, 1), sel = a1 * 2 + a0, N = g.pick([4, 8, 16]);
+      return {
+        title: 'Fonctionnement d\'un MUX 4 vers 1 (TD A3 Ex 8)',
+        fig: mux4Fig('A₀', 'A₁', w.map(String), 'S'),
+        q: `<p>1) Le MUX reçoit le mot \\(E_0E_1E_2E_3 = ${w.join('')}\\) et l'adresse \\(A_1A_0 = ${a1}${a0}\\). Que vaut la sortie \\(S\\) ?</p><p>2) Combien d'entrées d'adresse faut-il à un multiplexeur à ${N} entrées de données ?</p>`,
+        items: [Nn('S', w[sel]), Nn('\\text{entrées d\'adresse}', Math.log2(N))],
+        corr: `<p>1) \\(S = \\bar{A_1}\\bar{A_0}E_0 + \\bar{A_1}A_0E_1 + A_1\\bar{A_0}E_2 + A_1A_0E_3\\). L'adresse \\(${a1}${a0}_2 = ${sel}\\) sélectionne \\(E_${sel} = ${w[sel]}\\), donc \\(S = ${w[sel]}\\).</p><p>2) \\(N = 2^n\\) : \\(${N} = 2^{${Math.log2(N)}}\\), il faut <b>${Math.log2(N)}</b> entrées d'adresse.</p><div data-anim="mux" data-o='{"n":4}'></div>`
+      };
+    }
+    const a = g.int(0, 1), b = g.int(0, 1);   // TD A3 Ex 6 : demi-additionneur
+    return {
+      title: 'Demi-additionneur (TD A3 Ex 6)',
+      q: `<p>Un demi-additionneur additionne deux bits \\(a_i\\) et \\(b_i\\) et fournit la somme \\(S_i\\) et la retenue \\(R_i\\).</p><p>1) Quelles sont ses équations ?</p><p>2) Que valent \\(S_i\\) et \\(R_i\\) pour \\(a_i = ${a}\\), \\(b_i = ${b}\\) ?</p>`,
+      items: [Ch('Équations', g.shuffle([['ok', '\\(S_i = a_i\\oplus b_i,\\ R_i = a_i\\cdot b_i\\)'], ['b1', '\\(S_i = a_i + b_i,\\ R_i = a_i\\cdot b_i\\)'], ['b2', '\\(S_i = a_i\\cdot b_i,\\ R_i = a_i\\oplus b_i\\)']]), 'ok'), Nn('S_i', a ^ b), Nn('R_i', a & b)],
+      corr: `<p>Table : \\(00 \\to S=0, R=0\\) ; \\(01\\) et \\(10 \\to S=1, R=0\\) ; \\(11 \\to S=0, R=1\\) (car \\(1 + 1 = 10_2\\)). D'où \\(S_i = \\bar{a_i}b_i + a_i\\bar{b_i} = a_i\\oplus b_i\\) et \\(R_i = a_ib_i\\). Ici \\(${a} + ${b} = ${a + b}\\) : \\(S_i = ${a ^ b}\\), \\(R_i = ${a & b}\\).</p><div data-anim="adder" data-o='{"mode":"demi"}'></div>`
+    };
+  }
+  if (d === 1) {   // TD A3 Ex 9.1 : fonction de 3 variables sur MUX 8 vers 1
+    let list; do { list = [0, 1, 2, 3, 4, 5, 6, 7].filter(() => g.int(0, 1)); } while (list.length < 3 || list.length > 5);
+    const bits = [0, 1, 2, 3, 4, 5, 6, 7].map(i => (list.includes(i) ? 1 : 0)).join('');
+    const term = i => ((i & 4) ? 'a' : '\\bar{a}') + ((i & 2) ? 'b' : '\\bar{b}') + ((i & 1) ? 'c' : '\\bar{c}');
+    return {
+      title: 'Fonction de 3 variables sur un MUX 8 vers 1 (TD A3 Ex 9.1)',
+      q: `<p>On veut réaliser \\(F = ${list.map(term).join(' + ')}\\) avec un multiplexeur 8 vers 1, en reliant \\(a, b, c\\) aux entrées d'adresse \\(C, B, A\\) (\\(a\\) poids fort).</p><p>Donner ce qu'il faut mettre sur \\(E_0, E_1, \\dots, E_7\\), sous forme de 8 bits dans l'ordre \\(E_0\\) à \\(E_7\\).</p>`,
+      items: [Bw('E_0E_1\\dots E_7', bits, true, '8 bits')],
+      corr: `<p>Avec autant de variables que d'adresses, chaque terme de la forme canonique désigne une entrée : \\(${list.map(i => `${term(i)} \\to ${bin(i, 3)}_2 = ${i}`).join(',\\ ')}\\). On met <b>1</b> sur ces entrées et <b>0</b> sur les autres : \\(E_0\\dots E_7 = ${bits}\\). C'est la colonne F de la table de vérité.</p><div data-anim="mux" data-o='{"n":8}'></div>`
+    };
+  }
+  const n8 = g.int(0, 1), N = n8 ? 8 : 4, k = n8 ? 3 : 2, sel = g.int(0, N - 1), nm = n8 ? 'CBA' : 'BA';   // démultiplexeur
+  return {
+    title: `Démultiplexeur 1 vers ${N}`,
+    q: `<p>Un démultiplexeur 1 vers ${N} reçoit la donnée \\(E = 1\\) et l'adresse \\(${nm} = ${bin(sel, k)}\\).</p><p>1) Quel est le numéro \\(i\\) de la sortie \\(S_i\\) qui vaut 1 ?</p><p>2) Combien de sorties valent 0 ?</p>`,
+    items: [Nn('i', sel), Nn('\\text{sorties à 0}', N - 1)],
+    corr: `<p>Le DEMUX aiguille \\(E\\) vers la sortie dont le numéro est l'adresse : \\(${bin(sel, k)}_2 = ${sel}\\), donc \\(S_${sel} = E = 1\\). Les ${N - 1} autres sorties valent 0. Par exemple \\(S_${sel} = ${bin(sel, k).split('').map((b, j) => (b === '1' ? nm[j] : `\\bar{${nm[j]}}`)).join('')}\\,E\\).</p><div data-anim="mux" data-o='{"mode":"demux","n":${N}}'></div>`
+  };
+}
 
 /* ---------- 7. basc : Bascules RS, D et JK, entrées RAU/RAZ ---------- */
 GEN.basc = (d, g) => {

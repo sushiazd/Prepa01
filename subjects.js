@@ -38,8 +38,8 @@
     { id: 'elec', name: 'Élec CC1', page: 'elec/', ade: /ELECa/i, nth: 0, dates: ELEC_CC, skills: 21, bonus: ['thv'] },
     { id: 'el2', name: 'Élec CC2', page: 'elec2/', ade: /ELECa/i, nth: 1, later: true, dates: ELEC_CC, skills: 9 },
     // Électronique numérique (CUPGE1-ELECn-S1) : CC1 (Séquence A) le 4/12, CC2 (Séquences A, B, C) le 12/01
-    { id: 'eln', name: 'Élec num.', page: 'elecn/', ade: /ELECn/i, dates: ['2026-12-04T08:45:00Z', '2027-01-12T14:00:00Z'], skills: 12,
-      cc1: ['num', 'addb', 'boole', 'canon', 'karn', 'mux'] },
+    { id: 'eln', name: 'Élec num.', page: 'elecn/', ade: /ELECn/i, dates: ['2026-12-04T08:45:00Z', '2027-01-12T14:00:00Z'], skills: 16,
+      cc1: ['num', 'addb', 'boole', 'alg', 'morgan', 'univ', 'canon', 'karn', 'mux', 'add'] },
     // CC1 (chapitres 1 à 4 ; prévu le 23/10, puis le 5/11, puis la semaine du 9/11) le 7/12 ; CC2 (tout le cours)
     // bien plus tard, pas encore dans ADE : count 2 + tbcLast le met après, « date à confirmer » ;
     // l'oral sur machine les 6-7/01 (avec { oral: true })

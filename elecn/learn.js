@@ -118,8 +118,8 @@
       },
 
       boole: {
-        title: 'Portes logiques, Boole et De Morgan',
-        meth: 'ET = produit (\\(&\\)), OU = somme (\\(\\ge 1\\)), XOR = \\(A\\oplus B = \\bar{A}B + A\\bar{B}\\) (\\(=1\\)), XNOR = coïncidence \\(\\overline{A\\oplus B} = \\bar{A}\\bar{B} + AB\\). Absorption : \\(A + AB = A\\) et \\(A + \\bar{A}B = A + B\\). De Morgan : casser une barre change \\(\\cdot\\) en \\(+\\) (et inversement).',
+        title: 'Portes logiques, symboles et chronogrammes',
+        meth: 'ET = produit (\\(&\\)), OU = somme (\\(\\ge 1\\)), XOR = \\(A\\oplus B = \\bar{A}B + A\\bar{B}\\) (\\(=1\\)), XNOR = coïncidence \\(\\overline{A\\oplus B} = \\bar{A}\\bar{B} + AB\\). Une bulle inverse. Chronogramme : un trait vertical à chaque front, puis la table de vérité intervalle par intervalle.',
         steps: [
           {
             h: 'Les portes élémentaires et leurs deux symboles',
@@ -160,19 +160,122 @@
             }
           },
           {
-            h: 'Absorption et théorèmes de De Morgan',
-            body: `<p>Deux règles d'absorption reviennent dans tous les exercices :</p>
-              \\[A + A\\cdot B = A \\qquad ; \\qquad A + \\bar{A}\\cdot B = A + B\\]
-              <p><b>Théorèmes de De Morgan</b> : couper une grande barre inverse l'opérateur sous la barre :</p>
-              \\[\\overline{A\\cdot B} = \\bar{A} + \\bar{B} \\qquad ; \\qquad \\overline{A + B} = \\bar{A}\\cdot\\bar{B}\\]
-              <p>En circuit, De Morgan dit qu'une bulle peut « traverser » la porte : un NON-ET est un OU dont on a inversé les entrées. Vérifie-le sur toutes les combinaisons :</p>
-              <div data-anim="morgan"></div>`,
+            h: 'Calcul guidé : chronogramme d\'un OU exclusif',
+            body: `${guided}<p>Sur 6 intervalles, \\(A = 0\\,0\\,1\\,1\\,0\\,1\\) et \\(B = 0\\,1\\,1\\,0\\,0\\,1\\). On veut la sortie d'un <b>OU exclusif</b>.</p>
+              <ol><li>Écris les deux lignes l'une sous l'autre.</li>
+              <li>Sur chaque colonne : \\(S = 1\\) si les deux bits sont <b>différents</b>, \\(0\\) s'ils sont égaux.</li></ol>
+              <div data-anim="chrono" data-o='{"g":"XOR","N":6,"a":"001101","b":"011001","guess":true}'></div>`,
+            ask: {
+              q: 'Que vaut \\(S\\) sur les 6 intervalles ?',
+              items: [Bw('S', '010100', true)],
+              why: 'Colonnes : 00 → 0, 01 → 1, 11 → 0, 10 → 1, 00 → 0, 11 → 0, soit \\(S = 010100\\).'
+            }
+          }
+        ]
+      },
+
+      alg: {
+        title: 'Simplification algébrique : les propriétés de Boole',
+        meth: 'règles clés : \\(a + a = a\\), \\(a + 1 = 1\\), \\(a + \\bar{a} = 1\\), \\(a\\cdot\\bar{a} = 0\\) ; absorption \\(a + ab = a\\) et \\(a + \\bar{a}b = a + b\\) ; \\(ab + a\\bar{b} = a\\) ; distributivité dans les deux sens : \\(a + bc = (a + b)(a + c)\\). En cas de doute, teste \\(a = 0\\) puis \\(a = 1\\).',
+        steps: [
+          {
+            h: 'Les propriétés de l\'algèbre de Boole',
+            guess: {
+              q: 'En algèbre de Boole, que vaut \\(a + 1\\) ?',
+              items: [Ch('réponse', [['1', '\\(1\\)'], ['a', '\\(a\\)'], ['a1', '\\(a + 1\\), on ne peut pas simplifier']], '1')]
+            },
+            body: `<p>Les variables ne valent que 0 ou 1 : beaucoup de règles diffèrent de l'algèbre des nombres.</p>
+              <ul><li><b>Éléments neutres et absorbants</b> : \\(a + 0 = a\\), \\(a + 1 = 1\\), \\(a\\cdot 1 = a\\), \\(a\\cdot 0 = 0\\).</li>
+              <li><b>Idempotence</b> : \\(a + a = a\\) et \\(a\\cdot a = a\\) (jamais \\(2a\\) ni \\(a^2\\)).</li>
+              <li><b>Complément</b> : \\(a + \\bar{a} = 1\\), \\(a\\cdot\\bar{a} = 0\\), \\(\\overline{\\bar{a}} = a\\).</li>
+              <li><b>Distributivité</b>, dans les deux sens : \\(a(b + c) = ab + ac\\) et aussi \\(a + bc = (a + b)(a + c)\\).</li></ul>
+              <p>Pour vérifier une égalité, remplace une variable par 0 puis par 1 : si les deux côtés restent égaux dans tous les cas, elle est vraie.</p>`,
+            ask: {
+              q: 'Que vaut \\(a\\cdot\\bar{a} + b\\) ?',
+              items: [Ch('réponse', [['b', '\\(b\\)'], ['1', '\\(1\\)'], ['ab', '\\(a + b\\)']], 'b')],
+              why: '\\(a\\cdot\\bar{a} = 0\\), et \\(0 + b = b\\).'
+            }
+          },
+          {
+            h: 'Les deux absorptions qui reviennent partout',
+            body: `<p>Presque tous les exercices de simplification (TD A3 Ex 4) se règlent avec trois règles :</p>
+              \\[a + a\\cdot b = a \\qquad ; \\qquad a + \\bar{a}\\cdot b = a + b \\qquad ; \\qquad a\\cdot b + a\\cdot\\bar{b} = a\\]
+              <ul><li>\\(a + ab = a(1 + b) = a\\) : un terme qui en contient un autre disparaît.</li>
+              <li>\\(a + \\bar{a}b = (a + \\bar{a})(a + b) = a + b\\) : distributivité « à l'envers ».</li>
+              <li>\\(ab + a\\bar{b} = a(b + \\bar{b}) = a\\) : deux termes qui ne diffèrent que par une variable fusionnent (c'est ce que fait Karnaugh).</li></ul>`,
             ask: {
               q: 'Simplifie \\(F = A + \\bar{A}B + \\bar{A}\\bar{B}C\\) :',
               items: [Ch('réponse', [['abc', '\\(A + B + C\\)'], ['ab', '\\(A + B\\)'], ['p', '\\(A\\cdot B\\cdot C\\)']], 'abc')],
               why: '\\(A + \\bar{A}B = A + B\\), puis \\((A+B) + \\overline{(A+B)}\\,C = A + B + C\\) (Quizz Boole Q2).'
             }
           },
+          {
+            h: 'Calcul guidé : TD A3 Ex 4b',
+            body: `${guided}<p>Simplifier \\(F = (a + b)\\cdot(\\bar{a} + b)\\).</p>
+              <ol><li>Développe : \\(a\\bar{a} + ab + \\bar{a}b + b\\cdot b\\).</li>
+              <li>Remplace \\(a\\bar{a}\\) par 0 et \\(b\\cdot b\\) par \\(b\\).</li>
+              <li>Factorise par \\(b\\) ce qui reste.</li></ol>`,
+            ask: {
+              q: 'Résultat :',
+              items: [Ch('F', [['b', '\\(b\\)'], ['a', '\\(a\\)'], ['ab', '\\(a + b\\)'], ['x', '\\(a\\oplus b\\)']], 'b')],
+              why: '\\(F = ab + \\bar{a}b + b = b(a + \\bar{a} + 1) = b\\). Plus court : \\((b + a)(b + \\bar{a}) = b + a\\bar{a} = b\\).'
+            }
+          }
+        ]
+      },
+
+      morgan: {
+        title: 'Théorèmes de De Morgan',
+        meth: 'couper une barre change l\'opérateur sous la barre : \\(\\overline{A\\cdot B} = \\bar{A} + \\bar{B}\\) et \\(\\overline{A + B} = \\bar{A}\\cdot\\bar{B}\\), pour 2, 3 variables ou plus. Commence par la barre la plus longue, garde les parenthèses, puis \\(\\overline{\\bar{x}} = x\\).',
+        steps: [
+          {
+            h: 'Couper la barre, changer l\'opérateur',
+            guess: {
+              q: 'Que vaut \\(\\overline{A\\cdot B}\\) ?',
+              items: [Ch('réponse', [['ok', '\\(\\bar{A} + \\bar{B}\\)'], ['ko', '\\(\\bar{A}\\cdot\\bar{B}\\)']], 'ok')]
+            },
+            body: `<p><b>Théorèmes de De Morgan</b> : couper une grande barre inverse l'opérateur sous la barre :</p>
+              \\[\\overline{A\\cdot B} = \\bar{A} + \\bar{B} \\qquad ; \\qquad \\overline{A + B} = \\bar{A}\\cdot\\bar{B}\\]
+              <p>En circuit, une bulle peut « traverser » la porte : un NON-ET est un OU dont on a inversé les entrées (le « OU négatif »), un NON-OU est un « ET négatif ». Vérifie-le sur toutes les combinaisons :</p>
+              <div data-anim="morgan"></div>`,
+            ask: {
+              q: 'Que vaut \\(\\overline{\\bar{A} + B}\\) ?',
+              items: [Ch('réponse', [['ok', '\\(A\\cdot\\bar{B}\\)'], ['k1', '\\(A + \\bar{B}\\)'], ['k2', '\\(\\bar{A}\\cdot B\\)']], 'ok')],
+              why: '\\(\\overline{\\bar{A} + B} = \\overline{\\bar{A}}\\cdot\\bar{B} = A\\cdot\\bar{B}\\).'
+            }
+          },
+          {
+            h: '3 variables et expressions plus longues (TD A2 Ex 8)',
+            body: `<p>Le théorème marche avec autant de variables qu'on veut :</p>
+              \\[\\overline{a\\cdot b\\cdot c} = \\bar{a} + \\bar{b} + \\bar{c} \\qquad ; \\qquad \\overline{a + b + c} = \\bar{a}\\cdot\\bar{b}\\cdot\\bar{c}\\]
+              <p>Sur une expression mélangée, on coupe <b>d'abord la barre la plus longue</b>, et on garde chaque morceau en bloc :</p>
+              \\[\\overline{a\\cdot b + c\\cdot d} = \\overline{a\\cdot b}\\cdot\\overline{c\\cdot d} = (\\bar{a} + \\bar{b})\\cdot(\\bar{c} + \\bar{d})\\]
+              <p>Le piège classique : oublier les parenthèses. \\((\\bar{a} + \\bar{b})(\\bar{c} + \\bar{d})\\) n'est pas \\(\\bar{a} + \\bar{b}\\bar{c} + \\bar{d}\\).</p>`,
+            ask: {
+              q: 'Que vaut \\(\\overline{a\\cdot\\bar{b} + c}\\) ?',
+              items: [Ch('réponse', [['ok', '\\((\\bar{a} + b)\\cdot\\bar{c}\\)'], ['k1', '\\(\\bar{a}\\cdot b + \\bar{c}\\)'], ['k2', '\\(\\bar{a} + b + \\bar{c}\\)']], 'ok')],
+              why: 'Barre longue sur une somme : \\(\\overline{a\\bar{b}}\\cdot\\bar{c}\\), puis \\(\\overline{a\\bar{b}} = \\bar{a} + b\\), d\'où \\((\\bar{a} + b)\\bar{c}\\).'
+            }
+          },
+          {
+            h: 'Calcul guidé : le complément du OU exclusif',
+            body: `${guided}<p>On veut \\(\\overline{a\\bar{b} + \\bar{a}b}\\), le complément de \\(a\\oplus b\\).</p>
+              <ol><li>Coupe la barre longue : \\(\\overline{a\\bar{b}}\\cdot\\overline{\\bar{a}b}\\).</li>
+              <li>Applique De Morgan à chaque morceau : \\((\\bar{a} + b)(a + \\bar{b})\\).</li>
+              <li>Développe et supprime les termes nuls (\\(a\\bar{a} = 0\\), \\(b\\bar{b} = 0\\)).</li></ol>`,
+            ask: {
+              q: 'Résultat :',
+              items: [Ch('réponse', [['ok', '\\(\\bar{a}\\bar{b} + ab\\) (coïncidence)'], ['k1', '\\(a\\bar{b} + \\bar{a}b\\)'], ['k2', '\\(\\bar{a} + \\bar{b}\\)']], 'ok')],
+              why: '\\((\\bar{a} + b)(a + \\bar{b}) = \\bar{a}a + \\bar{a}\\bar{b} + ab + b\\bar{b} = \\bar{a}\\bar{b} + ab\\) : c\'est la fonction coïncidence (XNOR).'
+            }
+          }
+        ]
+      },
+
+      univ: {
+        title: 'Tout NAND, tout NOR : les portes universelles',
+        meth: 'NON = une porte (entrées reliées, ou 1 sur un NAND, 0 sur un NOR). Même famille (ET en NAND, OU en NOR) : 2 portes. Famille opposée (OU en NAND, ET en NOR) : 3 portes. Fonction quelconque : \\(F = \\overline{\\overline{F}}\\), puis De Morgan sur la barre du dessous.',
+        steps: [
           {
             h: 'Tout faire avec des NAND (ou des NOR) : TD A2 Ex 7 et 8',
             guess: {
@@ -183,7 +286,6 @@
               <ul><li><b>NON</b> : on relie les deux entrées (\\(\\overline{a\\cdot a} = \\bar{a}\\)), ou on force l'autre entrée à 1 pour un NAND, à 0 pour un NOR. 1 porte.</li>
               <li><b>Même famille</b> (ET avec des NAND, OU avec des NOR) : la porte, puis un inverseur. 2 portes.</li>
               <li><b>Famille opposée</b> (OU avec des NAND, ET avec des NOR) : on inverse a et b, puis une porte (De Morgan). 3 portes.</li></ul>
-              <p>Pour réaliser une fonction quelconque en tout-NAND, on écrit \\(F = \\overline{\\overline{F}}\\) et on casse la barre du bas avec De Morgan.</p>
               <div data-anim="univ"></div>`,
             ask: {
               q: 'Combien de portes NOR à 2 entrées faut-il pour fabriquer un ET ?',
@@ -206,7 +308,7 @@
       },
 
       canon: {
-        title: 'Formes canoniques (SDP, PDS) et liste de poids',
+        title: 'Énoncé, table de vérité, formes canoniques et liste de poids',
         meth: 'Somme de Produits (SDP) : prends les lignes où \\(F=1\\), écris \\(x_i\\) si le bit vaut 1 et \\(\\bar{x}_i\\) s\'il vaut 0. Produit de Sommes (PDS) : prends les lignes où \\(F=0\\), écris \\(x_i\\) si le bit vaut 0 et \\(\\bar{x}_i\\) s\'il vaut 1. Liste de poids : équivalents décimaux des lignes où \\(F=1\\).',
         steps: [
           {
@@ -232,6 +334,25 @@
               q: 'À quel nombre de la liste de poids correspond le terme \\(a\\bar{b}cd\\) (avec \\(a\\) poids fort et \\(d\\) poids faible) ?',
               items: [Nn('\\text{poids}', 11)],
               why: '\\(a=1, b=0, c=1, d=1 \\implies 1011_2 = 8 + 2 + 1 = 11\\).'
+            }
+          },
+          {
+            h: 'D\'un énoncé à la table de vérité (exemple de l\'alarme du cours)',
+            guess: {
+              q: 'Trois juges votent, la décision passe si au moins deux disent oui. Combien de lignes de la table valent 1 ?',
+              items: [Ch('réponse', [['4', '4'], ['3', '3'], ['6', '6']], '4')]
+            },
+            body: `<p>Au CC, la fonction est souvent décrite par une phrase. Méthode :</p>
+              <ol><li>Nomme les variables d'entrée et dis ce que vaut 1 pour chacune (\\(a = 1\\) : système armé…).</li>
+              <li>Écris les \\(2^n\\) lignes dans l'ordre binaire naturel (000, 001, … 111).</li>
+              <li>Pour chaque ligne, relis la phrase : <b>« et »</b> veut dire toutes les conditions, <b>« ou »</b> au moins une, <b>« sauf »</b> ou <b>« sans »</b> une variable à 0.</li>
+              <li>Lis la liste de poids (les lignes à 1), puis simplifie (Karnaugh).</li></ol>
+              <p>Pour le vote, les lignes à 1 sont 011, 101, 110 et 111, soit \\(F = (3, 5, 6, 7)\\), et Karnaugh donne \\(F = ab + ac + bc\\). Clique les cases pour retrouver les trois paquets :</p>
+              <div data-anim="kmap" data-o='{"n":3,"ones":[3,5,6,7]}'></div>`,
+            ask: {
+              q: 'L\'alarme sonne si le système est armé (\\(a\\)) et que la pression (\\(b\\)) ou la température (\\(c\\)) dépasse son seuil. Combien de lignes valent 1 ?',
+              items: [Nn('\\text{lignes}', 3)],
+              why: '\\(a = 1\\) et au moins un de \\(b, c\\) : lignes 101, 110, 111, soit \\(F = (5, 6, 7) = ab + ac\\).'
             }
           },
           {
@@ -299,34 +420,31 @@
       },
 
       mux: {
-        title: 'Multiplexeurs (MUX) et additionneurs',
-        meth: 'additionneur complet 1 bit : \\(S = A\\oplus B\\oplus R_e\\) et \\(R_s = AB + R_e(A\\oplus B)\\) (2 demi-additionneurs + 1 porte OU). MUX \\(2^n\\) vers 1 : \\(S = \\sum m_i E_i\\) ; avec \\(n+1\\) variables sur un MUX à \\(n\\) adresses, mets \\(n\\) variables sur les adresses et identifie \\(E_i \\in \\{0, 1, z, \\bar{z}\\}\\).',
+        title: 'Multiplexeurs (MUX) et démultiplexeurs (DEMUX)',
+        meth: 'MUX \\(2^n\\) vers 1 : \\(n\\) entrées d\'adresse, la sortie recopie \\(E_i\\) où \\(i\\) est l\'adresse. DEMUX : l\'inverse, \\(E\\) part sur \\(S_i\\). Fonction de \\(n\\) variables sur MUX \\(2^n\\) : \\(E_i\\) = colonne F. Avec \\(n+1\\) variables, mets \\(n\\) variables sur les adresses et identifie \\(E_i \\in \\{0, 1, z, \\bar{z}\\}\\).',
         steps: [
           {
-            h: 'Demi-additionneur et additionneur complet 1 bit',
+            h: 'Un aiguillage commandé par l\'adresse',
             guess: {
-              q: 'Combien de demi-additionneurs faut-il pour construire un additionneur complet 1 bit ?',
-              items: [Ch('réponse', [['2', '2 demi-additionneurs et 1 porte OU'], ['1', '1 seul demi-additionneur'], ['4', '4 demi-additionneurs']], '2')]
+              q: 'Combien d\'entrées d\'adresse faut-il à un MUX à 8 entrées de données ?',
+              items: [Ch('réponse', [['3', '3'], ['8', '8'], ['4', '4']], '3')]
             },
-            body: `<p>Un <b>demi-additionneur</b> additionne 2 bits \\(A\\) et \\(B\\) : \\(S = A\\oplus B\\) et \\(R = A\\cdot B\\).</p>
-              <p>Un <b>additionneur complet</b> additionne 3 bits \\((A, B, R_e)\\) (avec la retenue entrante \\(R_e\\)) :</p>
-              \\[S = A \\oplus B \\oplus R_e \\qquad ; \\qquad R_s = A\\cdot B + R_e\\cdot(A \\oplus B)\\]
-              <p>En mettant 4 additionneurs complets en cascade (retenue \\(R_s\\) reliée au \\(R_e\\) suivant), on obtient un additionneur 4 bits (CI <b>7483</b>).</p>
-              <p>Manipule les trois circuits : le demi-additionneur, l'additionneur complet (deux demi-additionneurs et un OU), puis l'additionneur 4 bits où la retenue se propage rang par rang.</p>
-              <div data-anim="adder" data-o='{"mode":"demi"}'></div>`,
+            body: `<p>Un <b>multiplexeur (MUX) \\(2^n\\) vers 1</b> aiguille l'entrée \\(E_i\\) sélectionnée par les \\(n\\) entrées d'adresse vers la sortie \\(S\\). Pour un MUX 4 vers 1 d'adresses \\(B, A\\) :</p>
+              \\[S = \\bar{B}\\bar{A}\\,E_0 + \\bar{B}A\\,E_1 + B\\bar{A}\\,E_2 + BA\\,E_3\\]
+              <p>Le <b>démultiplexeur (DEMUX) 1 vers \\(2^n\\)</b> fait l'inverse : il envoie son entrée \\(E\\) sur la sortie \\(S_i\\) désignée par l'adresse, toutes les autres sorties restent à 0.</p>
+              <p>Change l'adresse en bas : la sortie recopie l'entrée choisie. Essaie 8 entrées (3 bits d'adresse), puis le démultiplexeur.</p>
+              <div data-anim="mux" data-o='{"n":4}'></div>`,
             ask: {
-              q: 'Pour \\(A = 1, B = 0, R_e = 1\\), que donnent les sorties \\(S\\) et \\(R_s\\) de l\'additionneur complet ?',
-              items: [Nn('S', 0), Nn('R_s', 1)],
-              why: '\\(1 + 0 + 1 = 2 = 10_2\\), donc \\(S = 0\\) et \\(R_s = 1\\).'
+              q: 'Un DEMUX 1 vers 4 reçoit \\(E = 1\\) et l\'adresse \\(BA = 10\\). Quel est le numéro de la sortie à 1 ?',
+              items: [Nn('i', 2)],
+              why: '\\(10_2 = 2\\) : \\(S_2 = E = 1\\), les trois autres sorties valent 0.'
             }
           },
           {
             h: 'Synthèse d\'une fonction logique avec un MUX',
-            body: `<p>Un <b>multiplexeur (MUX) \\(2^n\\) vers 1</b> aiguille l'entrée \\(E_i\\) sélectionnée par les \\(n\\) entrées d'adresse vers la sortie \\(S\\). Pour un MUX 4 vers 1 d'adresses \\(B, A\\) :</p>
-              \\[S = \\bar{B}\\bar{A}\\,E_0 + \\bar{B}A\\,E_1 + B\\bar{A}\\,E_2 + BA\\,E_3\\]
-              <ul><li><b>Fonction de \\(n\\) variables sur MUX \\(2^n\\to 1\\)</b> : relie les \\(n\\) variables aux adresses, et mets \\(E_i = 1\\) si \\(i\\) est dans la liste de poids, \\(0\\) sinon.</li>
+            body: `<ul><li><b>Fonction de \\(n\\) variables sur MUX \\(2^n\\to 1\\)</b> : relie les \\(n\\) variables aux adresses, et mets \\(E_i = 1\\) si \\(i\\) est dans la liste de poids, \\(0\\) sinon.</li>
               <li><b>Fonction de \\(n+1\\) variables \\((x,y,z)\\) sur MUX \\(2^n\\to 1\\)</b> : relie \\(x,y\\) aux adresses \\(B,A\\), factorise \\(F\\) selon \\(\\bar{x}\\bar{y}, \\bar{x}y, x\\bar{y}, xy\\), et identifie chaque \\(E_i \\in \\{0, 1, z, \\bar{z}\\}\\).</li></ul>
-              <p>D'abord, vois l'aiguillage : change l'adresse en bas, la sortie recopie l'entrée choisie. Essaie aussi 8 entrées (3 bits d'adresse) et le démultiplexeur, qui fait l'inverse. Puis « Réaliser une fonction » : choisis chaque \\(E_i\\) jusqu'à ce que le MUX donne F = 1 pour (0, 3, 5, 6).</p>
+              <p>Dans « Réaliser une fonction », choisis chaque \\(E_i\\) jusqu'à ce que le MUX donne F = 1 pour (0, 3, 5, 6). Les lignes fausses passent en rouge.</p>
               <div data-anim="mux" data-o='{"target":[0,3,5,6]}'></div>`,
             ask: {
               q: 'On câble \\(F(x,y,z) = \\bar{x}\\bar{y}z + \\bar{x}y\\bar{z} + xy\\) sur un MUX 4 vers 1 (adresses \\(B=x, A=y\\)). Que vaut \\(E_3\\) ?',
@@ -344,6 +462,54 @@
               q: 'Que valent \\(E_2\\) et \\(E_3\\) ?',
               items: [Ch('E_2', [['0', '0'], ['1', '1'], ['z', '\\(z\\)'], ['nz', '\\(\\bar{z}\\)']], '0'), Ch('E_3', [['0', '0'], ['1', '1'], ['z', '\\(z\\)'], ['nz', '\\(\\bar{z}\\)']], 'nz')],
               why: 'Lignes 4 et 5 absentes : \\(E_2 = 0\\). Entre 6 (\\(z=0\\)) et 7 (\\(z=1\\)), seul 6 est présent : \\(E_3 = \\bar{z}\\).'
+            }
+          }
+        ]
+      },
+
+      add: {
+        title: 'Additionneurs et comparateur',
+        meth: 'demi-additionneur : \\(S = A\\oplus B\\), \\(R = AB\\). Additionneur complet : \\(S = A\\oplus B\\oplus R_e\\) et \\(R_s = AB + R_e(A\\oplus B)\\) (2 demi-additionneurs + 1 OU). 4 bits : 4 additionneurs complets en cascade (7483). Comparateur : une seule sortie à 1, décidée par le premier bit de poids fort où A et B diffèrent.',
+        steps: [
+          {
+            h: 'Demi-additionneur et additionneur complet 1 bit',
+            guess: {
+              q: 'Combien de demi-additionneurs faut-il pour construire un additionneur complet 1 bit ?',
+              items: [Ch('réponse', [['2', '2 demi-additionneurs et 1 porte OU'], ['1', '1 seul demi-additionneur'], ['4', '4 demi-additionneurs']], '2')]
+            },
+            body: `<p>Un <b>demi-additionneur</b> additionne 2 bits \\(A\\) et \\(B\\) : \\(S = A\\oplus B\\) et \\(R = A\\cdot B\\).</p>
+              <p>Un <b>additionneur complet</b> additionne 3 bits \\((A, B, R_e)\\) (avec la retenue entrante \\(R_e\\)) :</p>
+              \\[S = A \\oplus B \\oplus R_e \\qquad ; \\qquad R_s = A\\cdot B + R_e\\cdot(A \\oplus B)\\]
+              <p>Manipule les circuits : le demi-additionneur, puis l'additionneur complet (deux demi-additionneurs et un OU).</p>
+              <div data-anim="adder" data-o='{"mode":"demi"}'></div>`,
+            ask: {
+              q: 'Pour \\(A = 1, B = 0, R_e = 1\\), que donnent les sorties \\(S\\) et \\(R_s\\) de l\'additionneur complet ?',
+              items: [Nn('S', 0), Nn('R_s', 1)],
+              why: '\\(1 + 0 + 1 = 2 = 10_2\\), donc \\(S = 0\\) et \\(R_s = 1\\).'
+            }
+          },
+          {
+            h: 'Additionneur 4 bits et comparateur',
+            body: `<p>En mettant 4 additionneurs complets en cascade (la retenue \\(R_s\\) d'un rang va sur le \\(R_e\\) du rang suivant, \\(R_0 = 0\\)), on obtient un <b>additionneur 4 bits</b> (CI <b>7483</b>). La dernière retenue \\(R_4\\) signale un résultat qui dépasse 15.</p>
+              <p>Un <b>comparateur 4 bits</b> (74HC85) a trois sorties \\((A > B)\\), \\((A < B)\\), \\((A = B)\\) : une seule vaut 1. Il compare à partir du bit de poids fort ; le premier bit où A et B diffèrent décide.</p>
+              <p>Ci-dessous, avance rang par rang et regarde la retenue se propager.</p>
+              <div data-anim="adder" data-o='{"mode":"n4"}'></div>`,
+            ask: {
+              q: '\\(A = 1011\\) et \\(B = 1001\\) : quelle sortie du comparateur vaut 1 ?',
+              items: [Ch('réponse', [['gt', '\\(A > B\\)'], ['lt', '\\(A < B\\)'], ['eq', '\\(A = B\\)']], 'gt')],
+              why: 'Les bits 3 et 2 sont égaux ; au bit 1, A a un 1 et B un 0 : \\(A > B\\) (11 contre 9).'
+            }
+          },
+          {
+            h: 'Calcul guidé : une addition 4 bits avec retenue',
+            body: `${guided}<p>On additionne \\(A = 0111\\) et \\(B = 1011\\) avec l'additionneur 4 bits.</p>
+              <ol><li>Rang 0 : \\(1 + 1 = 10_2\\), on écrit 0, retenue 1.</li>
+              <li>Rang 1 : \\(1 + 1 + 1 = 11_2\\), on écrit 1, retenue 1.</li>
+              <li>Continue aux rangs 2 et 3, puis lis \\(R_4\\).</li></ol>`,
+            ask: {
+              q: 'Que valent \\(S_3S_2S_1S_0\\) et \\(R_4\\) ?',
+              items: [Bw('S_3S_2S_1S_0', '0010', true), Nn('R_4', 1)],
+              why: 'Rang 2 : \\(1 + 0 + 1 = 10_2\\) (0, retenue 1). Rang 3 : \\(0 + 1 + 1 = 10_2\\) (0, retenue 1). \\(7 + 11 = 18 = 1\\,0010_2\\) : \\(S = 0010\\), \\(R_4 = 1\\).'
             }
           }
         ]

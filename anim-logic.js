@@ -646,5 +646,5 @@
 .an-logic .btn:disabled{opacity:.45}`;
   document.head.appendChild(css);
 
-  window.SiteLogic = { minimize, termTex, exprTex, covers, waveSVG, gev, NAMES };
+  window.SiteLogic = { minimize, termTex, exprTex, covers, waveSVG, gev, NAMES, gate };
 })();

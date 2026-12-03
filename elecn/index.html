@@ -13,7 +13,7 @@
 <script src="../subjects.js?v=2026120203"></script>
 <script src="../core.js?v=2026120301"></script>
 <script src="../anim.js?v=2026120120"></script>
-<script src="../anim-logic.js?v=2026120201"></script>
+<script src="../anim-logic.js?v=2026120302"></script>
 <script src="learn.js?v=2026120203"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120301"></script>
@@ -329,6 +329,7 @@ const BOOLE_SIMP = [
   { expr: '(a + b + c)(\\bar{a} + b + c) + ab + bc', ans: 'b + c', bad: ['a + b + c', 'b\\cdot c', 'ab + c'], why: 'Avec \\(X = b + c\\) : \\((a + X)(\\bar{a} + X) = X\\). Puis \\(ab\\) et \\(bc\\) sont absorbés par \\(b\\) : \\(b + c\\) (TD A3 Ex 4f).' },
   { expr: 'a + abc + \\bar{a}bc + \\bar{a}b + ad + a\\bar{d}', ans: 'a + b', bad: ['a + bc', 'a', 'a + b + d'], why: '\\(ad + a\\bar{d} = a\\), et \\(a\\) absorbe \\(abc\\). \\(\\bar{a}b\\) absorbe \\(\\bar{a}bc\\). Reste \\(a + \\bar{a}b = a + b\\) (TD A3 Ex 4g).' },
   { expr: 'a + \\bar{a}b + \\bar{a}\\bar{b}c + \\bar{a}\\bar{b}\\bar{c}d', ans: 'a + b + c + d', bad: ['a', 'abcd', 'a + b'], why: 'On applique \\(x + \\bar{x}y = x + y\\) en cascade : \\(a + b\\), puis \\(a + b + c\\), puis \\(a + b + c + d\\) (TD A3 Ex 4h).' },
+  { expr: '(\\bar{a} + b)(a + bc) + \\bar{a}\\bar{b} + \\bar{a}\\bar{c}', ans: '\\bar{a} + b', bad: ['1', 'a + bc', '\\bar{a} + bc'], why: 'CC 2024 Ex 3. \\((\\bar{a} + b)(a + bc) = \\bar{a}a + \\bar{a}bc + ab + bc = ab + bc\\) (\\(\\bar{a}a = 0\\), et \\(\\bar{a}bc\\) est absorbé par \\(bc\\)). Puis \\(\\bar{a}\\bar{b} + \\bar{a}\\bar{c} = \\bar{a}\\,\\overline{bc}\\) (De Morgan), et \\(bc + \\bar{a}\\,\\overline{bc} = bc + \\bar{a}\\). Il reste \\(ab + \\bar{a} + bc = \\bar{a} + b + bc = \\bar{a} + b\\).' },
   { expr: '(a + b)(a + bc) + \\bar{a}\\bar{b} + \\bar{a}\\bar{c}', ans: '1', bad: ['a + bc', 'a', '\\bar{a}'], why: '\\((a + b)(a + bc) = a + bc\\) et \\(\\bar{a}\\bar{b} + \\bar{a}\\bar{c} = \\bar{a}(\\bar{b} + \\bar{c})\\). Or \\(a + \\bar{a}(\\bar{b} + \\bar{c}) = a + \\bar{b} + \\bar{c}\\), et \\(bc + \\bar{b} + \\bar{c} = bc + \\overline{bc} = 1\\) (TD A3 Ex 4i).' }
 ];
 // Chronogramme (TD A2 Ex 1 à 6) : niveaux des entrées par intervalle, sortie à donner en bits
@@ -408,7 +409,7 @@ GEN.boole = (d, g) => {
   return withGateQ({ ...ex, q: ex.q.replace('<p>Les ', '<p>1) Les ') , corr: ex.corr.replace('<p>Intervalle', '<p>1) Intervalle') }, g);
 };
 /* Objectif 2 · alg : simplification algébrique (propriétés de Boole, TD A3 Ex 4) */
-const SIMP_LV = [0, 0, 1, 0, 0, 1, 0, 0, 2, 1, 2, 1, 1, 2, 2];   // niveau de chaque entrée de BOOLE_SIMP
+const SIMP_LV = [0, 0, 1, 0, 0, 1, 0, 0, 2, 1, 2, 1, 1, 2, 2, 2];   // niveau de chaque entrée de BOOLE_SIMP
 const BOOLE_PROPS = {
   vrai: ['a + a = a', 'a\\cdot\\bar{a} = 0', 'a + 1 = 1', 'a + b\\cdot c = (a + b)\\cdot(a + c)', 'a + \\bar{a}\\cdot b = a + b', 'a\\cdot(a + b) = a', '\\overline{\\bar{a}} = a', 'a\\cdot 1 = a'],
   faux: ['a + a = 2a', 'a\\cdot 1 = 1', 'a + \\bar{a} = 0', 'a + b\\cdot c = (a + b)\\cdot c', 'a + \\bar{a}\\cdot b = a', 'a\\cdot(a + b) = a\\cdot b', 'a + 1 = a', 'a\\cdot\\bar{a} = 1']
@@ -1125,7 +1126,7 @@ function vHome() {
       <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées ${CCN === 1 ? 'en Séquence A (programme du CC1), rangées selon les 5 objectifs du plan de travail officiel' : 'sur les 3 séquences (10 en Séquence A, 4 en Séquence B, 2 en Séquence C)'}.</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
         <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
-      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">${CCN === 1 ? 'Entraînement chronométré sur la Séquence A : numération et additions (4 pts), portes, Boole et De Morgan (6 pts), représentation et simplification (5 pts), MUX et additionneurs (5 pts).' : 'Entraînement chronométré sur les 3 séquences : logique combinatoire (8 pts), logique séquentielle (6 pts), conversion CAN/CNA (6 pts).'} ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">${CCN === 1 ? 'Entraînement chronométré sur la Séquence A, sur le modèle du vrai CC1 de 2024 (conversions, sommes, Boole, circuit et chronogrammes, Karnaugh) plus De Morgan, tout NAND, MUX et additionneurs. Le niveau change d\'un sujet à l\'autre.' : 'Entraînement chronométré sur les 3 séquences : logique combinatoire (8 pts), logique séquentielle (6 pts), conversion CAN/CNA (6 pts).'} ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
     <section class="card"><h2>Organisation du module (3 notes)</h2><p class="sub">La note finale d'ELECn dépend du <b>CC1</b> (1 h en semaine 49, portant sur la Séquence A), du <b>CC2</b> (1 h en semaine 2, portant sur les Séquences B et C / tout le cours) et de la note de <b>TP</b> (3 séances de 2 h). Les fiches de cours reprennent l'intégralité des diapositives de CM, des 4 quizz et des 3 TD corrigés.</p>
@@ -1250,11 +1251,217 @@ function vCours(open) {
 }
 
 /* =====================================================================
+   SUJET BLANC DU CC1 : exercices « format CC » (d'après le vrai CC1 du 22/10/2024)
+   Le CC 2024 : conversions de 5 nombres dans les 4 bases, sommes en bases 2, 8 et 16, simplification algébrique,
+   circuit (XOR, NON, ET, NAND) avec chronogrammes X, Y, Z, F et « le résultat est-il prévisible ? », trois Karnaugh
+   (une expression, deux tables). Les sujets blancs mélangent ces exercices et le reste de la séquence A (De Morgan,
+   tout NAND, MUX, additionneurs), à des niveaux tirés au hasard : pas tous aussi durs que 2024.
+   ===================================================================== */
+const CCGEN = {};
+const ccPc = m => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+const ccNum = (s, b) => `\\mathrm{${s}}_{${b}}`;
+// addition posée colonne par colonne en base B (pour la correction)
+function ccPosee(x, y, B) {
+  const dg = n => n.toString(B).toUpperCase(), X = dg(x), Y = dg(y), L = Math.max(X.length, Y.length);
+  const xs = X.padStart(L, '0'), ys = Y.padStart(L, '0'), out = [];
+  let r = 0;
+  for (let i = L - 1; i >= 0; i--) {
+    const a = parseInt(xs[i], B), b = parseInt(ys[i], B), t = a + b + r;
+    out.push(`<li>Rang ${L - 1 - i} : \\(${r ? '1 + ' : ''}\\mathrm{${xs[i]}} + \\mathrm{${ys[i]}} = ${t}\\)` + (t >= B ? ` : c'est \\(\\ge ${B}\\), on écrit \\(\\mathrm{${dg(t - B)}}\\) et on retient 1.` : ` : on écrit \\(\\mathrm{${dg(t)}}\\).`) + '</li>');
+    r = t >= B ? 1 : 0;
+  }
+  return out.join('') + (r ? '<li>Il reste une retenue : on écrit 1 devant.</li>' : '');
+}
+
+/* ---------- Ex 1 · Conversions (CC 2024 Ex 1) : 3 nombres, chacun dans les 3 autres bases ---------- */
+CCGEN.num = g => {
+  const mk = {
+    2: () => { const n = g.int(17, 110); return { n, base: 2, s: bin(n) }; },
+    8: () => { const n = g.int(0o104, 0o576); return { n, base: 8, s: oct(n) }; },
+    10: () => { const n = g.int(130, 520); return { n, base: 10, s: String(n) }; },
+    16: () => { const n = g.int(0x8A, 0xFE); return { n, base: 16, s: hex(n) }; }
+  };
+  const N = [2].concat(g.shuffle([8, 10, 16]).slice(0, 2)).map(b => mk[b]());
+  const to = (n, b) => (b === 10 ? String(n) : n.toString(b).toUpperCase());
+  const items = [];
+  N.forEach(x => [2, 8, 10, 16].filter(b => b !== x.base).forEach(b => items.push(Bw(`${ccNum(x.s, x.base)}\\ \\text{en base ${b}}`, to(x.n, b)))));
+  const how = x => {
+    const b = bin(x.n), g3 = b.padStart(Math.ceil(b.length / 3) * 3, '0').match(/.{3}/g).join('\\ '), g4 = b.padStart(Math.ceil(b.length / 4) * 4, '0').match(/.{4}/g).join('\\ ');
+    if (x.base === 2) return `\\(${ccNum(x.s, 2)} = ${b.split('').map((c, i) => (c === '1' ? 2 ** (b.length - 1 - i) : 0)).filter(Boolean).join(' + ')} = ${x.n}_{10}\\). Par paquets de 3 bits depuis la droite : \\(${g3} \\to ${oct(x.n)}_8\\) ; par paquets de 4 : \\(${g4} \\to \\mathrm{${hex(x.n)}}_{16}\\).`;
+    if (x.base === 16) return `Chaque chiffre hexa donne 4 bits : \\(${ccNum(x.s, 16)} = ${g4}_2\\). On regroupe par 3 : \\(${g3} \\to ${oct(x.n)}_8\\). En décimal : \\(${parseInt(x.s[0], 16)} \\times 16 + ${parseInt(x.s[1], 16)} = ${x.n}\\).`;
+    if (x.base === 8) return `Chaque chiffre octal donne 3 bits : \\(${ccNum(x.s, 8)} = ${g3}_2\\). On regroupe par 4 : \\(${g4} \\to \\mathrm{${hex(x.n)}}_{16}\\). En décimal : \\(${x.s.split('').map((c, i) => `${c} \\times ${8 ** (x.s.length - 1 - i)}`).join(' + ')} = ${x.n}\\).`;
+    return `Divisions successives par 16 : \\(${x.n} = ${Math.floor(x.n / 16)} \\times 16 + ${x.n % 16}\\), puis \\(${Math.floor(x.n / 16)} = ${Math.floor(x.n / 256)} \\times 16 + ${Math.floor(x.n / 16) % 16}\\) : on lit les restes de bas en haut, \\(\\mathrm{${hex(x.n)}}_{16}\\). Chaque chiffre hexa donne 4 bits : \\(${g4}_2\\), puis par 3 : \\(${oct(x.n)}_8\\).`;
+  };
+  return {
+    title: 'Conversions entre les bases 2, 8, 10 et 16 (CC 2024 Ex 1)',
+    q: `<p>Convertir les nombres suivants dans les autres bases (binaire, octale, décimale et hexadécimale) : \\(${N.map(x => ccNum(x.s, x.base)).join(',\\quad ')}\\).</p><p class="fine">Sans calculatrice : passe par le binaire (paquets de 3 bits pour l'octal, de 4 pour l'hexa).</p>`,
+    items,
+    corr: `<table class="t"><tr><th>Nombre</th><th>Base 2</th><th>Base 8</th><th>Base 10</th><th>Base 16</th></tr>${N.map(x => `<tr><td>\\(${ccNum(x.s, x.base)}\\)</td><td>${bin(x.n)}</td><td>${oct(x.n)}</td><td>${x.n}</td><td>${hex(x.n)}</td></tr>`).join('')}</table>
+      ${N.map(x => `<p>${how(x)}</p>`).join('')}`
+  };
+};
+
+/* ---------- Ex 2 · Sommes en bases 2, 8 et 16 (CC 2024 Ex 2) ---------- */
+CCGEN.addb = g => {
+  const x = g.int(9, 31), y = g.int(9, 31);
+  let o1, o2; do { o1 = g.int(0o104, 0o677); o2 = g.int(0o104, 0o577); } while (o1 % 8 + o2 % 8 < 8);
+  let h1, h2; do { h1 = g.int(0x2A0, 0xEFF); h2 = g.int(0x1A0, 0xEFF); } while (h1 % 16 + h2 % 16 < 16);
+  return {
+    title: 'Sommes en bases 2, 8 et 16 (CC 2024 Ex 2)',
+    q: `<p>Effectuer les sommes suivantes, en restant dans la base de départ :</p><p>1) \\(${ccNum(bin(x), 2)} + ${ccNum(bin(y), 2)}\\)</p><p>2) \\(${ccNum(oct(o1), 8)} + ${ccNum(oct(o2), 8)}\\)</p><p>3) \\(${ccNum(hex(h1), 16)} + ${ccNum(hex(h2), 16)}\\)</p>`,
+    items: [Bw('\\text{1) somme en base 2}', bin(x + y)), Bw('\\text{2) somme en base 8}', oct(o1 + o2)), Bw('\\text{3) somme en base 16}', hex(h1 + h2))],
+    corr: `<p>Dans chaque base \\(B\\), une colonne qui atteint \\(B\\) : on retranche \\(B\\) et on retient 1 (en hexa, A = 10, …, F = 15).</p>
+      <p>1) Base 2 :</p><ul>${ccPosee(x, y, 2)}</ul><p>\\(${ccNum(bin(x + y), 2)}\\) (vérification : \\(${x} + ${y} = ${x + y}\\)).</p>
+      <p>2) Base 8 :</p><ul>${ccPosee(o1, o2, 8)}</ul><p>\\(${ccNum(oct(o1 + o2), 8)}\\).</p>
+      <p>3) Base 16 :</p><ul>${ccPosee(h1, h2, 16)}</ul><p>\\(${ccNum(hex(h1 + h2), 16)}\\).</p>`
+  };
+};
+
+/* ---------- Ex 3 · Circuit, chronogrammes X, Y, Z, F et « F est-il prévisible ? » (CC 2024 Ex 4) ---------- */
+const CC_OPTEX = {
+  AND: (a, b) => `${a}\\cdot ${b}`, OR: (a, b) => `${a} + ${b}`, XOR: (a, b) => `${a}\\oplus ${b}`,
+  NAND: (a, b) => `\\overline{${a}\\cdot ${b}}`, NOR: (a, b) => `\\overline{${a} + ${b}}`, NOT: a => `\\overline{${a}}`
+};
+const CC_NAME = { AND: 'ET', OR: 'OU', XOR: 'OU exclusif', NAND: 'NON-ET', NOR: 'NON-OU', NOT: 'NON' };
+function ccCircuitFig(S) {
+  const L = window.SiteLogic, st = 'style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round"';
+  const P = pts => `<polyline points="${pts.map(p => p.join(',')).join(' ')}" ${st}/>`;
+  const D = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" style="fill:var(--ink)"/>`;
+  const Tx = (x, y, t, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--ink);font:600 15px var(--sans)">${t}</text>`;
+  const g1 = L.gate(S.x, 110, 60, 2, 46, false);
+  const g2 = S.y[0] === 'NOT' ? L.gate('NOT', 240, 60, 1, 34, false) : L.gate(S.y[0], 240, 60, 2, 46, false);
+  const g3 = L.gate(S.z[0], 240, 160, 2, 46, false);
+  const g4 = L.gate(S.f, 390, 110, 2, 46, false);
+  const yA = g1.ins[0][1], yB = g1.ins[1][1], yC = g3.ins[1][1], X = g1.out, Y = g2.out, Z = g3.out, F = g4.out;
+  let s = '';
+  s += Tx(18, yA + 5, 'A') + P([[34, yA], g1.ins[0]]) + Tx(18, yB + 5, 'B') + P([[34, yB], g1.ins[1]]) + Tx(18, yC + 5, 'C') + P([[34, yC], g3.ins[1]]);
+  // X vers Y (et vers Z si Z part de X)
+  s += P([X, [X[0] + 25, X[1]], [X[0] + 25, g2.ins[0][1]], g2.ins[0]]) + Tx(X[0] + 4, X[1] - 9, 'X');
+  const zx = { X: [X[0] + 25, X[1]], A: [70, yA], B: [84, yB] }[S.z[1]];
+  s += P([zx, [zx[0], g3.ins[0][1]], g3.ins[0]]) + D(zx[0], zx[1]);
+  if (S.y[0] !== 'NOT') { const cx = 205; s += P([[cx, yC], [cx, g2.ins[1][1]], g2.ins[1]]) + D(cx, yC); }
+  s += P([Y, [Y[0] + 30, Y[1]], [Y[0] + 30, g4.ins[0][1]], g4.ins[0]]) + Tx(Y[0] + 4, Y[1] - 9, 'Y');
+  s += P([Z, [Z[0] + 42, Z[1]], [Z[0] + 42, g4.ins[1][1]], g4.ins[1]]) + Tx(Z[0] + 4, Z[1] + 20, 'Z');
+  s += P([F, [F[0] + 40, F[1]]]) + Tx(F[0] + 46, F[1] + 5, 'F');
+  s += g1.svg + g2.svg + g3.svg + g4.svg;
+  return `<svg class="fig" style="max-width:560px" viewBox="0 0 520 200" role="img" aria-label="Circuit logique : entrées A, B, C, points X, Y, Z, sortie F">${s}</svg>`;
+}
+CCGEN.boole = g => {
+  const L = window.SiteLogic, N = 10;
+  // un sujet sur quatre : le circuit du CC 2024 (F toujours égale à 1 : « prévisible ») ; les autres circuits sont
+  // tirés jusqu'à ce que F dépende vraiment des entrées (sinon presque un sur deux serait constant)
+  const ev = (A, B, C, s) => {
+    const X = L.gev(s.x, [A, B]), Y = s.y[0] === 'NOT' ? 1 - X : L.gev(s.y[0], [X, C]);
+    const Z = L.gev(s.z[0], [{ X, A, B }[s.z[1]], C]), F = L.gev(s.f, [Y, Z]);
+    return { X, Y, Z, F };
+  };
+  const ttOf = s => [0, 1, 2, 3, 4, 5, 6, 7].map(i => ev((i >> 2) & 1, (i >> 1) & 1, i & 1, s).F);
+  let S;
+  if (g.int(0, 3) === 0) S = { x: 'XOR', y: ['NOT'], z: ['AND', 'X'], f: 'NAND' };
+  else do {
+    S = { x: g.pick(['AND', 'OR', 'XOR', 'NAND', 'NOR']), y: g.int(0, 1) ? ['NOT'] : [g.pick(['AND', 'OR', 'NAND', 'NOR']), 'C'], z: [g.pick(['AND', 'OR', 'NAND', 'NOR', 'XOR']), g.pick(['X', 'X', 'A', 'B'])], f: g.pick(['AND', 'OR', 'NAND', 'NOR', 'XOR']) };
+  } while (ttOf(S).every((v, i, t) => v === t[0]));
+  const wave = () => { const w = [g.int(0, 1)]; for (let i = 1; i < N; i++) w.push(g.int(0, 9) < 4 ? 1 - w[i - 1] : w[i - 1]); return w; };
+  let A, B, C, out;
+  do { A = wave(); B = wave(); C = wave(); out = A.map((_, i) => ev(A[i], B[i], C[i], S)); }
+  while ([A, B, C].some(w => w.every(b => b === w[0])) || ['X', 'Y', 'Z'].some(k => out.every(o => o[k] === out[0][k])));
+  const col = k => out.map(o => o[k]);
+  // table de vérité de F (A poids fort) et forme minimale
+  const tt = (s = S) => ttOf(s);
+  const exprOf = t => L.exprTex(L.minimize(3, t.map((v, i) => (v ? i : -1)).filter(i => i >= 0)).cubes, 3, ['A', 'B', 'C']);
+  const tF = tt(), okS = exprOf(tF), key = t => t.join('');
+  // leurres : F sans l'inversion de la dernière porte, F avec une autre porte de sortie, X, Z, constantes
+  const NEG = { AND: 'NAND', NAND: 'AND', OR: 'NOR', NOR: 'OR', XOR: 'XOR' };
+  const cand = [tF.map(v => 1 - v), tt({ ...S, f: NEG[S.f] === S.f ? 'OR' : NEG[S.f] }), tt({ ...S, f: S.f === 'OR' ? 'AND' : 'OR' }),
+    [0, 1, 2, 3, 4, 5, 6, 7].map(i => ev((i >> 2) & 1, (i >> 1) & 1, i & 1, S).X), [0, 1, 2, 3, 4, 5, 6, 7].map(i => ev((i >> 2) & 1, (i >> 1) & 1, i & 1, S).Z),
+    [0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 1, 1, 1, 1, 0, 0]];
+  const seen = new Set([key(tF)]), wrong = [];
+  g.shuffle(cand).forEach(t => { if (wrong.length < 3 && !seen.has(key(t))) { seen.add(key(t)); wrong.push(exprOf(t)); } });
+  const cst = tF.every(v => v === tF[0]);
+  const ex = { X: CC_OPTEX[S.x]('A', 'B') };
+  ex.Y = S.y[0] === 'NOT' ? CC_OPTEX.NOT('X') : CC_OPTEX[S.y[0]]('X', 'C');
+  ex.Z = CC_OPTEX[S.z[0]](S.z[1], 'C');
+  ex.F = CC_OPTEX[S.f]('Y', 'Z');
+  const rows = [{ name: 'A', bits: A }, { name: 'B', bits: B }, { name: 'C', bits: C }];
+  const gates = `porte 1 : ${CC_NAME[S.x]} ; porte 2 : ${CC_NAME[S.y[0]]} ; porte 3 : ${CC_NAME[S.z[0]]} ; porte 4 : ${CC_NAME[S.f]}`;
+  return {
+    title: 'Circuit logique et chronogrammes (CC 2024 Ex 4)',
+    fig: ccCircuitFig(S) + L.waveSVG(rows.concat([{ name: 'X' }, { name: 'Y' }, { name: 'Z' }, { name: 'F' }]), N),
+    q: `<p>On applique les formes d'onde \\(A\\), \\(B\\) et \\(C\\) aux entrées du circuit ci-dessous (symboles américains, comme au CC).</p>
+      <p>1) Dessiner les chronogrammes aux points \\(X\\), \\(Y\\), \\(Z\\) et en sortie \\(F\\) : donne chacun sous forme de 10 bits, un par intervalle \\(t_0 \\to t_1, \\dots, t_9 \\to t_{10}\\) (ex : <code>0110010011</code>).</p>
+      <p>2) Le résultat en sortie est-il prévisible ? Exprimer \\(F\\) en fonction de \\(A\\), \\(B\\) et \\(C\\), puis le simplifier au maximum.</p>`,
+    items: [Bw('X', col('X').join(''), true, '10 bits'), Bw('Y', col('Y').join(''), true, '10 bits'), Bw('Z', col('Z').join(''), true, '10 bits'), Bw('F', col('F').join(''), true, '10 bits'),
+      Ch('\\(F\\) simplifiée', g.shuffle([['ok', `\\(F = ${okS}\\)`], ...wrong.map((w, i) => ['b' + i, `\\(F = ${w}\\)`])]), 'ok')],
+    corr: `<p>Les portes : ${gates}. Donc \\(X = ${ex.X}\\), \\(Y = ${ex.Y}\\), \\(Z = ${ex.Z}\\) et \\(F = ${ex.F}\\).</p>
+      <p>1) Intervalle par intervalle :</p>
+      <table class="t"><tr><th></th>${A.map((_, i) => `<th>${i}</th>`).join('')}</tr>${[['A', A], ['B', B], ['C', C], ['X', col('X')], ['Y', col('Y')], ['Z', col('Z')], ['F', col('F')]].map(([n, w]) => `<tr><td>${n.length === 1 && 'XYZF'.includes(n) ? `<b>${n}</b>` : n}</td>${w.map(b => `<td>${b}</td>`).join('')}</tr>`).join('')}</table>
+      ${L.waveSVG(rows.concat([{ name: 'X', bits: col('X'), c: '#2563eb', w: 3 }, { name: 'Y', bits: col('Y'), c: '#2563eb', w: 3 }, { name: 'Z', bits: col('Z'), c: '#2563eb', w: 3 }, { name: 'F', bits: col('F'), c: '#16a34a', w: 3.5 }]), N)}
+      <p>2) Table de vérité de \\(F\\) (lignes \\(ABC\\) de 000 à 111) : \\(${tF.join('')}\\). ${cst
+        ? `\\(F\\) vaut toujours \\(${tF[0]}\\) : <b>le résultat est prévisible</b>, on n'avait pas besoin des chronogrammes pour tracer \\(F\\). ${S.y[0] === 'NOT' && S.z[1] === 'X' && S.z[0] === 'AND' && S.f === 'NAND' ? `En effet \\(Y\\cdot Z = \\bar{X}\\cdot X\\cdot C = 0\\), donc \\(F = \\overline{0} = 1\\).` : ''}`
+        : `Simplifiée (algèbre ou Karnaugh) : \\(F = ${okS}\\). Avec cette forme, on retrouve \\(F\\) directement à partir de \\(A\\), \\(B\\), \\(C\\), sans passer par \\(X\\), \\(Y\\), \\(Z\\).`}</p>`
+  };
+};
+
+/* ---------- Ex 5 · Karnaugh à partir d'une expression (CC 2024 Ex 5, F1) ---------- */
+CCGEN.karn = g => {
+  const L = window.SiteLogic, lits = cs => cs.reduce((a, c) => a + c.lits, 0);
+  let terms, ones, sol;
+  for (let t = 0; t < 600; t++) {
+    const nt = g.int(3, 4);
+    terms = [];
+    for (let k = 0; k < nt; k++) { let mask = 0; while (ccPc(mask) < 2 || ccPc(mask) > 3) mask = g.int(1, 15); terms.push({ mask, bits: g.int(0, 15) & mask, lits: ccPc(mask) }); }
+    ones = []; for (let i = 0; i < 16; i++) if (terms.some(c => (i & c.mask) === c.bits)) ones.push(i);
+    if (ones.length < 5 || ones.length > 11) { sol = null; continue; }
+    sol = L.minimize(4, ones);
+    if (sol.cubes.length < 2 || sol.cubes.length > 4 || lits(sol.cubes) >= lits(terms) || !sol.cubes.some(c => c.cov.length >= 4)) { sol = null; continue; }
+    break;
+  }
+  if (!sol) return GEN.karn(1, g);
+  const C = sol.cubes, tx = cs => L.exprTex(cs, 4), okS = tx(C);
+  const same = cs => Array.from({ length: 16 }, (_, i) => i).every(i => L.covers(cs, i) === ones.includes(i));
+  const cand = [];
+  C.forEach((c, k) => {
+    for (let b = 0; b < 4; b++) {
+      const m = 1 << b, rep = nc => C.map((x, j) => (j === k ? nc : x));
+      if (c.mask & m) { cand.push(rep({ mask: c.mask, bits: c.bits ^ m, lits: c.lits })); cand.push(rep({ mask: c.mask & ~m, bits: c.bits & ~m, lits: c.lits - 1 })); }
+      else cand.push(rep({ mask: c.mask | m, bits: c.bits, lits: c.lits + 1 }));
+    }
+    cand.push(C.filter((_, j) => j !== k));
+  });
+  const wrong = g.shuffle(cand.filter(cs => cs.length && !same(cs)).map(tx)).filter((s, i, a) => s !== okS && a.indexOf(s) === i).slice(0, 3);
+  return {
+    title: 'Simplifier une expression avec un tableau de Karnaugh (CC 2024 Ex 5)',
+    q: `<p>Simplifier à l'aide d'un tableau de Karnaugh (\\(a\\) poids fort, \\(d\\) poids faible) :</p><p>\\(F_1 = ${tx(terms)}\\)</p><p class="fine">Méthode : place les 1 de chaque terme (un terme à 3 lettres = 2 cases, à 2 lettres = 4 cases), puis fais les plus grands paquets possibles.</p>`,
+    items: [Ch('Expression minimale \\(F_1 =\\)', g.shuffle([['ok', `\\(${okS}\\)`], ...wrong.map((w, i) => ['b' + i, `\\(${w}\\)`])]), 'ok'), Nn('\\text{nombre de regroupements}', C.length)],
+    corr: `<p>Les 1 du tableau : cases \\((${ones.join(', ')})\\). ${terms.map(c => `\\(${L.termTex(c, 4)}\\) donne ${1 << (4 - c.lits)} cases`).join(', ')} (des cases peuvent se recouvrir).</p>
+      <div data-anim="kmap" data-o='${JSON.stringify({ n: 4, ones, x: [], lock: 1 })}'></div>
+      <p>Regroupements minimaux : \\(F_1 = ${okS}\\), ${C.length} paquets.</p>`
+  };
+};
+
+// construit un exercice « format CC » ; ses réponses comptent pour la compétence id (niveau 3, celui du CC)
+function buildCC(id, seed) {
+  const ex = CCGEN[id](G(rng(seed)));
+  ex.items.forEach((it, i) => { it.id = `${id}-${seed}-${i}`; it.lv = 2; });
+  return ex;
+}
+
+/* =====================================================================
    SUJET BLANC (1 h · 20 points sur les 3 séquences)
    ===================================================================== */
 const DUR = 3600;
-// CC1 : Séquence A seule
+// CC1 : Séquence A seule. Une partie [id, d] ; [id, 'cc'] = exercice « format CC 2024 » (CCGEN) ;
+// 'a:1|b:2' = une des variantes, tirée au hasard pour chaque sujet (niveaux variés : pas tous aussi durs que 2024).
 const EXAM_PLAN1 = [
+  ['Exercice 1 · Conversions entre bases', [['num', 'cc']], 3],
+  ['Exercice 2 · Sommes en bases 2, 8 et 16', [['addb', 'cc']], 3],
+  ['Exercice 3 · Algèbre de Boole et De Morgan', [['alg:1|alg:2'], ['morgan:1|morgan:2|univ:1|univ:2']], 4],
+  ['Exercice 4 · Circuit logique et chronogrammes', [['boole', 'cc']], 4],
+  ['Exercice 5 · Tableaux de Karnaugh', [['karn', 'cc'], ['karn:0|karn:1|karn:2|canon:2']], 3],
+  ['Exercice 6 · Multiplexeurs et additionneurs', [['mux:0|mux:1|mux:2|add:0|add:1|add:2']], 3]
+];
+// plan d'avant le 03/12/2026, gardé pour les sujets commencés avant (mêmes questions à la reprise)
+const EXAM_PLAN1_V1 = [
   ['Exercice 1 · Numération et additions', [['num', 1], ['addb', 1]], 4],
   ['Exercice 2 · Portes, algèbre de Boole et De Morgan', [['boole', 1], ['alg', 1], ['morgan', 1], ['univ', 1]], 6],
   ['Exercice 3 · Représentation et simplification', [['canon', 2], ['karn', 1]], 5],
@@ -1268,13 +1475,21 @@ const EXAM_PLAN2 = [
 ];
 // CC d'un sujet blanc : celui pour lequel il a été commencé (EXAM.cc), sinon celui de la page
 const examCC = () => (EXAM && EXAM.cc) || CCN;
-function examExos(seed) { const g = G(rng(seed)); return examPlan(examCC() === 1 ? EXAM_PLAN1 : EXAM_PLAN2).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function examExos(seed) {
+  const g = G(rng(seed)), plan = examCC() === 1 ? (EXAM && EXAM.v === 2 ? EXAM_PLAN1 : EXAM_PLAN1_V1) : EXAM_PLAN2;
+  return examPlan(plan).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => {
+    const s = Math.floor(g.r() * 4294967296);
+    if (String(id).includes('|')) { const alts = id.split('|'), a = alts[Math.floor(G(rng(s ^ 0x5bd1e995)).r() * alts.length)].split(':'); id = a[0]; d = +a[1]; }
+    else if (String(id).includes(':')) { const a = id.split(':'); id = a[0]; d = +a[1]; }
+    return d === 'cc' ? buildCC(id, s) : build(id, d, s);
+  }) }));
+}
 function vBlanc() {
   const E0 = ls.get(EK, null);
   if (E0 && !E0.closed && !EXAM) { EXAM = E0; EXAM.running = !E0.done; }
   if (EXAM) return renderExam();
   const H = ls.get(HK, []);
-  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">${CCN === 1 ? 'Un sujet d\'une heure sur la Séquence A, programme du CC1 : numération et additions (6 pts), algèbre de Boole et Karnaugh (8 pts), multiplexeurs et additionneurs (6 pts).' : 'Un sujet complet d\'une heure couvrant les 3 séquences : Séquence A (numération, Boole, Karnaugh, MUX · 8 pts), Séquence B (bascules et compteurs · 6 pts) et Séquence C (échantillonnage, CNA et CAN · 6 pts).'}</p></div>
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">${CCN === 1 ? 'Un sujet d\'une heure sur la Séquence A, bâti sur le vrai CC1 du 22/10/2024 : conversions (3 pts), sommes en bases 2, 8 et 16 (3 pts), algèbre de Boole et De Morgan (4 pts), circuit avec chronogrammes X, Y, Z, F (4 pts), Karnaugh (3 pts), MUX ou additionneur (3 pts). Chaque partie tire son niveau au hasard : certains sujets sont plus faciles que celui de 2024, d\'autres aussi durs.' : 'Un sujet complet d\'une heure couvrant les 3 séquences : Séquence A (numération, Boole, Karnaugh, MUX · 8 pts), Séquence B (bascules et compteurs · 6 pts) et Séquence C (échantillonnage, CNA et CAN · 6 pts).'}</p></div>
     <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h)</button>${weakButton()}<span class="fine">Sans calculatrice : pose les divisions, les tableaux de Karnaugh et les équations sur brouillon.</span></div></section>
     <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
 }
@@ -1324,7 +1539,7 @@ document.addEventListener('click', e => {
   else if (act === 'next') nextPath();
   else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
   else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
-  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false, cc: CCN }; saveExam(); renderExam(); }
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false, cc: CCN, v: 2 }; saveExam(); renderExam(); }
   else if (act === 'submit') submitExam(false);
   else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
 });

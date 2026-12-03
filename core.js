@@ -586,12 +586,14 @@
     let TALLY = {};
     // compétence d'une réponse : it.sk (vrais CC retapés), sinon l'identifiant compétence-graine-n°
     const skOf = it => it.sk || it.id.slice(0, it.id.lastIndexOf('-', it.id.lastIndexOf('-') - 1));
-    // TALLY[compétence] = [points, réponses, niveau le plus bas des exercices] ; sans niveau (vrai CC) : niveau 3
-    function tally(it, sc) { const t = TALLY[skOf(it)] || (TALLY[skOf(it)] = [0, 0, M.TOP]); t[0] += sc; t[1]++; t[2] = Math.min(t[2], it.lv != null ? it.lv : M.TOP); return sc; }
+    // TALLY[compétence] = [points, réponses, niveau le plus haut des exercices] ; sans niveau (vrai CC) : niveau 3.
+    // Le plus haut (depuis le 04/12/2026, avant le plus bas) : une compétence entièrement juste dont une partie au moins
+    // était au niveau 3 est validée, même si le sujet lui ajoutait une partie plus facile (élec num : Karnaugh format CC + variante)
+    function tally(it, sc) { const t = TALLY[skOf(it)] || (TALLY[skOf(it)] = [0, 0, -1]); t[0] += sc; t[1]++; t[2] = Math.max(t[2], it.lv != null ? it.lv : M.TOP); return sc; }
     // réponses données dans la copie (une copie sans aucune réponse n'est pas enregistrée)
     const filled = v => v != null && (Array.isArray(v) ? v.length > 0 : typeof v === 'object' ? Object.keys(v).length > 0 : String(v).trim() !== '');
     const answered = () => Object.values((cfg.EXAM && cfg.EXAM.ans) || {}).filter(filled).length;
-    /* Copie rendue → parcours. Chaque compétence du sujet compte comme un exercice de son niveau : réussie en entier au niveau 3,
+    /* Copie rendue → parcours. Chaque compétence du sujet compte comme un exercice de son niveau (le plus haut de ses parties) : réussie en entier au niveau 3,
        elle est validée (comme un test d'entrée réussi) ; ratée (moins de 3/4 des points) alors qu'elle était validée, elle revient tout de suite
        en révision (maîtrise sous 60 %). Renvoie les noms des compétences validées et remises en révision. */
     function examToPath(sk) {

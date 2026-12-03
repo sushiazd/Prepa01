@@ -1552,6 +1552,20 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
 
 window.__ELN = { GEN, build, G, rng, check, parseNum, normWord, SK, FICHES };
+/* Copies rendues avant le 04/12/2026 : le sujet blanc du CC1 (plan v2, du 03/12) donne à Karnaugh une partie au format CC
+   (niveau 3) et une variante, et la copie ne gardait que le niveau le plus bas : un Karnaugh entièrement juste n'était pas
+   validé. Recalcul : une copie v2 (conversions au format CC, niveau 3 ; pas un sujet ciblé) avec Karnaugh entièrement
+   juste valide Karnaugh. Sans effet une fois Karnaugh validé ; relancé quand les copies arrivent d'un autre appareil. */
+function fixKarnCopies() {
+  const H = ls.get(HK, []), ok = H.filter(r => r && !r.cible && r.sk && Array.isArray(r.sk.num) && r.sk.num[2] === 2
+    && Array.isArray(r.sk.karn) && r.sk.karn[1] > 0 && r.sk.karn[0] >= r.sk.karn[1] && r.sk.karn[2] < 2);
+  if (!ok.length) return;
+  const P = pst(), k = skS(P, 'karn'); if (isVal(k)) return;
+  k.m = Math.max(k.m || 0, E.VAL); k.ever = true; k.S = k.S || 1; k.last = Math.max(k.last || 0, ...ok.map(r => r.ts || 0));
+  ls.set(PK, P);
+}
+fixKarnCopies();
+(function wire() { const A = window.SiteAccount; if (A) A.on('data', keys => { if (keys.includes(HK) || keys.includes(PK)) { const was = isVal(pst().sk.karn || {}); fixKarnCopies(); if (!was && isVal(pst().sk.karn || {})) { renderPathTop(); renderMap(); } } }); else window.addEventListener('siteaccount', wire, { once: true }); })();
 E.start();
 })();
 </script>

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <script defer src="../account.js"></script>
-<script defer src="../gemini.js?v=2026120103"></script>
+<script defer src="../gemini.js?v=2026120301"></script>
 <script src="../maths/elo.js?v=2026102801"></script>
 <script src="../subjects.js?v=2026120203"></script>
 <style>
@@ -205,8 +205,9 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
       <section class="card" id="aiCard"><p class="sub">Chargement des questions à Gemini…</p></section>
       <section class="card"><div class="row"><h2>Stats</h2><span class="sp"></span><select id="gsel" aria-label="Portée"><option value="all">Tout le site</option></select></div><p class="fine" id="scopeInfo"></p></section>
       <div id="gstats" style="display:grid;gap:22px"><section class="card"><p class="sub">Chargement des stats…</p></section></div>`;
-    loadFeedback(); loadAI();
-    const { data, error: e2 } = await sb.rpc('admin_site_data');
+    const siteP = sb.rpc('admin_site_data');
+    loadFeedback(siteP); loadAI(siteP);
+    const { data, error: e2 } = await siteP;
     if (e2 || !data) { document.getElementById('gstats').innerHTML = `<section class="card"><p class="sub">Stats indisponibles : ${esc(e2 ? e2.message : 'aucune donnée')}</p></section>`; return; }
     SITE = data; setPresData(data);
     groups = (data.groups || []).slice().sort((x, y) => x.name.localeCompare(y.name));
@@ -218,16 +219,20 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
 
   /* ---------- « Demander à Gemini » : questions posées (table ai_requests, fonction explain) ----------
      Quotas de la fonction : 30 questions par compte et 600 pour le site, sur 24 h glissantes. */
-  async function loadAI() {
+  // pseudos : pris dans admin_site_data (tous les comptes). La jointure profiles(pseudo) passe par la règle de lecture
+  // des profils (soi-même et les membres de ses groupes) : les autres comptes sortaient à tort en « compte supprimé ».
+  async function loadAI(siteP) {
     const el = document.getElementById('aiCard');
     const since = new Date(Date.now() - 7 * 864e5).toISOString();
     const { data, error } = await sb.from('ai_requests').select('id,created_at,page,turn,question,passage,ok,chars_out,user_id,profiles(pseudo)')
       .gte('created_at', since).order('created_at', { ascending: false }).limit(1000);
     if (error) { el.innerHTML = `<h2>Questions à Gemini</h2><p class="sub">Indisponible : ${esc(error.message)}. Relance <b>supabase.sql</b> dans Supabase (SQL Editor) si la table ai_requests n'existe pas encore.</p>`; return; }
+    const site = siteP ? await Promise.resolve(siteP).then(x => x && x.data, () => null) : SITE;
+    const names = {}; ((site && site.profiles) || []).forEach(p => { names[p.id] = p.pseudo; });
     const R = data || [], day = Date.now() - 864e5;
     const d1 = R.filter(r => new Date(r.created_at) > day);
     const by = {};
-    R.forEach(r => { const k = r.user_id || '?'; const o = by[k] = by[k] || { pseudo: r.profiles && r.profiles.pseudo || 'compte supprimé', d1: 0, d7: 0, fail: 0 }; o.d7++; if (new Date(r.created_at) > day) o.d1++; if (r.ok === false) o.fail++; });
+    R.forEach(r => { const k = r.user_id || '?'; const o = by[k] = by[k] || { pseudo: names[r.user_id] || r.profiles && r.profiles.pseudo || 'compte supprimé', d1: 0, d7: 0, fail: 0 }; o.d7++; if (new Date(r.created_at) > day) o.d1++; if (r.ok === false) o.fail++; });
     const users = Object.values(by).sort((x, y) => y.d1 - x.d1 || y.d7 - x.d7);
     const page = p => esc((p || '').replace(/^\/(Prepa01\/)?/, '').replace(/\/(index\.html)?$/, '') || 'accueil');
     el.innerHTML = `<h2>Questions à Gemini</h2>
@@ -235,13 +240,15 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
       ${users.length ? `<div class="scroll"><table><thead><tr><th>Compte</th><th>24 h</th><th>7 jours</th><th>Échecs</th></tr></thead><tbody>${users.map(u => `<tr><td>${esc(u.pseudo)}</td><td>${u.d1}</td><td>${u.d7}</td><td>${u.fail || ''}</td></tr>`).join('')}</tbody></table></div>
       <details style="margin-top:12px"><summary>Les ${Math.min(R.length, 100)} dernières questions</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Compte</th><th>Page</th><th>Question</th></tr></thead><tbody>${R.slice(0, 100).map(r => {
         const q = r.turn > 1 ? r.question : (r.passage || '').replace(/^[\s\S]*?"""\n?/, '').replace(/\n?"""[\s\S]*$/, '');
-        return `<tr><td>${fmtDT(r.created_at)}</td><td>${esc(r.profiles && r.profiles.pseudo || '?')}</td><td>${page(r.page)}</td><td>${r.turn > 1 ? '<i>suite :</i> ' : ''}${esc((q || '').slice(0, 220))}${r.ok === false ? ' <b>(échec)</b>' : ''}</td></tr>`;
+        return `<tr><td>${fmtDT(r.created_at)}</td><td>${esc(names[r.user_id] || r.profiles && r.profiles.pseudo || '?')}</td><td>${page(r.page)}</td><td>${r.turn > 1 ? '<i>suite :</i> ' : ''}${esc((q || '').slice(0, 220))}${r.ok === false ? ' <b>(échec)</b>' : ''}</td></tr>`;
       }).join('')}</tbody></table></div></details>` : '<p class="sub">Aucune question pour le moment.</p>'}`;
   }
 
   /* ---------- Suggestions ---------- */
   let FB = [], fbFilter = 'open';
-  async function loadFeedback() {
+  let FBNAMES = {};
+  async function loadFeedback(siteP) {
+    if (siteP) { const site = await Promise.resolve(siteP).then(x => x && x.data, () => null); FBNAMES = {}; ((site && site.profiles) || []).forEach(p => { FBNAMES[p.id] = p.pseudo; }); }
     const { data, error } = await sb.from('feedback').select('id,kind,message,page,status,created_at,user_id,profiles(pseudo)').order('created_at', { ascending: false }).limit(300);
     if (error) { document.getElementById('fbCard').innerHTML = `<p class="sub">Suggestions indisponibles : ${esc(error.message)}</p>`; return; }
     FB = data || []; renderFeedback();
@@ -251,7 +258,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     const list = FB.filter(f => fbFilter === 'all' || f.status !== 'fait');
     el.innerHTML = `<div class="row"><h2>Suggestions${nNew ? `<span class="badge">${nNew}</span>` : ''}</h2><span class="sp"></span><button class="btn" data-fbf="open" aria-pressed="${fbFilter === 'open'}">À traiter</button><button class="btn" data-fbf="all" aria-pressed="${fbFilter === 'all'}">Toutes (${FB.length})</button></div>
       ${list.length ? `<div class="fb-list">${list.map(f => `<article class="fb-item${f.status === 'fait' ? ' done' : ''}">
-        <div class="row"><span class="pill ${f.kind}">${f.kind === 'bug' ? '🐞 Bug' : f.kind === 'idee' ? '💡 Idée' : 'Autre'}</span><span class="pill ${f.status}">${f.status}</span><b>${esc(f.profiles && f.profiles.pseudo || 'un membre')}</b><span class="fine">${new Date(f.created_at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${f.page ? ' · ' + esc(f.page) : ''}</span></div>
+        <div class="row"><span class="pill ${f.kind}">${f.kind === 'bug' ? '🐞 Bug' : f.kind === 'idee' ? '💡 Idée' : 'Autre'}</span><span class="pill ${f.status}">${f.status}</span><b>${esc(FBNAMES[f.user_id] || f.profiles && f.profiles.pseudo || 'un membre')}</b><span class="fine">${new Date(f.created_at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${f.page ? ' · ' + esc(f.page) : ''}</span></div>
         <p class="msg">${esc(f.message)}</p>
         <div class="row">${f.status !== 'vu' && f.status !== 'fait' ? `<button class="btn" data-fbs="vu" data-id="${f.id}">Marquer vu</button>` : ''}${f.status !== 'fait' ? `<button class="btn" data-fbs="fait" data-id="${f.id}">C'est fait ✓</button>` : `<button class="btn" data-fbs="vu" data-id="${f.id}">Rouvrir</button>`}<span class="sp"></span><button class="btn btn-danger" data-fbdel="${f.id}">Supprimer</button></div></article>`).join('')}</div>`
         : `<p class="sub">${FB.length ? 'Rien à traiter : tout est fait.' : 'Aucune suggestion pour le moment. Elles arrivent depuis le bas de l\'accueil.'}</p>`}`;

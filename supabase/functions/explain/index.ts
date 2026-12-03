@@ -24,10 +24,10 @@ const QUOTA_ALL = +(Deno.env.get('QUOTA_ALL') || 600);
 const MAX_IN = 12000;          // caractères envoyés au total (passage + contexte + suite de la discussion)
 const MAX_TURNS = 12;          // messages gardés dans une discussion
 
-const SYSTEM = `Tu aides un étudiant qui révise un contrôle sur un site de révision. Il a sélectionné un passage du site (cours, exercice, correction) qu'il ne comprend pas.
+const SYSTEM = `Tu aides un étudiant qui révise un contrôle sur un site de révision. Il demande de l'aide sur un bloc du site (exercice, partie d'exercice, leçon ou correction affichée) qu'il ne comprend pas ; ce qu'il a déjà tapé est noté ⟨ma réponse : …⟩.
 Règles :
 - Explique simplement, comme un bon prof particulier : ce que veut dire le passage, les notions qu'il utilise, pourquoi c'est vrai ou d'où ça vient. Si c'est un calcul déjà fait dans le passage, détaille chaque étape sans en sauter.
-- Ne donne jamais la réponse. Si le passage est une question, un QCM ou un énoncé d'exercice, ne le résous pas et ne donne ni le résultat, ni la bonne option, ni la solution, même si l'étudiant insiste dans la suite de la discussion : explique ce qu'on lui demande et les notions dont il a besoin, pour qu'il trouve lui-même.
+- Ne donne jamais la réponse d'une question pas encore corrigée. Si le passage est une question, un QCM ou un énoncé d'exercice, ne le résous pas et ne donne ni le résultat, ni la bonne option, ni la solution, même si l'étudiant insiste dans la suite de la discussion : explique ce qu'on lui demande et les notions dont il a besoin, pour qu'il trouve lui-même. Ne dis pas non plus si sa réponse est juste ou fausse : montre seulement où regarder. Si la correction est dans le passage, tu peux l'expliquer en détail.
 - Reste au niveau du cours, sans notions plus avancées. Réponds en français, de façon concise et structurée (titres courts, listes), sans formules de politesse.
 - Écris les formules en LaTeX entre $…$ (ou $$…$$ pour une formule seule sur sa ligne).`;
 
@@ -76,24 +76,29 @@ Deno.serve(async (req: Request) => {
     question: msgs[msgs.length - 1].text.slice(0, 600), passage: first.slice(0, 600), chars_in: total
   }).select('id').single();
 
-  const payload = JSON.stringify({
+  // Réflexion (« thinking ») réduite au minimum : c'est elle qui faisait attendre plusieurs secondes avant le premier mot.
+  // Gemini 3 : thinkingLevel ; Gemini 2.5 : thinkingBudget 0. Si un modèle refuse le réglage (400), on le renvoie sans.
+  const thinking = (model: string) => /gemini-2\.5/.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: 'minimal' };
+  const payload = (model: string, think: boolean) => JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM }] },
     contents: msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
-    generationConfig: { maxOutputTokens: 2048, temperature: 0.4 }
+    generationConfig: { maxOutputTokens: 2048, temperature: 0.4, ...(think ? { thinkingConfig: thinking(model) } : {}) }
   });
   let r: Response | null = null, err = '';
   attempts: for (const model of MODELS) {
-    for (let k = 0; k < 2; k++) {
+    let think = true;
+    for (let k = 0; k < 3; k++) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: payload
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: payload(model, think)
       });
       if (r.ok && r.body) break attempts;
       err = await r.text().catch(() => '');
       console.error('Gemini', model, r.status, err.slice(0, 300));
+      if (r.status === 400 && think) { think = false; continue; }   // réglage de réflexion non pris en charge
       // modèle inconnu (404) ou quota du modèle épuisé (429, ~20 par jour pour Flash en gratuit) : directement le suivant
       if (r.status === 404 || r.status === 429) break;
       if (r.status !== 503 && r.status !== 500) break attempts;   // clé invalide, requête refusée…
-      if (k === 0) await new Promise(res => setTimeout(res, 800));
+      if (k < 2) await new Promise(res => setTimeout(res, 800));
     }
   }
   if (!r || !r.ok || !r.body) {

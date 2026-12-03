@@ -11,12 +11,12 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120203"></script>
-<script src="../core.js?v=2026120102"></script>
+<script src="../core.js?v=2026120301"></script>
 <script src="../anim.js?v=2026120120"></script>
 <script src="../anim-logic.js?v=2026120201"></script>
 <script src="learn.js?v=2026120203"></script>
 <script defer src="../account.js" data-lazy></script>
-<script defer src="../gemini.js?v=2026120103"></script>
+<script defer src="../gemini.js?v=2026120301"></script>
 <link rel="stylesheet" href="../core.css?v=2026112801">
 <style>
 :root{
@@ -255,7 +255,7 @@ GEN.num = (d, g) => {
   const hStr = `${hex(intP)},${hFrac}`;
   return {
     title: 'Nombres fractionnaires (à virgule)',
-    q: `<p>Convertir le nombre décimal à virgule \\(N = ${String(decVal).replace('.', ',')}_{10}\\) en binaire, en octal et en hexadécimal (écris une virgule, par ex. <code>1101,101</code>).</p>`,
+    q: `<p>Convertir le nombre décimal à virgule \\(N = ${String(decVal).replace('.', ',')}_{10}\\) en binaire, en octal et en hexadécimal (écris une virgule, par ex. <code>0,11</code>).</p>`,
     items: [Bw('N_2', bStr), Bw('N_8', oStr), Bw('N_{16}', hStr)],
     corr: `<p>Partie entière : \\(${intP}_{10} = ${bin(intP)}_2\\). Partie fractionnaire : \\(${String(fracIdx / 8).replace('.', ',')} = ${fracIdx}/8 = 0{,}${bin(fracIdx, 3)}_2 = 0{,}${fBin}_2\\), donc \\(N_2 = ${bStr}_2\\).</p>
       <p>En regroupant par <b>3 bits de part et d'autre de la virgule</b> : \\(${bin(intP, 6)},${bin(fracIdx, 3)}_2 = ${oStr}_8\\).</p>

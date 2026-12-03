@@ -136,6 +136,12 @@
     return { add, answers, watch };
   })();
 
+  /* ---------- Bouton « Demander à l'IA » (gemini.js gère le clic et le panneau) ----------
+     Seulement là où l'aide a du sens : exercices du parcours et des exos, leçons « Comprendre ». Jamais dans les
+     sujets blancs, annales, tests de positionnement : là on mesure son vrai niveau. Dans un exercice pas encore
+     fini, l'aide de l'IA compte comme un indice (une réponse juste vaut 3/4, pas de validation d'office). */
+  window.SiteAIBtn = (cls = 'btn btn-ghost') => `<button type="button" class="${cls} gem-ask" data-gem-ask title="Gemini t'explique ce bloc sans te donner la réponse. Avant d'avoir fini l'exercice, ça compte comme un indice."><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#7c6cf2" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>Demander à l'IA</button>`;
+
   window.SiteLessons = function (o) {
     const $ = (s, r = document) => r.querySelector(s);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -182,7 +188,7 @@
         <article class="card learn"><p class="eyebrow">${esc(L.title)}</p><h2>${st.h}</h2>
           ${st.guess ? box('guess', st.guess, guessed, '<button type="button" class="btn btn-primary" data-lact="guess">Je propose</button><button type="button" class="btn btn-ghost" data-lact="noidea">Aucune idée</button><span class="fine">Pas noté : essaie avant l\'explication, même au hasard. C\'est ce qui la fait retenir.</span>') : ''}
           ${guessed ? `<div class="lbody">${st.body}</div>${st.ask ? box('ask', st.ask, seen, '<button type="button" class="btn" data-lact="check">Vérifier</button><span class="fine">Pas noté : c\'est pour voir si l\'idée est passée.</span>') : ''}` : ''}
-          <div class="row lnav">${i ? '<button type="button" class="btn btn-ghost" data-lact="prev">← Précédent</button>' : ''}<span class="sp" style="flex:1"></span>
+          <div class="row lnav">${i ? '<button type="button" class="btn btn-ghost" data-lact="prev">← Précédent</button>' : ''}${window.SiteAIBtn()}<span class="sp" style="flex:1"></span>
             ${last ? '' : '<button type="button" class="btn btn-ghost" data-lact="end">Passer la leçon</button>'}
             <button type="button" class="btn btn-primary" data-lact="next"${!guessed || (st.ask && !seen) ? ' disabled title="Réponds d\'abord à la question"' : ''}>${last ? (LES.back.label || 'J\'ai compris : aux exercices') + ' →' : 'Suivant →'}</button></div></article>`;
       if (st.guess && guessed) items(k, i, 'guess').forEach(fb);
@@ -242,6 +248,7 @@
       open(host, k, back);
       host.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    document.addEventListener('siteai', e => { const b = e.detail && e.detail.block; if (LES && b && LES.host.contains(b)) SiteLog.add(o.id, { e: 'ai', k: LES.id, a: 'les', i: LES.i }); });
     // Entrée dans une leçon : propose (devine) ou vérifie, sans déclencher la vérification de l'exercice de la page
     document.addEventListener('keydown', e => {
       if (e.key !== 'Enter' || !LES || !e.target.closest || !e.target.closest('.learn') || e.target.tagName === 'TEXTAREA') return;
@@ -324,7 +331,7 @@
       // (pas pour les bases « intro » : elles visent ceux qui partent de zéro, donc leçon d'abord puis niveaux 1, 2, 3)
       const probe = R ? !!R.probe : (o.mode || 'path') === 'path' && !o.review && o.d == null && !s.n && !isVal(s) && sprint() != null && !k.intro;
       const d = R ? R.d : o.d != null ? o.d : o.review ? 2 : probe ? M.TOP : levelOf(s), seed = R ? R.seed : newSeed();
-      cfg.CUR = { mode: o.mode || 'path', k, d, seed, review: R ? !!R.review : !!o.review, probe, ans: R ? Object.assign({}, R.ans) : {}, first: R ? Object.assign({}, R.first) : {}, peek: !!(R && R.peek), hint: R ? R.hint || 0 : 0, done: false };
+      cfg.CUR = { mode: o.mode || 'path', k, d, seed, review: R ? !!R.review : !!o.review, probe, ans: R ? Object.assign({}, R.ans) : {}, first: R ? Object.assign({}, R.first) : {}, peek: !!(R && R.peek), hint: R ? R.hint || 0 : 0, ai: !!(R && R.ai), done: false };
       cfg.CUR.ex = build(k.id, d, seed);
       cfg.CUR.t0 = R && R.t0 || Date.now();
       if (!R) SiteLog.add(id, { e: 'go', k: k.id, d, s: seed, m: cfg.CUR.mode, rv: cfg.CUR.review || undefined, pr: probe || undefined });
@@ -335,7 +342,7 @@
       const CUR = cfg.CUR;
       if (!CUR || CUR.mode !== 'path') return;
       const P = pst();
-      P.cur = CUR.done ? null : { id: CUR.k.id, d: CUR.d, seed: CUR.seed, review: CUR.review, probe: CUR.probe || undefined, ans: CUR.ans, first: CUR.first, peek: CUR.peek, hint: CUR.hint || 0, t0: CUR.t0 };
+      P.cur = CUR.done ? null : { id: CUR.k.id, d: CUR.d, seed: CUR.seed, review: CUR.review, probe: CUR.probe || undefined, ans: CUR.ans, first: CUR.first, peek: CUR.peek, hint: CUR.hint || 0, ai: CUR.ai || undefined, t0: CUR.t0 };
       if (bump) P.curT = Date.now();
       ls.set(PK, P);
     }
@@ -345,7 +352,7 @@
       CUR.done = true;
       try {
         SiteLog.add(id, { e: 'ex', k: CUR.k.id, d: CUR.d, s: CUR.seed, m: CUR.mode, rv: CUR.review || undefined, pr: CUR.probe || undefined, r: Math.round(r * 100) / 100,
-          f: CUR.ex.items.map(it => it.id in CUR.first ? Math.round(Number(CUR.first[it.id]) * 100) / 100 : null), h: CUR.hint || undefined, pk: CUR.peek || undefined,
+          f: CUR.ex.items.map(it => it.id in CUR.first ? Math.round(Number(CUR.first[it.id]) * 100) / 100 : null), h: CUR.hint || undefined, ai: CUR.ai || undefined, pk: CUR.peek || undefined,
           ms: CUR.t0 && Date.now() - CUR.t0 < 3 * 3600e3 ? Date.now() - CUR.t0 : undefined, a: SiteLog.answers(CUR.ans) });
       } catch (e) { /* ignore */ }
       const host = $('#exHost');
@@ -380,7 +387,7 @@
         : F.why === 'mix' ? 'Deux méthodes confondues : relis la fiche du cours. Quel indice de l\'énoncé dit laquelle utiliser ?'
         : F.why === 'idee' ? (L ? 'Idée fausse : la leçon « Comprendre » repassera avant le prochain exercice de cette compétence.' : 'Idée fausse : relis la fiche du cours avant le prochain exercice.') : '';
       const whyRow = r < 1 && CUR.mode === 'path' ? `<div class="pwhy"><span class="fine">D'où vient l'erreur ? (facultatif)</span>${Object.keys(PWHY).map(v => `<button type="button" class="btn btn-ghost${F.why === v ? ' on' : ''}" data-pwhy="${v}" aria-pressed="${F.why === v}">${PWHY[v]}</button>`).join('')}${tip ? `<p class="sub">${tip}</p>` : ''}${L && (F.why === 'meth' || F.why === 'idee') ? `<button type="button" class="btn" data-learn="${k.id}">Revoir la leçon « Comprendre »</button>` : ''}</div>` : '';
-      return `<div class="card res"><div class="row"><span class="pill ${r === 1 ? 'ok' : r >= .5 ? 'part' : 'bad'}">${Math.round(r * 100)} % juste du premier coup</span>${CUR.hint ? `<span class="fine">${CUR.hint} indice${CUR.hint > 1 ? 's' : ''} utilisé${CUR.hint > 1 ? 's' : ''}</span>` : ''}</div><h3 style="font:600 21px/1.3 var(--serif);margin-top:10px">${esc(title)}</h3><p class="sub">${esc(msg)}</p>
+      return `<div class="card res"><div class="row"><span class="pill ${r === 1 ? 'ok' : r >= .5 ? 'part' : 'bad'}">${Math.round(r * 100)} % juste du premier coup</span>${CUR.hint ? `<span class="fine">${CUR.hint} indice${CUR.hint > 1 ? 's' : ''} utilisé${CUR.hint > 1 ? 's' : ''}</span>` : ''}${CUR.ai ? '<span class="fine">Aide de l\'IA (compte comme un indice)</span>' : ''}</div><h3 style="font:600 21px/1.3 var(--serif);margin-top:10px">${esc(title)}</h3><p class="sub">${esc(msg)}</p>
         ${whyRow}
         <div class="row" style="margin-top:10px"><span class="fine">${mem}</span></div>
         <div class="row" style="margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="next">Continuer</button></div></div>`;
@@ -405,7 +412,7 @@
        méthode (cfg.LEARN[compétence].meth), 2) le début de la correction de CET exercice. Une réponse juste après
        1 indice compte 3/4, après 2 indices 1/2 (exercice « presque » : +15 au lieu de −20 si on lit la correction).
        La page appelle decorateEx(host) à la fin de renderEx, et note une réponse juste credit() au lieu de 1. */
-    const credit = () => [1, 0.75, 0.5][Math.min(2, (cfg.CUR && cfg.CUR.hint) || 0)];
+    const credit = () => [1, 0.75, 0.5][Math.min(2, Math.max((cfg.CUR && cfg.CUR.hint) || 0, cfg.CUR && cfg.CUR.ai ? 1 : 0))];
     // premier morceau de la correction : son premier paragraphe (ou sa première phrase s'il contient tout)
     function corrStart(html) {
       const d = document.createElement('div'); d.innerHTML = String(html || '');
@@ -436,8 +443,16 @@
       const H = hintList(), n = Math.min(CUR.hint || 0, H.length);
       act.insertAdjacentHTML('beforebegin', `<div class="hints">${CUR.probe && !CUR.done ? '<p class="fine"><b>Test d\'entrée (sprint avant le CC).</b> Sans faute et sans indice, la compétence est validée d\'office. Tu bloques ? Le bouton « Comprendre » ouvre la leçon.</p>' : ''}${H.slice(0, n).map((h, i) => `<div class="hint"><span class="hint-n">Indice ${i + 1}</span>${h}</div>`).join('')}</div>`);
       if (!CUR.done && !CUR.peek && n < H.length) act.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-ghost" data-act="hint" title="Un indice à la fois. Une réponse juste après un indice compte un peu moins, mais bien plus qu'après avoir lu la correction.">💡 ${n ? 'Un autre indice' : 'Un indice'} (${n + 1}/${H.length})</button>`);
+      if (!$('.gem-ask', act)) act.insertAdjacentHTML('beforeend', window.SiteAIBtn());
       if (cfg.typeset) cfg.typeset($('.hints', card));
     }
+    document.addEventListener('siteai', e => {
+      const CUR = cfg.CUR, b = e.detail && e.detail.block, host = $('#exHost');
+      if (!CUR || CUR.lesson || !b || !host || !host.contains(b)) return;
+      SiteLog.add(id, { e: 'ai', k: CUR.k.id, s: CUR.seed, done: CUR.done || undefined });
+      if (CUR.done || CUR.ai) return;
+      CUR.ai = true; saveCur();
+    });
     document.addEventListener('click', e => {
       if (!e.target.closest('[data-act="hint"]')) return;
       const CUR = cfg.CUR; if (!CUR || CUR.done) return;
@@ -445,7 +460,7 @@
       SiteLog.add(id, { e: 'hint', k: CUR.k.id, s: CUR.seed, n: CUR.hint });
       const host = $('#exHost'), card = host && $('.ex', host);
       if (!card) return;
-      $$('.hints, [data-act="hint"]', card).forEach(x => x.remove());
+      $$('.hints, [data-act="hint"], .gem-ask', card).forEach(x => x.remove());
       decorateEx(host);
       const hs = $$('.hint', card); if (hs.length) hs[hs.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });

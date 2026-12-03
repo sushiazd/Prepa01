@@ -11,10 +11,10 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120203"></script>
-<script src="../core.js?v=2026120102"></script>
+<script src="../core.js?v=2026120301"></script>
 <script src="learn.js?v=2026103101"></script>
 <script defer src="../account.js" data-lazy></script>
-<script defer src="../gemini.js?v=2026120103"></script>
+<script defer src="../gemini.js?v=2026120301"></script>
 <style>
 :root{
   color-scheme:light;
@@ -1555,7 +1555,8 @@ function renderBlock(ex, b, bi, mode, st, pre) {
     ? `<p class="self-h">${esc(st.selfLabel || 'Auto-correction : coche ce que ta copie contenait')}</p><div class="self-list">${selfs.map(([it, ii]) => { const id = itemId(ex, bi, ii, pre); return `<label class="self-it"><input type="checkbox" data-self="${id}" data-pts="${it.pts}"${st.self[id] ? ' checked' : ''}><span>${esc(it.label)}</span><span class="p">${fmtPts(it.pts)} pt</span></label>`; }).join('')}</div>`
     : mode === 'train' ? `<p class="self-h">Vérifie ta copie</p><ul class="fine" style="margin:6px 0 0;padding-left:18px">${selfs.map(([it]) => '<li>' + esc(it.label) + '</li>').join('')}</ul>` : '') : '';
   const paper = b.paper && (mode === 'exam' || mode === 'train') ? `<div class="paper">À faire sur ta feuille${mode === 'exam' ? ' : tu t\'auto-corrigeras avec le corrigé après avoir rendu la copie.' : ', puis compare avec la correction.'}</div>` : '';
-  const actions = mode === 'train' && autos.length ? `<div class="qb-actions"><button type="button" class="btn btn-primary btn-sm" data-act="check" data-b="${bi}">Vérifier</button></div>` : '';
+  const ai = window.SiteAIBtn ? window.SiteAIBtn('btn btn-ghost btn-sm') : '';
+  const actions = mode === 'train' ? `<div class="qb-actions">${autos.length ? `<button type="button" class="btn btn-primary btn-sm" data-act="check" data-b="${bi}">Vérifier</button>` : ''}${ai}</div>` : '';
   const corr = mode === 'exam' ? '' : `<details class="corr-d"${mode === 'read' ? '' : ''}><summary>${mode === 'read' ? 'Correction détaillée' : 'Correction'}</summary><div class="expl">${b.corr}${mode === 'train' ? selfHTML : ''}</div></details>`;
   return `<section class="qb" data-b="${bi}">
     <div class="qb-text">${b.n ? `<b class="n">${b.n}-</b> ` : ''}${b.html}</div>
@@ -2304,7 +2305,7 @@ function saveCur(bump = true) {
   clearTimeout(saveCurT);
   if (!CUR) return;
   const P = pst();
-  P.cur = CUR.done ? null : { id: CUR.k.id, d: CUR.d, review: CUR.review, place: CUR.place, probe: CUR.probe || undefined, seed: CUR.seed, ans: CUR.ans, first: Object.fromEntries(CUR.first), peek: [...CUR.peek], hint: CUR.hint || 0 };
+  P.cur = CUR.done ? null : { id: CUR.k.id, d: CUR.d, review: CUR.review, place: CUR.place, probe: CUR.probe || undefined, seed: CUR.seed, ans: CUR.ans, first: Object.fromEntries(CUR.first), peek: [...CUR.peek], hint: CUR.hint || 0, ai: CUR.ai || undefined };
   if (bump) P.curT = Date.now();
   ls.set(PK, P);
 }
@@ -2344,7 +2345,7 @@ function startPathEx(k, o = {}) {
   }
   const d = R ? R.d : o.d != null ? o.d : o.review ? 2 : probe ? MS.TOP : levelOf(s);
   const seed = R && R.seed != null ? R.seed : Math.floor(Math.random() * 4294967296);
-  CUR = { k, d, seed, review: R ? !!R.review : !!o.review, place: R ? !!R.place : !!o.place, probe, done: false, ids: [], hint: R ? R.hint || 0 : 0,
+  CUR = { k, d, seed, review: R ? !!R.review : !!o.review, place: R ? !!R.place : !!o.place, probe, done: false, ids: [], hint: R ? R.hint || 0 : 0, ai: !!(R && R.ai),
     first: new Map(R ? Object.entries(R.first || {}) : []), peek: new Set(R ? R.peek || [] : []), ans: R ? Object.assign({}, R.ans) : {} };
   const host = $('#pathHost');
   if (k.demo) { host.innerHTML = pathStrip() + `<article class="card exo"><div class="exo-head"><h2>${esc(DEMOS[k.demo].short)}</h2></div><p class="qb-text">« ${esc(DEMOS[k.demo].stmt)} »</p><div class="paper">Écris d'abord la démonstration sur ta feuille, sans regarder. Ensuite, remets les étapes dans l'ordre ci-dessous : zéro erreur pour valider.</div><div class="demo-panel" id="pDemo"></div></article>`; withSeed(seed, () => pathDemo(k.demo)); }
@@ -2352,6 +2353,7 @@ function startPathEx(k, o = {}) {
     const ex = withSeed(seed, () => k.gen(d)); ex.pts = 0; CUR.ex = ex;
     host.innerHTML = pathStrip() + renderEx(ex, 'train', null, 'pa')
       + '<p class="fine">Une réponse compte si elle est juste à la première vérification. Ouvrir la correction d\'un bloc avant de l\'avoir vérifié compte comme une erreur, mais vaut mieux ça que rester bloqué.</p>';
+    if (CUR.place) $$('.gem-ask', host).forEach(b => b.remove());
     CUR.ids = $$('.it[data-id]', host).map(e => e.dataset.id);
     // reprise : réponses déjà tapées, puis corrections des blocs déjà vérifiés
     Object.entries(CUR.ans).forEach(([id, v]) => {
@@ -2394,7 +2396,7 @@ function pathCheck(bi) {
     fb.innerHTML = pill(r.st) + ' <span>' + msg + '</span>'; mathIn(fb);
     if (r.st !== 'empty' && r.st !== 'err' && !CUR.first.has(id)) {
       const ok = r.st === 'ok' && !CUR.peek.has(bi);
-      CUR.first.set(id, ok ? (CUR.hint ? 0.75 : 1) : 0);
+      CUR.first.set(id, ok ? (CUR.hint || CUR.ai ? 0.75 : 1) : 0);
       if (['ex2', 'ex3', 'ex4'].includes(CUR.ex.key) && !CUR.place) addStat(CUR.ex.key, ok);
       saveCurSoon();
     }
@@ -2462,7 +2464,7 @@ function pathFinish(r) {
   const st = r === 1 ? ['st-good', 'Parfait'] : r >= .5 ? ['st-part', 'Partiel'] : ['st-bad', 'Raté'];
   $('#pathHost').insertAdjacentHTML('beforeend', `<section class="card pres" id="pathRes">
     <div class="row"><span class="pill ${st[0]}">${st[1]}</span><span class="fine">${Math.round(r * 100)} % juste du premier coup</span></div>
-    <h3>${esc(title)}</h3><p class="sub">${esc(msg)}</p>${CUR.hint ? '<p class="fine">1 indice utilisé : une réponse juste compte 3/4.</p>' : ''}
+    <h3>${esc(title)}</h3><p class="sub">${esc(msg)}</p>${CUR.hint || CUR.ai ? `<p class="fine">${CUR.hint ? '1 indice utilisé' : 'Aide de l\'IA utilisée'} : une réponse juste compte 3/4.</p>` : ''}
     ${CUR.place ? '' : `<div class="pm"><span class="fine">Maîtrise de « ${esc(k.name)} »</span><div class="bar ${s.m >= VAL ? '' : s.m >= 40 ? 'mid' : 'low'}"><i style="width:${pct(s.m)}%"></i></div><span class="fine"><b>${pct(s.m)} %</b></span></div><p class="fine pmem">${MS.memText(s, CUR.fin)}</p>`}
     ${extra}
     ${!CUR.place && r < 1 ? pathWhyHTML() : ''}
@@ -2499,6 +2501,13 @@ const LS = window.SiteLessons ? window.SiteLessons({ id: 'elec', LEARN: () => LE
   onDone: k => { const P = pst(); if (P.relearn === k) { delete P.relearn; ls.set(PK, P); } },
   listHost: () => $('#learnHost'), onClose: () => renderLearnList() }) : { has: () => false, learned: () => true, button: () => '', list: () => '', meth: () => '', open() {} };
 function renderLearnList() { const el = $('#learnList'), h = $('#learnHost'); if (el) el.innerHTML = LS.list(); if (h) h.innerHTML = ''; }
+// Aide de l'IA dans un exercice du parcours pas encore fini : compte comme l'indice
+document.addEventListener('siteai', e => {
+  const b = e.detail && e.detail.block, host = $('#pathHost');
+  if (!CUR || CUR.place || !b || !host || !host.contains(b) || !b.closest('.exo')) return;
+  if (CUR.done || CUR.ai) return;
+  CUR.ai = true; saveCur();
+});
 // Un indice : ce qu'il faut reconnaître et la méthode ; une réponse juste après l'indice compte 3/4
 function hintHTML() {
   if (!CUR || CUR.place || !LS.meth(CUR.k.id)) return '';

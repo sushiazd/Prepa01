@@ -1,13 +1,17 @@
 /* =====================================================================
-   « Demander à Gemini » : sélectionner un passage du site fait apparaître un bouton. Un clic ouvre un panneau
-   où Gemini explique le passage (sans donner la réponse), puis on peut poser des questions de suite.
-   - La question part à la fonction Supabase « explain » (supabase/functions/explain), qui appelle l'API Gemini
-     avec la clé de l'administrateur, vérifie la connexion au site, applique les quotas et note chaque question
-     (table ai_requests, visible dans moi/).
-   - Envoyé : la matière (titre de la page), le passage sélectionné, le contexte autour (le bloc de l'exercice ou
-     de la leçon). Les formules KaTeX sont recopiées en LaTeX ($…$), pas en texte rendu.
+   « Demander à l'IA » : un bouton sous chaque bloc où l'aide a du sens (exercice du parcours ou des exos, partie
+   d'un exercice, étape d'une leçon « Comprendre »). Un clic ouvre un panneau où Gemini explique le bloc (sans
+   donner la réponse), puis on peut poser des questions de suite.
+   - Jamais dans les sujets blancs, annales, épreuves, QCM notés, Hardcore, problème du jour, tests de
+     positionnement : là, le but est de mesurer son vrai niveau. La page ne met le bouton que là où il a sa place.
+   - Bouton : <button type="button" class="btn btn-ghost gem-ask" data-gem-ask>…</button> dans le bloc. Le bloc
+     envoyé est le plus proche de [data-gem-block], .qb, .ex, .learn, .card ; pour une partie (.qb), le début de
+     l'exercice (.exo) part en contexte.
+   - Envoyé : la matière (titre de la page), le texte du bloc (formules en LaTeX), les réponses déjà tapées, et la
+     correction seulement si elle est ouverte. La fonction Supabase « explain » appelle l'API Gemini avec la clé de
+     l'administrateur, vérifie la connexion au site, applique les quotas et note chaque question (moi/).
+   - Événement « siteai » (detail.block) envoyé à chaque demande : core.js et elec le comptent comme un indice.
    - Secours : « Ouvrir dans Gemini » copie le prompt et ouvre gemini.google.com (à coller soi-même).
-   Usage : <script defer src="../gemini.js"></script> sur chaque page, après account.js.
    ===================================================================== */
 (function () {
   'use strict';
@@ -15,13 +19,13 @@
   const GEMINI = 'https://gemini.google.com/app';
   const MARKED = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
   const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
-  const MIN = 3, CTX = 1400;                // sélection minimale, taille max du contexte envoyé
+  const MAX = 5000, CTX = 2500;             // taille max du bloc et du contexte envoyés
   const touch = matchMedia('(pointer:coarse)').matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ---------- texte d'un nœud, formules en LaTeX ---------- */
   const BLOCK = /^(P|DIV|LI|UL|OL|H[1-6]|TR|TABLE|SECTION|ARTICLE|HEADER|FOOTER|PRE|BLOCKQUOTE|DETAILS|SUMMARY|FIGURE|FIGCAPTION|LABEL)$/;
-  const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG|CANVAS|VIDEO|AUDIO|IFRAME|INPUT|TEXTAREA|SELECT)$/;
+  const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG|CANVAS|VIDEO|AUDIO|IFRAME|INPUT|TEXTAREA|SELECT)$/i;   // i : les balises SVG sont en minuscules
   const OURS = /^gem-/;
   function texOf(k) {
     const a = k.querySelector('annotation[encoding="application/x-tex"]');
@@ -35,7 +39,14 @@
       if (n.nodeType === 3) { out += n.nodeValue; return; }
       if (n.nodeType !== 1 && n.nodeType !== 11) return;
       if (n.nodeType === 1) {
-        if (OURS.test(n.id) || SKIP.test(n.tagName)) return;
+        if (n.tagName === 'INPUT') {
+          if (/^(radio|checkbox)$/.test(n.type)) { if (n.checked) out += ' ⟨coché⟩ '; }
+          else if (!/^(button|submit|hidden)$/.test(n.type) && n.value.trim()) out += ` ⟨ma réponse : ${n.value.trim()}⟩ `;
+          return;
+        }
+        if (n.tagName === 'TEXTAREA') { if (n.value.trim()) out += `\n⟨ma réponse : ${n.value.trim()}⟩\n`; return; }
+        if (OURS.test(n.id) || SKIP.test(n.tagName) || n.tagName === 'BUTTON' || n.classList.contains('gem-ask')) return;
+        if (n.tagName === 'DETAILS' && !n.open) return;   // correction repliée : pas envoyée
         if (n.classList.contains('katex-display')) { out += '\n' + texOf(n) + '\n'; return; }
         if (n.classList.contains('katex')) { out += texOf(n); return; }
         if (live && (n.hidden || getComputedStyle(n).display === 'none')) return;
@@ -50,45 +61,44 @@
     return out.replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  /* ---------- sélection courante → { sel, ctx, rect } ---------- */
-  function grab() {
-    const s = getSelection();
-    if (!s || s.isCollapsed || !s.rangeCount) return null;
-    const r = s.getRangeAt(0).cloneRange();
-    const el = n => (n.nodeType === 1 ? n : n.parentElement);
-    const a = el(r.startContainer), b = el(r.endContainer);
-    if (!a || !b || a.closest('input,textarea,[contenteditable=""],[contenteditable="true"],#gem-btn,#gem-panel')) return null;
-    // une formule coupée en deux est reprise en entier
-    const ka = a.closest('.katex-display') || a.closest('.katex'), kb = b.closest('.katex-display') || b.closest('.katex');
-    if (ka) r.setStartBefore(ka);
-    if (kb) r.setEndAfter(kb);
-    const sel = toText(r.cloneContents(), false);
-    if (sel.replace(/\s/g, '').length < MIN) return null;
-    // contexte : on remonte jusqu'à un bloc assez long (l'exercice, la leçon…)
-    let box = el(r.commonAncestorContainer);
-    while (box.parentElement && box !== document.body && toText(box, true).length < 350) box = box.parentElement;
-    let ctx = toText(box, true);
-    if (ctx.length > CTX) {
-      const i = Math.max(0, ctx.indexOf(sel.slice(0, 40)));
-      const from = Math.max(0, Math.min(i - CTX / 2, ctx.length - CTX));
-      ctx = (from > 0 ? '[…] ' : '') + ctx.slice(from, from + CTX).trim() + (from + CTX < ctx.length ? ' […]' : '');
+  /* ---------- bloc d'un bouton → { kind, title, sel, ctx, solved } ---------- */
+  const BLOCKS = '[data-gem-block], .qb, .ex, .learn, .card';
+  function clip(t, n) { return t.length > n ? t.slice(0, n).trim() + ' […]' : t; }
+  function blockOf(b) {
+    const box = b.closest(BLOCKS) || b.parentElement;
+    const learn = box.classList.contains('learn');
+    const exo = box.classList.contains('qb') ? box.closest('.exo, [data-gem-block], .card') : null;
+    const h = (exo || box).querySelector('h1, h2, h3');
+    const sel = clip(toText(box, true), MAX);
+    let ctx = '';
+    if (exo) {
+      // une partie d'un exercice : l'énoncé commun et les parties précédentes (corrections repliées retirées), en contexte
+      const c = exo.cloneNode(true), orig = [...exo.querySelectorAll('details')], i = [...exo.querySelectorAll('.qb')].indexOf(box);
+      [...c.querySelectorAll('details')].forEach((d, j) => { if (orig[j] && !orig[j].open) d.remove(); });
+      [...c.querySelectorAll('.qb')].forEach((q, j) => { if (j >= i) q.remove(); });
+      ctx = clip(toText(c, false), CTX);
     }
-    if (ctx.replace(/\s/g, '') === sel.replace(/\s/g, '')) ctx = '';
-    return { sel, ctx, rect: r.getBoundingClientRect() };
+    const solved = !!box.querySelector('details[open]') || !!box.querySelector('.lwhy');
+    return { kind: learn ? 'learn' : 'ex', title: h ? h.textContent.trim() : '', sel, ctx, solved };
   }
 
   const subject = () => (document.title || '').split('·')[0].trim() || 'mes révisions';
   function prompt(g) {
-    const parts = [`Je révise « ${subject()} » pour un contrôle et je ne comprends pas ce passage :`, `"""\n${g.sel}\n"""`];
-    if (g.ctx) parts.push(`Le contexte où il se trouve (exercice, leçon ou correction) :\n"""\n${g.ctx}\n"""`);
-    parts.push(
-      `Explique-moi ce passage simplement, comme un bon prof particulier : ce qu'il veut dire, les notions qu'il utilise, ` +
-      `et pourquoi c'est vrai ou d'où ça vient. Si c'est un calcul déjà fait, détaille chaque étape sans en sauter.\n` +
-      `Important : ne me donne pas la réponse. Si le passage est une question ou un énoncé d'exercice, ne le résous pas, ` +
-      `ne donne ni le résultat ni la solution : explique seulement ce qu'on me demande et les notions dont j'ai besoin, ` +
-      `pour que je trouve moi-même.\n` +
-      `Reste au niveau de mon cours, sans notions plus avancées. Écris les formules en LaTeX.`
-    );
+    const what = g.kind === 'learn' ? 'cette étape d\'une leçon' : g.ctx ? 'cette partie d\'un exercice' : 'cet exercice';
+    const parts = [`Je révise « ${subject()} » pour un contrôle et j'ai besoin d'aide sur ${what}${g.title ? ` (« ${g.title} »)` : ''} :`];
+    if (g.ctx) parts.push(`L'énoncé de l'exercice (début et parties précédentes) :\n"""\n${g.ctx}\n"""`);
+    parts.push(`"""\n${g.sel}\n"""`);
+    if (/⟨ma réponse|⟨coché/.test(g.sel)) parts.push('Les ⟨ma réponse : …⟩ sont ce que j\'ai déjà tapé, ⟨coché⟩ ce que j\'ai coché.');
+    parts.push(g.kind === 'learn'
+      ? `Je ne comprends pas bien cette explication. Réexplique-la autrement, plus simplement, avec un exemple concret, ` +
+        `et dis-moi ce qu'il faut en retenir.`
+      : g.solved
+      ? `La correction est affichée ci-dessus. Explique-la-moi étape par étape, sans en sauter : d'où vient chaque ligne, ` +
+        `quelle loi ou quelle propriété est utilisée, et ce que j'aurais dû reconnaître dans l'énoncé pour y penser.`
+      : `Je bloque. Aide-moi à démarrer : explique ce qu'on me demande, les notions et la méthode à utiliser, ` +
+        `et par quoi commencer. Ne me donne pas la réponse : ni le résultat, ni la bonne option, ni la solution. ` +
+        `Si j'ai déjà répondu, ne me dis pas si c'est juste : dis-moi seulement où regarder si ma démarche a un problème.`);
+    parts.push('Reste au niveau de mon cours, sans notions plus avancées. Écris les formules en LaTeX.');
     return parts.join('\n\n');
   }
 
@@ -151,13 +161,9 @@
   /* ---------- style ---------- */
   const css = document.createElement('style');
   css.textContent = `
-#gem-btn{position:fixed;z-index:2147483000;display:none;align-items:center;gap:7px;padding:7px 13px 7px 10px;border:0;border-radius:999px;
-  background:#1f1f1f;color:#fff;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;
-  box-shadow:0 4px 14px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08);-webkit-user-select:none;user-select:none;
-  transform:translateX(-50%);white-space:nowrap;transition:background .15s}
-#gem-btn:hover{background:#333}
-#gem-btn svg,#gem-panel .gem-ico{width:15px;height:15px;flex:none}
-#gem-btn.on{display:inline-flex}
+.gem-ask{display:inline-flex;align-items:center;gap:6px}
+.gem-ask svg{width:14px;height:14px;flex:none}
+#gem-panel .gem-ico{width:15px;height:15px;flex:none}
 #gem-toast{position:fixed;z-index:2147483002;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   max-width:min(92vw,420px);padding:10px 16px;border-radius:12px;background:#1f1f1f;color:#fff;text-align:center;
   font:500 13.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .2s,transform .2s}
@@ -209,16 +215,13 @@
   #gem-panel{top:auto;width:100vw;height:86vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
     box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%)}
 }
-@media print{#gem-btn,#gem-toast,#gem-panel{display:none!important}}`;
+@media print{.gem-ask,#gem-toast,#gem-panel{display:none!important}}`;
 
   // un dégradé par icône : celui d'un élément caché (le bouton) ne s'affiche pas ailleurs
   const ICON = id => '<svg class="gem-ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0" stop-color="#4f8cff"/><stop offset=".55" stop-color="#9b72f6"/><stop offset="1" stop-color="#e0669a"/></linearGradient></defs>' +
     '<path fill="url(#' + id + ')" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/></svg>';
 
-  const btn = document.createElement('button');
-  btn.id = 'gem-btn'; btn.type = 'button';
-  btn.innerHTML = ICON('gem-g1') + '<span>Demander à Gemini</span>';
   const toast = document.createElement('div');
   toast.id = 'gem-toast'; toast.setAttribute('role', 'status');
   const panel = document.createElement('aside');
@@ -230,27 +233,9 @@
       <div class="gem-links"><span>Gemini peut se tromper : vérifie avec ton cours.</span><button type="button" class="gem-open">Ouvrir dans Gemini</button></div></div>`;
   const body = panel.querySelector('.gem-body'), form = panel.querySelector('form'), ta = panel.querySelector('textarea'), send = panel.querySelector('.gem-send');
 
-  let cur = null, down = false, timer = 0, toastT = 0;
+  let toastT = 0;
   let chat = [], busy = false, ctrl = null, firstPrompt = '';
 
-  /* ---------- bouton flottant ---------- */
-  function place() {
-    if (!cur) return;
-    const r = cur.rect, vw = innerWidth, vh = innerHeight;
-    const x = Math.min(vw - 90, Math.max(90, r.left + r.width / 2));
-    // au toucher, sous la sélection (le menu natif du téléphone est au-dessus) ; à la souris, au-dessus
-    let y = touch ? r.bottom + 12 : r.top - 44;
-    if (y < 8) y = r.bottom + 10;
-    if (y > vh - 44) y = Math.max(8, r.top - 44);
-    btn.style.left = x + 'px'; btn.style.top = y + 'px';
-  }
-  function hide() { cur = null; btn.classList.remove('on'); }
-  function check() {
-    if (down) return;
-    const g = grab();
-    if (!g || (!g.rect.width && !g.rect.height)) return hide();
-    cur = g; place(); btn.classList.add('on');
-  }
   function say(t) {
     toast.textContent = t; toast.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 4200);
@@ -280,17 +265,15 @@
     const d = document.createElement('div'); d.className = cls; d.innerHTML = html; body.appendChild(d); scrollEnd(); return d;
   }
 
-  async function ask() {
-    const g = cur || grab();
-    if (!g) return;
-    hide();
+  async function ask(b) {
+    const g = blockOf(b);
+    if (!g.sel.replace(/\s/g, '')) return;
     firstPrompt = prompt(g);
     chat = [{ role: 'user', text: firstPrompt }];
     body.innerHTML = '';
-    const quote = addBlock('gem-q', esc(g.sel));
+    addBlock('gem-q', esc((g.kind === 'learn' ? 'Leçon' : g.solved ? 'Correction' : 'Exercice') + (g.title ? ' · ' + g.title : '')));
     openPanel();
-    loadLibs().then(() => { quote.innerHTML = render(g.sel); quote.classList.add('md'); }).catch(() => {});
-    getSelection().removeAllRanges();
+    document.dispatchEvent(new CustomEvent('siteai', { detail: { block: b.closest(BLOCKS) } }));
     await run();
   }
 
@@ -360,23 +343,27 @@
   }
 
   function openGemini() {
-    const p = firstPrompt || (cur || grab()) && prompt(cur || grab());
+    const p = firstPrompt;
     if (!p) return;
     // avec l'extension perso outils/gemini-extension, Gemini lit le prompt dans #prepa=… et l'envoie seul
     const ext = document.documentElement.dataset.prepaGemini === 'on';
     copy(p).then(ok => say(ext ? 'Question envoyée à Gemini.'
       : ok ? 'Prompt copié. Dans Gemini, colle-le (Ctrl+V, ou appui long > Coller) puis envoie.'
-      : 'Copie impossible : sélectionne à nouveau le passage et réessaie.'));
+      : 'Copie impossible : réessaie.'));
     window.open(GEMINI + '#prepa=' + encodeURIComponent(p), '_blank', 'noopener');
   }
 
   function init() {
     document.head.appendChild(css);
-    document.body.append(btn, panel, toast);
-    // garder la sélection quand on appuie sur le bouton
-    btn.addEventListener('pointerdown', e => e.preventDefault());
-    btn.addEventListener('mousedown', e => e.preventDefault());
-    btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); ask(); });
+    document.body.append(panel, toast);
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-gem-ask]');
+      if (!b) return;
+      e.preventDefault();
+      if (ctrl) ctrl.abort();
+      busy = false;
+      ask(b);
+    });
     panel.querySelector('.gem-x').addEventListener('click', closePanel);
     panel.querySelector('.gem-open').addEventListener('click', openGemini);
     body.addEventListener('click', e => {
@@ -389,14 +376,9 @@
     form.addEventListener('submit', e => { e.preventDefault(); followUp(ta.value); });
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !touch) { e.preventDefault(); followUp(ta.value); } });
     ta.addEventListener('input', () => { ta.style.height = ''; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
-    document.addEventListener('pointerdown', e => { if (e.target !== btn && !btn.contains(e.target)) { down = e.pointerType === 'mouse'; } }, true);
-    document.addEventListener('pointerup', () => { if (down) { down = false; clearTimeout(timer); timer = setTimeout(check, 10); } }, true);
-    document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(check, touch ? 350 : 180); });
-    addEventListener('scroll', () => { if (cur) { const g = grab(); g ? (cur = g, place()) : hide(); } }, true);
-    addEventListener('resize', () => cur && check());
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (panel.classList.contains('on')) closePanel(); hide(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('on')) closePanel(); });
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
 
-  window.SiteGemini = { prompt: () => { const g = cur || grab(); return g && prompt(g); }, ask, close: closePanel };
+  window.SiteGemini = { ask, close: closePanel, prompt: b => prompt(blockOf(b)) };
 })();

@@ -549,6 +549,8 @@
     /* ---------- Sujet blanc : chrono et synchronisation ---------- */
     let tick = 0;
     const stopTick = () => clearInterval(tick);
+    // rien de tapé à l'écran : l'élève compose sur papier (copie à envoyer à l'IA)
+    const typed = E => Object.values(E.ans || {}).some(v => { const s = JSON.stringify(v); return !!s && !/^(""|null|\{\}|\[\]|false)$/.test(s.trim()); });
     // cfg.DUR en secondes ; cfg.clock 'ms' : 59:59, sinon 1:29:59
     function startTick() {
       clearInterval(tick); const clk = $('#clock'), EXAM = cfg.EXAM, DUR = (EXAM && EXAM.dur) || cfg.DUR;
@@ -558,7 +560,11 @@
       const upd = () => {
         const left = DUR - (Date.now() - EXAM.t0) / 1000, l = Math.max(0, left);
         clk.textContent = cfg.clock === 'ms' ? `${Math.floor(l / 60)}:${two(Math.floor(l % 60))}` : `${Math.floor(l / 3600)}:${two(Math.floor(l % 3600 / 60))}:${two(Math.floor(l % 60))}`;
-        clk.classList.toggle('rush', left < (cfg.rush || 600)); if (left <= 0) cfg.submitExam(true);
+        clk.classList.toggle('rush', left < (cfg.rush || 600));
+        if (left > 0 || $('#aiModal')) return;   // copie en cours d'envoi à l'IA : rendue par la correction
+        // composé sur papier (rien de tapé) : au lieu d'un 0/20, on demande la copie pour l'IA
+        if (cfg.exam && !EXAM.gtest && !typed(EXAM)) { stopTick(); aiOpen(true); return; }
+        cfg.submitExam(true);
       };
       upd(); tick = setInterval(upd, 1000);
     }
@@ -792,12 +798,16 @@
       const bar = $('#corrBar'); if (bar) bar.remove();
     });
 
-    /* ---------- Copie sur papier corrigée par une IA externe (ChatGPT, Claude, Gemini…) ----------
+    /* ---------- Copie sur papier corrigée par une IA ----------
        Pendant un sujet blanc, l'élève rédige sur papier ou tablette. On génère un prompt qui contient tout le
-       sujet, les réponses exactes et le corrigé détaillé de chaque partie (la vérité de référence) ; l'élève
-       l'envoie à l'IA de son choix avec la photo de sa copie, puis colle la réponse. Le bloc JSON entre
-       ===PREPA01_START=== et ===PREPA01_END=== donne les points de chaque partie : la copie est rendue avec
-       cette note, enregistrée (« Corrigé IA ») et la maîtrise des compétences est mise à jour.
+       sujet, les réponses exactes et le corrigé détaillé de chaque partie (la vérité de référence).
+       - Par défaut : l'élève ajoute les photos ou le PDF de sa copie et le site les envoie, avec ce prompt, à la
+         fonction Supabase explain (mode 'grade', Gemini avec la clé de l'administrateur, compte du site requis).
+         Les photos sont réduites ici (2000 px, JPEG) ; la réponse est l'objet JSON de la correction.
+       - Secours (autre IA, quota atteint) : copier le prompt dans ChatGPT, Claude ou Gemini, puis coller la
+         réponse ; le bloc JSON entre ===PREPA01_START=== et ===PREPA01_END=== donne les points.
+       La copie est rendue avec cette note, enregistrée (« Corrigé IA ») et la maîtrise des compétences est mise à
+       jour. Temps écoulé sans rien de tapé à l'écran : la fenêtre s'ouvre au lieu de rendre un 0/20.
        La page fournit cfg.exam() (les parties du sujet) et, si besoin, cfg.answerText(item). */
     const AI_RULES = {
       ato: 'Exige la configuration électronique complète (1s2 2s2 2p6…) : une notation abrégée avec un gaz rare, [Ar] ou (Ar), ne rapporte pas les points quand l\'énoncé demande la configuration complète. Exige les justifications demandées (pourquoi un ion est hydrogénoïde, comparaison de rayons ou d\'énergies d\'ionisation), les conversions et unités (nm, m, eV, J), les cases quantiques dessinées, et en partie 2 des schémas de Lewis dessinés avec tous les doublets et charges formelles.',
@@ -826,9 +836,10 @@
     }
     const skillsOf = ex => [...new Set([].concat(...ex.parts.map(p => p.items.map(skOf))))];
     const fmtP = x => String(Math.round(x * 100) / 100).replace('.', ',');
-    function aiPrompt() {
+    // api : prompt de la fonction du site (copie jointe, réponse en JSON seul) ; sinon prompt à coller dans une autre IA
+    function aiPrompt(api) {
       const exs = cfg.exam(), S = window.SiteSubjects && SiteSubjects.get(id), name = S && S.name ? S.name : id;
-      const L = [`Tu es un professeur correcteur exigeant à l'ESIR (prépa intégrée, CUPGE 1re année). L'étudiant t'envoie en photo sa copie manuscrite pour le sujet blanc suivant : ${name}, ${Math.round(cfg.DUR / 60)} min, sans document, noté sur 20.`,
+      const L = [`Tu es un professeur correcteur exigeant à l'ESIR (prépa intégrée, CUPGE 1re année). L'étudiant t'envoie ${api ? 'ci-joint (photos ou PDF)' : 'en photo'} sa copie manuscrite pour le sujet blanc suivant : ${name}, ${Math.round(cfg.DUR / 60)} min, sans document, noté sur 20.`,
         '', 'Consignes de correction :',
         '- Corrige comme au vrai contrôle sur table : la démarche, les justifications, les schémas, les unités et la rédaction comptent, pas seulement le résultat. Un résultat juste sans justification n\'a pas tous les points.',
         '- Pour chaque partie, la solution exacte et le corrigé détaillé sont donnés ci-dessous : c\'est la référence absolue. Ne refais pas les calculs autrement et ne t\'en écarte pas.',
@@ -844,7 +855,9 @@
         });
       });
       const tpl = { v: 1, note: 0, general: 'Bilan global court…', parts: exs.map((ex, i) => ({ idx: i, cid: skillsOf(ex).join('+'), pts: 0, max: ex.pts, status: 'juste | partiel | faux | vide', good: 'Ce qui est bien rédigé et justifié…', missing: 'Ce qui manque, erreurs de rédaction ou de calcul…', advice: `Conseil précis pour avoir ${fmtP(ex.pts)}/${fmtP(ex.pts)} au vrai contrôle` })) };
-      L.push('', '=== FORMAT DE TA RÉPONSE ===', 'Fais d\'abord un retour lisible pour l\'étudiant, partie par partie. Termine OBLIGATOIREMENT par ce bloc, avec exactement une entrée par partie (idx 0 à ' + (exs.length - 1) + ') et note = somme des pts :',
+      if (api) L.push('', '=== FORMAT DE TA RÉPONSE ===', `Réponds uniquement avec cet objet JSON, avec exactement une entrée par partie (idx 0 à ${exs.length - 1}) et note = somme des pts. Dans good, missing et advice, sois précis et cite ce que l'étudiant a écrit.`,
+        JSON.stringify(tpl, null, 2));
+      else L.push('', '=== FORMAT DE TA RÉPONSE ===', 'Fais d\'abord un retour lisible pour l\'étudiant, partie par partie. Termine OBLIGATOIREMENT par ce bloc, avec exactement une entrée par partie (idx 0 à ' + (exs.length - 1) + ') et note = somme des pts :',
         '===PREPA01_START===', JSON.stringify(tpl, null, 2), '===PREPA01_END===');
       return L.join('\n');
     }
@@ -899,6 +912,7 @@
       Object.keys(rr).forEach(k => { if (!skById(k)) return; const s = skS(P, k), r = rr[k] >= 0.99 ? 1 : rr[k]; M.apply(s, M.before(s, r, true, now)); });
       ls.set(PK, P);
       const { exs: _x, ...rest } = E; ls.set(EK, rest);
+      aiClear();
       const m = $('#aiModal'); if (m) m.remove();
       cfg.renderExam(); window.scrollTo(0, 0);
       toast(`Copie corrigée par l'IA : ${fmtP(c.note)}/20.`);
@@ -920,42 +934,157 @@
         ${r.ai.general ? `<p class="sub">${esc(r.ai.general)}</p>` : ''}${r.ai.parts.map(p => `<h3 style="font:600 17px/1.3 var(--serif);margin-top:14px">${esc(p.t || 'Partie ' + (p.idx + 1))}</h3>${aiPartHTML(p)}`).join('')}</section>`);
       $('#aiReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    // bandeau du sujet en cours, puis panneau en deux étapes
+    // bandeau du sujet en cours, puis fenêtre d'envoi de la copie
     function aiBar() {
       if (!cfg.exam || $('#aiBar') || !app.firstElementChild) return;
-      app.firstElementChild.insertAdjacentHTML('afterend', `<section class="card ai-bar" id="aiBar"><div class="row"><p class="sub" style="margin:0;flex:1;min-width:220px">Tu rédiges sur papier ou sur tablette ? Fais corriger ta vraie copie (schémas, justifications, rédaction) par une IA, avec le corrigé exact de ce sujet.</p><button type="button" class="btn btn-primary" data-act="aiOpen">📸 Corriger ma copie papier / tablette avec une IA</button></div></section>`);
+      app.firstElementChild.insertAdjacentHTML('afterend', `<section class="card ai-bar" id="aiBar"><div class="row"><p class="sub" style="margin:0;flex:1;min-width:220px">Tu rédiges sur papier ou sur tablette ? Envoie les photos de ta copie : l'IA la corrige (schémas, justifications, rédaction) avec le corrigé exact de ce sujet.</p><button type="button" class="btn btn-primary" data-act="aiOpen">Corriger ma copie avec l'IA</button></div></section>`);
     }
-    function aiOpen() {
+    // pages de la copie (gardées si on ferme la fenêtre, oubliées au sujet suivant)
+    const AI_MAXF = 12, AI_EDGE = 2000, AI_PDF = 13e6;
+    let AIF = [], aiSeed = null, aiCtl = null, aiBusy = false;
+    function aiClear() { AIF.forEach(p => p.url && URL.revokeObjectURL(p.url)); AIF = []; aiSeed = null; }
+    const aiSay = (t, bad, html) => { const m = $('#aiStat'); if (m) { m[html ? 'innerHTML' : 'textContent'] = t; m.classList.toggle('bad', !!bad); } };
+    const isImg = f => /^image\//.test(f.type) || /\.(hei[cf]|jpe?g|png|webp)$/i.test(f.name);
+    function aiAdd(list) {
+      if (aiBusy) return;
+      let msg = '';
+      for (const f of list) {
+        if (AIF.length >= AI_MAXF) { msg = `${AI_MAXF} pages au plus.`; break; }
+        const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+        if (!pdf && !isImg(f)) { msg = `${f.name} : envoie des photos ou un PDF.`; continue; }
+        if (pdf && f.size > AI_PDF) { msg = `${f.name} : PDF trop lourd (13 Mo au plus).`; continue; }
+        AIF.push({ f, pdf, url: pdf ? '' : URL.createObjectURL(f) });
+      }
+      aiFiles(); aiSay(msg, !!msg);
+    }
+    function aiFiles() {
+      const box = $('#aiFiles'), go = $('[data-act="aiGrade"]'), add = $('#aiAdd');
+      if (!box) return;
+      box.innerHTML = AIF.map((p, i) => `<figure class="ai-file${p.pdf ? ' pdf' : ''}"><span class="ai-ph">${p.pdf ? 'PDF' : 'Photo'}</span>${p.url ? `<img src="${p.url}" alt="">` : `<small>${esc(p.f.name)}</small>`}
+        <figcaption>${i + 1}</figcaption>${aiBusy ? '' : `<button type="button" data-act="aiDel" data-i="${i}" aria-label="Retirer la page ${i + 1}">×</button>`}</figure>`).join('');
+      box.hidden = !AIF.length;
+      if (go) { go.disabled = !AIF.length || aiBusy; go.textContent = aiBusy ? 'Correction en cours…' : 'Corriger ma copie'; }
+      if (add) { add.classList.toggle('off', aiBusy); add.querySelector('span').textContent = AIF.length ? 'Ajouter des pages' : 'Ajouter les photos ou le PDF de ma copie'; }
+    }
+    const b64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => ko(r.error); r.readAsDataURL(blob); });
+    function decode(f) {
+      if (window.createImageBitmap) return createImageBitmap(f).catch(() => decodeImg(f));
+      return decodeImg(f);
+    }
+    function decodeImg(f) {
+      return new Promise((ok, ko) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('illisible')); }; im.src = u; });
+    }
+    // une page prête à envoyer : photo réduite en JPEG (fond blanc), PDF tel quel ; HEIC illisible ici → tel quel
+    async function aiPage(p) {
+      const f = p.f;
+      if (p.pdf) return { mime: 'application/pdf', data: await b64(f) };
+      try {
+        const im = await decode(f), w = im.width, h = im.height, k = Math.min(1, AI_EDGE / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        if (im.close) im.close();
+        const bl = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+        if (bl) return { mime: 'image/jpeg', data: await b64(bl) };
+      } catch (e) { /* format que ce navigateur ne sait pas lire (HEIC sur PC) */ }
+      const mime = /^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) ? f.type : /\.heif$/i.test(f.name) ? 'image/heif' : /\.heic$/i.test(f.name) ? 'image/heic' : '';
+      if (!mime || f.size > 8e6) throw new Error(`${f.name} : photo illisible, reprends-la en JPEG ou envoie un PDF.`);
+      return { mime, data: await b64(f) };
+    }
+    // envoi à la fonction explain (mode 'grade') : la réponse est l'objet JSON de la correction, en flux
+    async function aiGrade() {
+      if (aiBusy || !AIF.length) return;
+      const E = cfg.EXAM, A = window.SiteAccount;
+      if (!E || E.done) { aiSay('Ce sujet blanc est déjà rendu.', true); return; }
+      aiBusy = true; aiFiles();
+      try {
+        const token = A && A.accessToken ? await A.accessToken().catch(() => null) : null;
+        const C = window.QCM_CONFIG || {};   // chargé avec la session (account.js)
+        if (!token || !C.supabaseUrl) throw Object.assign(new Error('login'), { code: 'login' });
+        aiSay('Préparation des pages…');
+        const files = [];
+        for (const p of AIF) files.push(await aiPage(p));
+        const ko = Math.round(files.reduce((a, f) => a + f.data.length, 0) * 3 / 4 / 1024);
+        aiSay(`Envoi de la copie (${ko >= 1024 ? fmtP(Math.round(ko / 102.4) / 10) + ' Mo' : ko + ' ko'})…`);
+        aiCtl = new AbortController();
+        const r = await fetch(C.supabaseUrl + '/functions/v1/explain', {
+          method: 'POST', signal: aiCtl.signal,
+          headers: { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ mode: 'grade', prompt: aiPrompt(true), files, page: location.pathname })
+        });
+        if (!r.ok || !r.body) {
+          const j = await r.json().catch(() => ({}));
+          throw Object.assign(new Error(j.error || (r.status === 413 ? 'copie trop lourde : enlève des pages.' : `erreur ${r.status}, réessaie.`)), { code: j.code || (r.status === 401 ? 'login' : '') });
+        }
+        const n = cfg.exam().length, rd = r.body.getReader(), dec = new TextDecoder();
+        let text = '';
+        aiSay('L\'IA lit ta copie…');
+        for (;;) {
+          const { value, done } = await rd.read(); if (done) break;
+          text += dec.decode(value, { stream: true });
+          const k = (text.match(/"idx"\s*:/g) || []).length;
+          if (k) aiSay(`L'IA corrige la partie ${Math.min(k, n)} sur ${n}…`);
+        }
+        if (!text.trim()) throw new Error('l\'IA n\'a rien répondu, réessaie.');
+        aiBusy = false;
+        try { aiFinish(text); } catch (err) { throw new Error(/PREPA01/.test(err.message) ? "réponse de l'IA illisible, réessaie." : err.message + ' Réessaie.'); }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        if (err.code === 'login') { aiSay('Connecte-toi d\'abord sur <a href="../#compte">l\'accueil du site</a> (même compte sur tous tes appareils), ou utilise une autre IA ci-dessous.', true, true); const d = $('#aiOther'); if (d) d.open = true; }
+        else { aiSay('Correction impossible : ' + (err.message || err), true); if (err.code === 'quota') { const d = $('#aiOther'); if (d) d.open = true; } }
+      } finally { aiBusy = false; aiCtl = null; aiFiles(); }
+    }
+    function aiOpen(late) {
       const old = $('#aiModal'); if (old) old.remove();
+      if (aiSeed !== cfg.EXAM.seed) { aiClear(); aiSeed = cfg.EXAM.seed; }
       const prompt = aiPrompt();
       document.body.insertAdjacentHTML('beforeend', `<div class="ai-modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="ai-box">
-        <div class="row"><h2 id="aiTitle">Corriger ma copie avec une IA</h2><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiClose" aria-label="Fermer">✕</button></div>
-        <p class="sub">Rédige le sujet sur papier ou tablette, comme au vrai contrôle. Puis :</p>
-        <h3>1. Copier le prompt de correction</h3>
-        <p class="fine">Colle-le dans ChatGPT, Claude ou Gemini avec la photo (ou le PDF) de ta copie. Il contient tout le sujet, les réponses exactes et le corrigé détaillé, pour que l'IA ne se trompe pas.</p>
-        <div class="row" style="margin-top:8px"><button type="button" class="btn btn-primary" data-act="aiCopy">📋 Copier le prompt pour ChatGPT / Claude / Gemini</button><span class="fine" id="aiCopied"></span></div>
-        <details style="margin-top:8px"><summary class="fine" style="cursor:pointer">Voir le prompt</summary><textarea class="ai-text" id="aiPrompt" readonly>${esc(prompt)}</textarea></details>
-        <h3>2. Coller le retour de l'IA</h3>
-        <p class="fine">Colle toute sa réponse (ou seulement le bloc entre ===PREPA01_START=== et ===PREPA01_END===). La copie sera rendue avec sa note et enregistrée dans « Mes copies ».</p>
-        <textarea class="ai-text" id="aiPaste" placeholder="Colle ici la réponse de l'IA…"></textarea>
-        <div class="row" style="margin-top:8px"><button type="button" class="btn btn-primary" data-act="aiImport">Importer la correction IA</button><span class="fine" id="aiMsg" role="status"></span></div>
+        <div class="row"><h2 id="aiTitle">Corriger ma copie avec l'IA</h2><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiClose" aria-label="Fermer">✕</button></div>
+        ${late ? '<p class="ai-late">Temps écoulé : pose le stylo et envoie ta copie.</p>' : ''}
+        <p class="sub">Prends ta copie en photo, une photo par page, ou ajoute le PDF de ta tablette. L'IA du site la corrige avec le corrigé exact de ce sujet ; la note est enregistrée dans « Mes copies ».</p>
+        <div class="ai-files" id="aiFiles" hidden></div>
+        <div class="row ai-acts">
+          <label class="btn ai-add" id="aiAdd"><input type="file" id="aiInput" accept="image/*,application/pdf,.heic,.heif" multiple><span>Ajouter les photos ou le PDF de ma copie</span></label>
+          <button type="button" class="btn btn-primary" data-act="aiGrade" disabled>Corriger ma copie</button>
+        </div>
+        <p class="fine">Pages à plat, bien éclairées et dans l'ordre (${AI_MAXF} au plus). L'IA peut se tromper : relis sa correction avec le corrigé.</p>
+        <p class="fine ai-stat" id="aiStat" role="status" aria-live="polite"></p>
+        <details class="ai-other" id="aiOther"><summary>Avec une autre IA (ChatGPT, Claude…), par copier-coller</summary>
+          <p class="fine">1. Copie le prompt de correction et colle-le dans l'IA avec la photo ou le PDF de ta copie. Il contient le sujet, les réponses exactes et le corrigé détaillé.</p>
+          <div class="row"><button type="button" class="btn" data-act="aiCopy">Copier le prompt</button><span class="fine" id="aiCopied"></span></div>
+          <details><summary class="fine" style="cursor:pointer">Voir le prompt</summary><textarea class="ai-text" id="aiPrompt" readonly>${esc(prompt)}</textarea></details>
+          <p class="fine">2. Colle toute sa réponse ici : la copie sera rendue avec sa note.</p>
+          <textarea class="ai-text" id="aiPaste" placeholder="Colle ici la réponse de l'IA…"></textarea>
+          <div class="row"><button type="button" class="btn" data-act="aiImport">Importer la correction</button><span class="fine" id="aiMsg" role="status"></span></div>
+        </details>
       </div></div>`);
+      aiFiles();
+    }
+    function aiClose() {
+      if (aiCtl) aiCtl.abort();
+      const m = $('#aiModal'); if (m) m.remove();
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-act^="ai"], [data-aicopy]'); if (!b) return;
       const act = b.dataset.act;
       if (b.dataset.aicopy) { aiReport(b.dataset.aicopy, b); return; }
       if (act === 'aiOpen') { if (cfg.EXAM && !cfg.EXAM.done) aiOpen(); }
-      else if (act === 'aiClose') { const m = $('#aiModal'); if (m) m.remove(); }
+      else if (act === 'aiClose') aiClose();
       else if (act === 'aiReportClose') { const r = $('#aiReport'); if (r) r.remove(); }
+      else if (act === 'aiGrade') aiGrade();
+      else if (act === 'aiDel') { if (aiBusy) return; const p = AIF.splice(+b.dataset.i, 1)[0]; if (p && p.url) URL.revokeObjectURL(p.url); aiFiles(); aiSay(''); }
       else if (act === 'aiCopy') {
-        const t = $('#aiPrompt'), done = ok => { $('#aiCopied').textContent = ok ? '✓ Copié : colle-le dans l\'IA avec la photo de ta copie.' : 'Copie impossible : ouvre « Voir le prompt » et copie-le à la main.'; };
+        const t = $('#aiPrompt'), done = ok => { $('#aiCopied').textContent = ok ? 'Copié : colle-le dans l\'IA avec la photo de ta copie.' : 'Copie impossible : ouvre « Voir le prompt » et copie-le à la main.'; };
         const fallback = () => { try { t.closest('details').open = true; t.select(); done(document.execCommand('copy')); } catch (err) { done(false); } };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(() => done(true), fallback); else fallback();
       } else if (act === 'aiImport') {
         try { aiFinish($('#aiPaste').value); } catch (err) { const m = $('#aiMsg'); if (m) { m.textContent = 'Import impossible : ' + (err.message || err); m.style.color = 'var(--bad)'; } }
       }
     });
+    // pages choisies, ou glissées sur la fenêtre (PC)
+    document.addEventListener('change', e => { if (e.target.id === 'aiInput') { aiAdd([...e.target.files]); e.target.value = ''; } });
+    document.addEventListener('dragover', e => { if (e.target.closest && e.target.closest('#aiModal')) e.preventDefault(); });
+    document.addEventListener('drop', e => { if (e.target.closest && e.target.closest('#aiModal')) { e.preventDefault(); aiAdd([...e.dataTransfer.files]); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#aiModal') && !aiBusy) aiClose(); });
 
     // Progression venue d'un autre appareil
     function wireAccount() {

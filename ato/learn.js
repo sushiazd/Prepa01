@@ -350,8 +350,8 @@
             why: '3 cases (\\(m_\\ell = -1, 0, +1\\)) × 2 électrons = 6.' } },
         { h: 'Méthode : écrire une configuration',
           body: `<ol style="padding-left:22px;margin-top:10px"><li>Compter les électrons (\\(Z\\) pour un atome neutre).</li><li>Remplir dans l'ordre de Klechkowski, chaque sous-couche jusqu'à sa capacité.</li><li><b>Écrire</b> le résultat par \\(n\\) croissant (3d avant 4s) : c'est ce que demande le cours.</li><li>Vérifier que la somme des exposants vaut \\(Z\\).</li></ol>
-            <p>Fe (\\(Z = 26\\)) : on remplit 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶, et on écrit 1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶ 4s². En abrégé : (Ar) 3d⁶ 4s², où (Ar) remplace les 18 électrons de cœur 1s² … 3p⁶.</p>`,
-          ask: { q: 'Configuration du soufre S (\\(Z = 16\\)) ? Écris par exemple <code>1s2 2s2 2p6…</code> ou <code>(Ne) …</code>.', items: [conf(16, '\\mathrm{S}')],
+            <p>Fe (\\(Z = 26\\)) : on remplit 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶, et on écrit 1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶ 4s². En abrégé : (Ar) 3d⁶ 4s², où (Ar) remplace les 18 électrons de cœur 1s² … 3p⁶. L'abrégé sert au brouillon : au CC, on écrit la configuration en entier, sinon 0 point.</p>`,
+          ask: { q: 'Configuration du soufre S (\\(Z = 16\\)) ? Écris-la en entier, par exemple <code>1s2 2s2 2p6…</code>.', items: [conf(16, '\\mathrm{S}')],
             why: '16 électrons : 1s² 2s² 2p⁶ 3s² 3p⁴ (2 + 2 + 6 + 2 + 4 = 16), soit (Ne) 3s² 3p⁴.' } },
         { h: 'Électrons de cœur et électrons de valence',
           body: `<p>Les électrons de <b>valence</b> sont ceux du \\(n\\) le plus grand, plus ceux d'une sous-couche d en cours de remplissage. Ce sont eux qui font la chimie (liaisons, ions). Les autres sont les électrons de <b>cœur</b> : la configuration du gaz rare précédent.</p>

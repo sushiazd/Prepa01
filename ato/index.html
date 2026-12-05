@@ -12,7 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120203"></script>
 <script src="../core.js?v=2026120503"></script>
-<script src="learn.js?v=2026112402"></script>
+<script src="learn.js?v=2026120501"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120301"></script>
 <link rel="stylesheet" href="../core.css?v=2026120502">
@@ -105,7 +105,7 @@ table.t td,table.t th{border:1px solid var(--rule);padding:5px 10px;text-align:c
 // La page prépare un CC (CCN, voir SiteSubjects.ccNum) : le CC1 (1 h) ne garde que « L'atome » et les schémas de Lewis
 // (liste cc1 dans subjects.js), partout ; le CC2 (1 h 30) porte sur tout le cours
 const E = SiteCore({ id: 'ato', get DUR() { return examCC() === 2 ? 5400 : 3600; }, clock: 'ms', rush: 300, typeset: el => typeset(el),
-  get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check, valOf }; },
+  get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check, valOf, fbHTML }; },
   get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
   get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
   views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
@@ -220,13 +220,14 @@ function parseConf(input) {
   let s = String(input).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => SUP.indexOf(c)).replace(/[\^\s,;.]/g, '').replace(/[\[\]\(\)]/g, '');
   if (!s) return { err: '' };
   const o = {};
+  // notation abrégée (Ar) 3d5 4s1 refusée, comme au CC (« sans notation du type [gaz rare] ») : 0 point en sujet blanc
   const core = /^(He|Ne|Ar|Kr|Xe)/i.exec(s);
-  if (core) { const g = core[1][0].toUpperCase() + core[1][1].toLowerCase(); Object.assign(o, conf(NOBLE[g])); s = s.slice(2); }
+  if (core) return { err: `notation abrégée (${core[1][0].toUpperCase() + core[1][1].toLowerCase()}) refusée, comme au CC : écris la configuration complète, 1s2 2s2 2p6…`, abr: true };
   const re = /([1-7])([spdf])(\d{1,2}?)(?=[1-7][spdf]|$)/gy;
   let m, pos = 0;
   while (pos < s.length) {
     re.lastIndex = pos; m = re.exec(s);
-    if (!m) return { err: `je ne comprends pas « ${s.slice(pos, pos + 6)} » : écris par exemple 1s2 2s2 2p6 ou (Ar) 3d5 4s1` };
+    if (!m) return { err: `je ne comprends pas « ${s.slice(pos, pos + 6)} » : écris par exemple 1s2 2s2 2p6 3s1` };
     const k = m[1] + m[2], v = +m[3];
     if (v > CAP[m[2]]) return { err: `${k} ne peut pas contenir ${v} électrons (maximum ${CAP[m[2]]})` };
     o[k] = (o[k] || 0) + v; pos = re.lastIndex;
@@ -410,18 +411,19 @@ GEN.nq = (d, g) => {
 };
 
 const confItem = (Z, o, label) => ({ type: 'conf', label: label || `\\mathrm{${sym(Z)}}`, conf: o, Z });
-const confCorr = (Z, o, extra = '') => `<p>\\(\\mathrm{${sym(Z)}}\\) (\\(Z = ${Z}\\)) : on remplit dans l'ordre de Klechkowski (\\(n + \\ell\\) croissant, puis \\(n\\) croissant) : 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s…</p>\\[${confTex(o)}\\]<p>soit, en abrégé : \\(${confShortTex(o)}\\).${extra}</p>`;
+const confCorr = (Z, o, extra = '') => `<p>\\(\\mathrm{${sym(Z)}}\\) (\\(Z = ${Z}\\)) : on remplit dans l'ordre de Klechkowski (\\(n + \\ell\\) croissant, puis \\(n\\) croissant) : 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s…</p>\\[${confTex(o)}\\]${extra ? `<p>${extra.trim()}</p>` : ''}`;
+const ABR_NOTE = "<p class=\"fine\">Sur la copie, la configuration s'écrit en entier : la notation abrégée avec un gaz rare, (Ne) ou [Ar], ne rapporte pas les points.</p>";
 GEN.conf = (d, g) => {
   const pool = d === 0 ? [3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 19, 20] : d === 1 ? [21, 22, 23, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35, 36] : [37, 38, 39, 40, 43, 48, 49, 50, 51, 52, 53, 54, 55, 56];
   const Zs = g.shuffle(pool).slice(0, 2);
   return { title: 'Configurations électroniques', q: `Donner la configuration électronique de ${Zs.map(Z => `\\(\\mathrm{${sym(Z)}}\\) (\\(Z = ${Z}\\))`).join(' et de ')} dans l'état fondamental.`,
-    items: Zs.map(Z => confItem(Z, conf(Z))), corr: Zs.map(Z => confCorr(Z, conf(Z))).join('') };
+    items: Zs.map(Z => confItem(Z, conf(Z))), corr: Zs.map(Z => confCorr(Z, conf(Z))).join('') + ABR_NOTE };
 };
 GEN.exc = (d, g) => {
   if (d === 0 || (d === 2 && g.r() < 0.5)) {
     const Z = g.pick([24, 29, 42, 47]), o = conf(Z), k = klech(Z);
     return { title: 'Les exceptions au remplissage', q: `Donner la configuration électronique de \\(\\mathrm{${sym(Z)}}\\) (\\(Z = ${Z}\\)) dans l'état fondamental. Attention au piège.`,
-      items: [confItem(Z, o)], corr: confCorr(Z, o, ` Le remplissage « normal » donnerait \\(${confShortTex(k)}\\), mais une sous-couche d ${Object.values(o).includes(10) && (Z === 29 || Z === 47) ? 'pleine (d<sup>10</sup>)' : 'à moitié pleine (d<sup>5</sup>)'} est plus stable : un électron ns passe dans la sous-couche d.`) };
+      items: [confItem(Z, o)], corr: confCorr(Z, o, ` Le remplissage « normal » donnerait \\(${confShortTex(k)}\\), mais une sous-couche d ${Object.values(o).includes(10) && (Z === 29 || Z === 47) ? 'pleine (d<sup>10</sup>)' : 'à moitié pleine (d<sup>5</sup>)'} est plus stable : un électron ns passe dans la sous-couche d.`) + ABR_NOTE };
   }
   const [Z, q] = g.pick([[11, 1], [12, 2], [13, 3], [8, -2], [9, -1], [16, -2], [17, -1], [19, 1], [20, 2], [7, -3], [35, -1], [3, 1], [15, -3], [38, 2], [53, -1]]);
   const o = ionConf(Z, q), ne = Z - q, gaz = Object.entries(NOBLE).find(([, z]) => z === ne);
@@ -862,7 +864,7 @@ function check(it, raw) {
     return { st: ok ? 'ok' : 'bad' };
   }
   if (it.type === 'conf') {
-    const p = parseConf(raw || ''); if (p.err !== undefined) return { st: p.err ? 'err' : 'empty', msg: p.err };
+    const p = parseConf(raw || ''); if (p.err !== undefined) return Object.assign({ st: p.err ? 'err' : 'empty', msg: p.err }, p.abr ? { refus: true } : {});
     if (sameConf(p.o, it.conf)) {
       const order = String(raw).match(/[1-7][spdf]/g) || [], byN = order.slice().sort((a, b) => subKey(a) - subKey(b));
       return { st: 'ok', msg: order.join() !== byN.join() ? 'juste. Le cours demande d\'écrire la configuration finale dans l\'ordre des n croissants (3d avant 4s).' : '' };
@@ -892,7 +894,7 @@ function itemHTML(it, id, val) {
       : `<div class="it" data-id="${id}"><span class="it-lab">${esc(it.label)}</span><div class="it-in"><span class="fine">Sur ta feuille (${p})</span></div></div>`;
   }
   if (it.type === 'choice') return `${pre}<div class="it" data-id="${id}">${lab}<div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
-  const ph = it.type === 'conf' ? 'ex : 1s2 2s2 2p6 ou (Ar) 3d5 4s1' : it.type === 'int' ? 'nombre entier' : 'ex : 4,86e-7';
+  const ph = it.type === 'conf' ? 'ex : 1s2 2s2 2p6 3s1 (en entier)' : it.type === 'int' ? 'nombre entier' : 'ex : 4,86e-7';
   return `${pre}<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" autocomplete="off" spellcheck="false" inputmode="${it.type === 'int' ? 'numeric' : 'text'}" placeholder="${ph}" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="prev"></div><div class="fb"></div></div>`;
 }
 const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
@@ -953,14 +955,18 @@ function renderEx() {
       : learnBtn ? `<div class="strip"><b>${esc(k.name)}</b><span class="sp" style="flex:1"></span>${learnBtn}</div>` : '')
     + exHTML(CUR.ex, 'train');
   // réponses déjà vérifiées : on remet les corrections
-  CUR.ex.items.forEach(it => { if (it.id in CUR.first) showFb(host, it); const inp = $(`input[type=text][data-id="${it.id}"]`, host); if (inp && inp.value) $('.prev', inp.closest('.it')).innerHTML = preview(it, inp.value); });
+  CUR.ex.items.forEach(it => { const inp = $(`input[type=text][data-id="${it.id}"]`, host); if (inp && inp.value) $('.prev', inp.closest('.it')).innerHTML = preview(it, inp.value); if (it.id in CUR.first) showFb(host, it); });
   typeset(host);
   E.decorateEx(host);
   host.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+function fbHTML(r) { return (r.refus ? '<span class="pill bad">Refusé</span>' : PILL[r.st] || '') + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : ''); }
 function showFb(root, it) {
   const r = check(it, valOf(root, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, root);
-  if (fb) { fb.innerHTML = PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '') + (r.st !== 'ok' && r.st !== 'empty' ? ' <span class="fine">→ voir la correction</span>' : ''); }
+  if (fb) {
+    fb.innerHTML = fbHTML(r) + (r.st !== 'ok' && r.st !== 'empty' ? ' <span class="fine">→ voir la correction</span>' : '');
+    const pv = r.st === 'err' && $('.prev', fb.closest('.it')); if (pv) pv.innerHTML = '';   // le verdict reprend le message de l'aperçu
+  }
   return r;
 }
 function checkCur() {
@@ -1016,7 +1022,7 @@ function vExos() {
   app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Les nombres changent à chaque fois.</p></div>
     <section class="card"><div class="seg" id="exType">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
       <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div>
-      <details class="corr"><summary>Comment écrire mes réponses ?</summary><div class="expl"><p>Nombres : <code>4,86e-7</code>, <code>4,86×10^-7</code> ou <code>486 nm</code> (l'unité est convertie). Configurations : <code>1s2 2s2 2p6 3s1</code> ou <code>(Ne) 3s1</code> ou <code>[Ar]3d5 4s1</code>. L'aperçu sous la case montre comment ta réponse est lue.</p></div></details></section>
+      <details class="corr"><summary>Comment écrire mes réponses ?</summary><div class="expl"><p>Nombres : <code>4,86e-7</code>, <code>4,86×10^-7</code> ou <code>486 nm</code> (l'unité est convertie). Configurations : en entier, <code>1s2 2s2 2p6 3s1</code> ; la notation abrégée (<code>(Ne) 3s1</code>, <code>[Ar] 3d5 4s1</code>) est refusée, comme au CC. L'aperçu sous la case montre comment ta réponse est lue.</p></div></details></section>
     <div id="exHost" style="display:grid;gap:16px"></div>`;
   typeset(app);
   startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
@@ -1040,7 +1046,7 @@ const FICHES = [
   ['IV. Atomes polyélectroniques', `<p>Plusieurs électrons : l'énergie dépend de \\(n\\) <b>et</b> de \\(\\ell\\) (effet d'écran, modèle de Slater : \\(Z^* = Z - \\sigma\\)).</p>
     <h4>Les 3 règles de remplissage</h4><ul><li><b>Pauli</b> : deux électrons ne peuvent pas avoir les 4 mêmes nombres quantiques → 2 électrons de spins opposés par case.</li><li><b>Klechkowski</b> : on remplit par \\(n + \\ell\\) croissant, puis \\(n\\) croissant : 1s 2s 2p 3s 3p <b>4s 3d</b> 4p 5s 4d 5p 6s 4f 5d 6p.</li><li><b>Hund</b> : dans des cases de même énergie, un électron par case (spins parallèles) avant d'apparier.</li></ul>
     <div class="box warn"><h5>Exceptions à connaître</h5>\\((n-1)d^4\\,ns^2 \\to (n-1)d^5\\,ns^1\\) et \\((n-1)d^9\\,ns^2 \\to (n-1)d^{10}\\,ns^1\\) : Cr (Z = 24) = (Ar) 3d<sup>5</sup> 4s<sup>1</sup>, Cu (Z = 29) = (Ar) 3d<sup>10</sup> 4s<sup>1</sup>, de même Mo et Ag.</div>
-    <div class="box key"><h5>Écriture</h5>On remplit dans l'ordre de Klechkowski, mais on <b>écrit</b> la configuration par \\(n\\) croissant : V (Z = 23) → 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 3d<sup>3</sup> 4s<sup>2</sup>, ou en abrégé (Ar) 3d<sup>3</sup> 4s<sup>2</sup>. Électrons de valence = ceux de \\(n\\) maximal + sous-couches en cours de remplissage.</div>`],
+    <div class="box key"><h5>Écriture</h5>On remplit dans l'ordre de Klechkowski, mais on <b>écrit</b> la configuration par \\(n\\) croissant : V (Z = 23) → 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 3d<sup>3</sup> 4s<sup>2</sup>. L'abrégé (Ar) 3d<sup>3</sup> 4s<sup>2</sup> sert au brouillon : au CC, la configuration s'écrit en entier (sinon 0 point). Électrons de valence = ceux de \\(n\\) maximal + sous-couches en cours de remplissage.</div>`],
   ['V. Tableau périodique et propriétés', `<p>Classement par \\(Z\\) croissant : 7 <b>périodes</b> (même \\(n\\) externe), 18 <b>colonnes</b> (même configuration externe → propriétés analogues).</p>
     <div class="box key"><h5>Retrouver la place d'un élément</h5>Période = \\(n\\) le plus grand. Colonne : \\(ns^x\\) → \\(x\\) ; \\(ns^x np^y\\) → \\(x + y + 10\\) ; \\((n-1)d^y ns^x\\) → \\(x + y\\). Exception : He en colonne 18. Blocs s (col. 1-2), d (3-12), p (13-18), f (lanthanides, actinides).</div>
     <p>Familles : alcalins (col. 1, ns<sup>1</sup>, sauf H), alcalino-terreux (2), chalcogènes (16), halogènes (17), gaz rares (18), métaux de transition (3 à 12).</p>

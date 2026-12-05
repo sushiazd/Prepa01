@@ -11,7 +11,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120203"></script>
-<script src="../core.js?v=2026120501"></script>
+<script src="../core.js?v=2026120502"></script>
 <script src="learn.js?v=2026103101"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120301"></script>
@@ -145,6 +145,18 @@ code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--sheet-2)
 .pill.st-part{background:var(--warn-soft);color:var(--warn)}
 .pill.st-bad{background:var(--red-soft);color:var(--red)}
 .pill.st-empty{background:var(--sheet-2);color:var(--ink-2);border:1px solid var(--rule)}
+/* vérification de la copie par l'IA du site (SiteAIReview, core.js) */
+.pill.ai{background:var(--pen-soft);color:var(--pen)}
+.pill.part{background:var(--warn-soft);color:var(--warn)}
+.ai-sum .row b{font-weight:600}
+.ai-part{margin:12px 0 4px;padding:12px 16px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);border-left:3px solid var(--pen);display:grid;gap:6px;font-size:14.5px}
+.ai-part .row{gap:8px}
+.ai-part p{margin:0}
+.ai-part p b{font-weight:600}
+.ai-rev.dis{border-left-color:var(--warn)}
+.ai-more>summary{cursor:pointer;font-weight:600;color:var(--pen)}
+.ai-more[open]>summary{margin-bottom:6px}
+.ai-more p+p{margin-top:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;max-width:min(560px,calc(100vw - 32px));padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
 
 /* ---------- Accueil ---------- */
@@ -1874,7 +1886,51 @@ function showResult(id) {
   mathIn(v);
   setView('res');
   if (rec.gtest) renderGrpPhoto(rec.gtest);
+  elecReview(id);
 }
+/* Copie rendue : vérification par l'IA du site, par défaut, comme dans les autres matières (SiteAIReview de
+   core.js, fonction explain en mode 'review'). L'IA vérifie les verdicts du site sur les réponses tapées et
+   explique chaque erreur, sous le titre de chaque exercice ; la note ne change pas. Résultat gardé dans la copie
+   (rec.rev) : pas de nouvel appel en la rouvrant. Ce qui se fait sur papier (cases à cocher) n'est pas vu. */
+const REVQ = {};
+const REV_ST = { ok: 'juste', sign: 'faux (signe opposé)', bad: 'faux', err: 'illisible', empty: 'vide' };
+function revInputElec(rec) {
+  const S = window.SiteSubjects && SiteSubjects.get('elec');
+  const parts = buildAll(rec.def).map(ex => ({ title: ex.title, pts: ex.pts, qs: ex.blocks.map((b, bi) => ({ title: b.n ? 'Question ' + b.n : '', q: b.html, corr: b.corr,
+    items: b.items.map((it, ii) => {
+      const id = itemId(ex, bi, ii, 'ex'), a = rec.ans[id];
+      if (it.type === 'self') return { label: it.label, exp: 'sur la feuille', got: 'sur papier', st: 'sur papier (non vu)', pts: it.pts };
+      const opt = v => { const o = (it.opts || []).find(o => String(o.v) === String(v)); return o ? o.tex : String(v); };
+      return { label: it.label, exp: it.type === 'choice' ? opt(it.ans) : String(it.sol || ''), pts: it.pts, st: REV_ST[(rec.res[id] || {}).st] || 'vide',
+        got: a == null || String(a).trim() === '' ? '(vide)' : it.type === 'choice' ? opt(a) : String(a) + (it.unit && /^[-+\d.,\s]+$/.test(a) ? ' ' + it.unit : '') };
+    }) })) }));
+  return { name: (S && S.name) || 'Électronique', dur: Math.round(DUR / 60), note: scoreRec(rec).total, perItem: true, parts,
+    rules: 'Exige les schémas (circuit redessiné), le fléchage des tensions et des courants, les lois nommées (lois des mailles et des nœuds, pont diviseur, Millman, Thévenin), les expressions littérales avant l\'application numérique et les unités.' };
+}
+function elecReview(id, force) {
+  const R = window.SiteAIReview, v = $('#v-res'); if (!R || !v) return;
+  const rec = ls.get(K.hist, []).find(r => r.id === id); if (!rec) return;
+  if (!Object.values(rec.ans || {}).some(a => a != null && String(a).trim() !== '')) return;   // tout sur papier : rien à vérifier
+  const sum = html => { const o = $('#aiRevSum', v); if (o) o.outerHTML = html; else { const h = $('#resHero', v); if (h) h.insertAdjacentHTML('afterend', html); } };
+  const deco = rev => {
+    if (v.dataset.rec !== id) return;
+    $$('.ai-rev', v).forEach(x => x.remove());
+    $$('article.exo', v).forEach((card, i) => { const p = rev.parts[i], h = $('.exo-head', card); if (p && h) h.insertAdjacentHTML('afterend', R.partHTML(p, false)); });
+    sum(R.sumHTML('done', rev, scoreRec(rec).total));
+  };
+  if (rec.rev && !force) { deco(rec.rev); return; }
+  sum(R.sumHTML('wait'));
+  if (!REVQ[id]) {
+    const inp = revInputElec(rec);
+    REVQ[id] = R.call({ mode: 'review', prompt: R.reviewPrompt(inp) }).then(t => R.normalize(R.findJSON(t), inp.parts)).finally(() => { delete REVQ[id]; });
+  }
+  REVQ[id].then(rev => {
+    const H = ls.get(K.hist, []), r = H.find(x => x.id === id);
+    if (r && !r.rev) { r.rev = rev; ls.set(K.hist, H); }
+    deco(rev);
+  }, err => { if (v.dataset.rec === id) sum(err.code === 'login' ? R.sumHTML('login') : R.sumHTML('err', null, null, err.message || String(err))); });
+}
+document.addEventListener('click', e => { if (e.target.closest('#v-res [data-act="aiRevRetry"]')) elecReview($('#v-res').dataset.rec, true); });
 function drawHero(rec) {
   const sc = scoreRec(rec), names = { ex1: 'Ex 1 · démo', ex2: 'Ex 2 · R équivalente', ex3: 'Ex 3 · deux générateurs', ex4: 'Ex 4 · charge R_L' };
   $('#resHero').innerHTML = `<div><p class="eyebrow">${esc(rec.title)}</p><div class="grade"><span class="grade-value">${fmtPts(sc.total)}</span><span class="grade-max">/20</span></div>

@@ -170,6 +170,12 @@ details.corr>summary{cursor:pointer;font:600 14px/1 var(--sans);color:var(--pen)
 .ai-part{margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);border-left:3px solid var(--pen);display:grid;gap:6px;font-size:14.5px}
 .ai-part.juste{border-left-color:var(--ok)} .ai-part.partiel{border-left-color:var(--warn)} .ai-part.faux,.ai-part.vide{border-left-color:var(--bad)}
 .ai-part p b{font-weight:600}
+.ai-part p{margin:0}
+.ai-rev.dis{border-left-color:var(--warn)}
+.ai-more>summary{cursor:pointer;font-weight:600;color:var(--pen)}
+.ai-more[open]>summary{margin-bottom:6px}
+.ai-more p+p{margin-top:6px}
+.ai-sum .row b{font-weight:600}
 .ai-box>.row:first-child{flex-wrap:nowrap;align-items:flex-start}
 .ai-box>.row:first-child h2{flex:1;min-width:0}
 .ai-box>.row:first-child .sp{display:none}

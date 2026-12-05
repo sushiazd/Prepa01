@@ -259,6 +259,137 @@
     return { has, learned, open, item, button, list, meth: k => (LEARN()[k] || {}).meth || '', active: () => !!LES };
   };
 
+  /* ---------- IA du site pour les copies (fonction Supabase explain) ----------
+     Partagé par SiteCore et les pages à moteur propre (elec) :
+     - call(body, { signal, onText }) : POST à explain avec le jeton du compte, réponse lue en flux ; renvoie le texte.
+       Erreurs : code 'login' (pas connecté), 'quota' (limite du jour), sinon message lisible.
+     - findJSON(texte) : le dernier objet JSON qui contient « parts » (balises ===PREPA01_START=== tolérées).
+     - Vérification d'une copie rendue (mode 'review') : reviewPrompt({ name, dur, note, rules, perItem, parts }) où
+       parts = [{ title, pts, qs: [{ title, q, corr, items: [{ label, exp, got, st, pts? }] }] }] (q et corr en HTML) ;
+       normalize(objet, parts) → { note, general, parts: [{ idx, t, max, pts, agree, check, hint, explain, advice }] } ;
+       partHTML(p, hidden) (remarques sous le titre d'une partie ; hidden : corrigé encore masqué, l'explication
+       qui donne la réponse reste repliée) et sumHTML(état, rev, note du site). */
+  window.SiteAIReview = (function () {
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtP = x => String(Math.round(x * 100) / 100).replace('.', ',');
+    // texte lisible d'un morceau de HTML (énoncés, corrigés) : schémas signalés, TeX gardé tel quel
+    const toText = h => {
+      const d = document.createElement('div');
+      d.innerHTML = String(h == null ? '' : h).replace(/<svg[\s\S]*?<\/svg>/gi, ' [schéma] ').replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/t[dh]>/gi, ' | ').replace(/<\/(p|li|h\d|tr|div|pre|ul|ol|table)>/gi, '$&\n').replace(/<li[^>]*>/gi, '• ');
+      d.querySelectorAll('annotation[encoding="application/x-tex"]').forEach(a => { const k = a.closest('.katex'); if (k) k.replaceWith('$' + a.textContent.trim() + '$'); });
+      return d.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    };
+    async function call(body, o = {}) {
+      const A = window.SiteAccount;
+      const token = A && A.accessToken ? await A.accessToken().catch(() => null) : null;
+      const C = window.QCM_CONFIG || {};   // chargé avec la session (account.js)
+      if (!token || !C.supabaseUrl) throw Object.assign(new Error('login'), { code: 'login' });
+      const r = await fetch(C.supabaseUrl + '/functions/v1/explain', {
+        method: 'POST', signal: o.signal,
+        headers: { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + token },
+        body: JSON.stringify(Object.assign({ page: location.pathname }, body))
+      });
+      if (!r.ok || !r.body) {
+        const j = await r.json().catch(() => ({}));
+        throw Object.assign(new Error(j.error || (r.status === 413 ? 'copie trop lourde : enlève des pages.' : `erreur ${r.status}, réessaie.`)), { code: j.code || (r.status === 401 ? 'login' : '') });
+      }
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      let text = '';
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        text += dec.decode(value, { stream: true });
+        if (o.onText) o.onText(text);
+      }
+      if (!text.trim()) throw new Error('l\'IA n\'a rien répondu, réessaie.');
+      return text;
+    }
+    function findJSON(raw) {
+      let s = String(raw || '');
+      const m = /===\s*PREPA01_START\s*===([\s\S]*?)===\s*PREPA01_END\s*===/.exec(s);
+      if (m) s = m[1];
+      s = s.replace(/```(?:json)?/gi, '');
+      // tel quel, puis sans virgules finales, puis guillemets typographiques “ ” remplacés (seulement en dernier recours)
+      const tryJSON = t => { for (const u of [t, t.replace(/,\s*([}\]])/g, '$1'), t.replace(/,\s*([}\]])/g, '$1').replace(/[“”]/g, '"')]) { try { return JSON.parse(u); } catch (e) { /* essai suivant */ } } return null; };
+      for (let i = s.length - 1; i >= 0; i--) {
+        if (s[i] !== '{') continue;
+        let depth = 0, str = false;
+        for (let k = i; k < s.length; k++) {
+          const c = s[k];
+          if (str) { if (c === '\\') k++; else if (c === '"') str = false; continue; }
+          if (c === '"') str = true; else if (c === '{') depth++; else if (c === '}' && --depth === 0) { const o = tryJSON(s.slice(i, k + 1)); if (o && Array.isArray(o.parts)) return o; break; }
+        }
+      }
+      return null;
+    }
+    const num = v => typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.'));
+    const txt = v => String(v == null ? '' : v).trim().slice(0, 2500);
+
+    function reviewPrompt(o) {
+      const n = o.parts.length;
+      const L = [`Sujet blanc : ${o.name}, ${o.dur} min, sans document, noté sur 20. Note donnée par le site : ${fmtP(o.note)}/20.`,
+        'L\'étudiant a tapé ses résultats sur le site, qui les a corrigés automatiquement (verdict par réponse : juste, faux, vide). Ses justifications sont sur papier : tu ne les vois pas.',
+        o.perItem ? 'Barème du site : chaque réponse a son nombre de points (pts) ; les points « sur papier » sont cochés par l\'étudiant lui-même, ne les compte pas.'
+          : 'Barème du site : dans une partie, chaque réponse attendue vaut la même part des points de la partie.',
+        ...(o.rules ? [`Rigueur propre à la matière (pour tes explications) : ${o.rules}`] : []),
+        '', '=== SUJET, CORRIGÉ ET RÉPONSES DE L\'ÉTUDIANT ==='];
+      o.parts.forEach((p, i) => {
+        L.push('', `--- Partie ${i + 1} (idx ${i}) · ${p.title} · barème : /${fmtP(p.pts)} ---`);
+        p.qs.forEach((q, j) => {
+          L.push(`Question ${i + 1}.${j + 1}${q.title ? ' · ' + toText(q.title) : ''}`, toText(q.q), 'Réponses :');
+          q.items.forEach(it => L.push(`  - ${toText(it.label) || 'réponse'}${it.pts != null ? ` (${fmtP(it.pts)} pt)` : ''} : attendu « ${it.exp} » · tapé « ${it.got} » · site : ${it.st}`));
+          if (q.corr) L.push('Corrigé détaillé :', toText(q.corr));
+        });
+      });
+      const tpl = { v: 1, note: 0, general: 'Bilan court : ce qui va, les erreurs qui reviennent, la priorité pour progresser', parts: o.parts.map((p, i) => ({ idx: i, pts: 0, max: p.pts, agree: true, check: '', hint: '', explain: '', advice: '' })) };
+      L.push('', '=== FORMAT DE TA RÉPONSE ===', `Réponds uniquement avec cet objet JSON, avec exactement une entrée par partie (idx 0 à ${n - 1}) :`, JSON.stringify(tpl, null, 2),
+        '- note : la note sur 20 que tu donnerais aux réponses tapées, avec le barème du site ; pts : tes points pour la partie.',
+        '- agree : false seulement si tu es sûr qu\'un verdict du site est faux dans la partie ; check dit alors quelle réponse et pourquoi (vide sinon).',
+        '- hint : pour une partie avec au moins une réponse fausse ou vide, où chercher l\'erreur, SANS donner la réponse ni le résultat : l\'étudiant peut encore chercher. Vide sinon.',
+        '- explain : l\'explication de chaque erreur de la partie (ce qu\'il a tapé, ce qui était attendu, d\'où vient l\'erreur, la bonne méthode et le bon résultat). Vide si tout est juste.',
+        '- advice : un conseil précis pour le vrai contrôle. Vide si rien d\'utile à dire.');
+      return L.join('\n');
+    }
+    function normalize(j, parts) {
+      if (!j) throw new Error('réponse de l\'IA illisible, réessaie.');
+      const out = parts.map((p, i) => {
+        const q = j.parts.find(x => num(x.idx) === i) || (j.parts.length === parts.length && j.parts[i] && j.parts[i].idx == null ? j.parts[i] : null) || {};
+        let pts = num(q.pts); const mx = num(q.max);
+        if (isFinite(mx) && mx > 0 && Math.abs(mx - p.pts) > 1e-9 && pts <= mx) pts = pts / mx * p.pts;
+        pts = isFinite(pts) ? Math.round(Math.max(0, Math.min(p.pts, pts)) * 100) / 100 : null;
+        return { idx: i, t: p.title, max: p.pts, pts, agree: q.agree !== false && q.agree !== 'false', check: txt(q.check), hint: txt(q.hint), explain: txt(q.explain), advice: txt(q.advice) };
+      });
+      const note = num(j.note);
+      return { note: isFinite(note) ? Math.round(Math.max(0, Math.min(20, note)) * 100) / 100 : null, general: txt(j.general), parts: out, at: Date.now() };
+    }
+    const hasNote = p => p.agree === false || p.explain || p.hint || p.advice;
+    function partHTML(p, hidden) {
+      if (!hasNote(p)) return '';
+      const more = p.explain || p.advice;
+      return `<div class="ai-part ai-rev${p.agree === false ? ' dis' : ''}"><div class="row"><span class="pill ai">Vérification IA</span>${p.agree === false ? '<span class="pill part">Correction du site contestée</span>' : ''}</div>
+        ${p.agree === false && p.check ? `<p><b>Avis de l'IA sur la correction</b> ${esc(p.check)}</p>` : ''}
+        ${hidden && p.hint ? `<p><b>Où chercher</b> ${esc(p.hint)}</p>` : ''}
+        ${more ? `<details class="ai-more"${hidden ? '' : ' open'}><summary>${hidden ? 'Explication de tes erreurs (avec la réponse)' : 'Explication de tes erreurs'}</summary>${p.explain ? `<p>${esc(p.explain)}</p>` : ''}${p.advice ? `<p><b>Conseil</b> ${esc(p.advice)}</p>` : ''}</details>` : ''}</div>`;
+    }
+    // état : 'wait' | 'login' | 'err' (msg) | 'done' (rev)
+    function sumHTML(st, rev, site, msg) {
+      const head = t => `<div class="row"><span class="pill ai">Vérification IA</span><b>${t}</b></div>`;
+      let body;
+      if (st === 'wait') body = head('L\'IA relit ta copie…') + '<p class="sub" style="margin-top:6px">Elle vérifie la correction du site et prépare l\'explication de tes erreurs (environ 20 secondes).</p>';
+      else if (st === 'login') body = head('Vérification par l\'IA') + '<p class="sub" style="margin-top:6px">Connecte-toi sur <a href="../#compte">l\'accueil du site</a> pour que l\'IA vérifie ta copie et t\'explique tes erreurs.</p>';
+      else if (st === 'err') body = head('Vérification par l\'IA impossible') + `<p class="sub" style="margin-top:6px">${esc(msg || '')}</p><div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="aiRevRetry">Réessayer</button></div>`;
+      else {
+        const dis = rev.parts.filter(p => p.agree === false).length, errs = rev.parts.filter(p => p.explain || p.hint).length;
+        body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : 'L\'IA confirme la correction du site')
+          + (rev.general ? `<p class="sub" style="margin-top:6px">${esc(rev.general)}</p>` : '')
+          + (dis && rev.note != null ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
+          + (errs ? '<p class="fine" style="margin-top:6px">Ses explications sont sous le titre de chaque partie concernée. L\'IA peut se tromper : vérifie avec le corrigé.</p>' : '');
+      }
+      return `<section class="card ai-sum" id="aiRevSum">${body}</section>`;
+    }
+    return { call, findJSON, toText, reviewPrompt, normalize, partHTML, sumHTML, hasNote, esc, fmtP };
+  })();
+
   window.SiteCore = function (cfg) {
     /* ---------- Outils ---------- */
     const $ = (s, r = document) => r.querySelector(s);
@@ -666,18 +797,19 @@
     function annRender() {
       const E = cfg.EXAM, A = E && annOf(E.ann);
       if (!A) { cfg.EXAM = null; cfg.views.blanc(); return; }
-      const exs = E.exs = annExos(E.ann), S = E.done ? annScore(exs, E) : null, K = cfg.lesson;
+      const exs = E.exs = annExos(E.ann), S = E.done && !E.ai ? annScore(exs, E) : null, K = cfg.lesson, AIP = E.ai ? E.ai.parts : null;
       const item = it => it.type !== 'self' ? K.itemHTML(it, it.id, E.ans[it.id] || '')
         : E.done ? `<label class="ann-self"><input type="checkbox" data-annself="${it.id}"${E.self && E.self[it.id] ? ' checked' : ''}><span>${it.sol || it.lab}</span><span class="fine">${fmtP(it.pts || 1)} pt</span></label>`
         : `<p class="ann-paper"><span class="fine">Sur ta feuille :</span> ${it.lab} <span class="fine">(${fmtP(it.pts || 1)} pt)</span></p>`;
       app.innerHTML = `<div><p class="eyebrow">Vrai CC retapé${A.sub ? ' · ' + esc(A.sub) : ''}</p><h1>${esc(A.title)}</h1>${A.rules ? `<p class="sub">${A.rules}</p>` : ''}</div>`
-        + exs.map((ex, i) => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${S ? `<span data-annper="${i}">${fmtP(S.per[i])}</span>/` : ''}${fmtP(ex.pts)} pt${ex.pts > 1 ? 's' : ''})</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px">${p.title ? `<h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3>` : ''}<div class="q">${p.q}</div><div class="items">${p.items.map(item).join('')}</div>${E.done && p.corr ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}</div></details>` : ''}</div>`).join('')}</section>`).join('')
-        + (E.done ? `<section class="card"><div class="row"><span class="score" id="annNote">${fmt1(S.note)}</span><span class="sub">/ 20 · <span id="annPts">${fmtP(S.got)}</span>/${fmtP(S.tot)} points au barème</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div>
-            ${annPaper(E.ann) ? `<p class="sub" style="margin-top:8px">Les réponses dans les cases sont notées automatiquement. Pour ce qui se rédige sur la feuille, coche ce que ta copie contient <b>vraiment</b> : la note se met à jour. Sois aussi sévère qu'un correcteur : une réponse sans justification ne rapporte pas les points de justification.</p>` : ''}</section>`
+        + exs.map((ex, i) => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${S ? `<span data-annper="${i}">${fmtP(S.per[i])}</span>/` : AIP && AIP[i] ? fmtP(AIP[i].pts) + '/' : ''}${fmtP(ex.pts)} pt${ex.pts > 1 ? 's' : ''})</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px">${p.title ? `<h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3>` : ''}<div class="q">${p.q}</div><div class="items">${p.items.map(item).join('')}</div>${E.done && p.corr ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+        + (E.done ? `<section class="card"><div class="row"><span class="score" id="annNote">${fmt1(S ? S.note : E.note)}</span><span class="sub">/ 20${S ? ` · <span id="annPts">${fmtP(S.got)}</span>/${fmtP(S.tot)} points au barème` : ''}</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div>
+            ${S && annPaper(E.ann) ? `<p class="sub" style="margin-top:8px">Les réponses dans les cases sont notées automatiquement. Pour ce qui se rédige sur la feuille, coche ce que ta copie contient <b>vraiment</b> : la note se met à jour. Sois aussi sévère qu'un correcteur : une réponse sans justification ne rapporte pas les points de justification.</p>` : ''}</section>`
           : `<section class="card">${A.help || ''}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
       if (cfg.typeset) cfg.typeset(app);
       if (S) Object.entries(S.fb).forEach(([iid, h]) => { const fb = $(`.it[data-id="${iid}"] .fb`, app); if (fb) fb.innerHTML = h; });
       startTick();
+      if (E.done) { if (E.ai) aiDecorate(); else aiReview(); }
     }
     function annSubmit(auto) {
       const E = cfg.EXAM; if (!E || E.done || !E.ann) return;
@@ -758,8 +890,8 @@
         det.open = false; det.querySelector('summary').textContent = 'Voir le corrigé';
         if (cfg.examItems) det.insertAdjacentHTML('beforebegin', `<div class="row retry" style="margin-top:14px"><button type="button" class="btn btn-primary" data-act="tryPart">Vérifier mon essai</button><span class="fine" data-trymsg>Tant que le corrigé est fermé, tu peux encore chercher : modifie tes réponses ci-dessus. Ça ne change ni la note ni la copie.</span></div>`);
       });
-      if (!hidden.length || !app.firstElementChild) return;
-      app.firstElementChild.insertAdjacentHTML('afterend', `<section class="card" id="corrBar"><div class="row"><p class="sub" style="margin:0;flex:1;min-width:220px">${barText(hidden.length)}</p><button type="button" class="btn" data-act="revealAll">Tout révéler</button></div></section>`);
+      if (hidden.length && app.firstElementChild) app.firstElementChild.insertAdjacentHTML('afterend', `<section class="card" id="corrBar"><div class="row"><p class="sub" style="margin:0;flex:1;min-width:220px">${barText(hidden.length)}</p><button type="button" class="btn" data-act="revealAll">Tout révéler</button></div></section>`);
+      aiReview();   // vérification par l'IA du site (plus bas)
     }
     async function tryPart(b) {
       const part = b.closest('.ex') || b.parentElement.parentElement, det = $('details.corr', part), msg = $('[data-trymsg]', part);
@@ -793,7 +925,7 @@
       const t = e.target.closest('[data-act="tryPart"]');
       if (t) { if (cfg.EXAM && cfg.EXAM.done) tryPart(t); return; }
       if (!e.target.closest('[data-act="revealAll"]')) return;
-      $$('details.corr', app).forEach(d => { d.open = true; });
+      $$('details.corr, details.ai-more', app).forEach(d => { d.open = true; });
       $$('.retry', app).forEach(r => r.remove());
       const bar = $('#corrBar'); if (bar) bar.remove();
     });
@@ -816,15 +948,10 @@
       meca: 'Exige l\'isolement du solide, le schéma des actions mécaniques extérieures, les torseurs écrits au bon point avec toutes leurs composantes, la justification des actions transmissibles par chaque liaison, le principe fondamental de la statique écrit en entier (résultante et moment), les unités.',
       ms1: 'Exige les justifications : pas de table de vérité quand l\'énoncé l\'interdit, quantificateurs écrits dans le bon ordre, négations exactes, raisonnement annoncé (absurde, contraposée, récurrence, double inclusion) et mené jusqu\'au bout, dénombrements justifiés (ordre, répétitions, formule utilisée).',
       ma2: 'Exige les justifications : domaine de définition et de dérivabilité, continuité ou intégrabilité justifiées, développements limités démontrés quand l\'énoncé le demande, tableaux de variations complets, limites justifiées (croissances comparées, DL), calculs menés proprement jusqu\'au résultat simplifié.',
+      eln: 'Exige les conversions de base détaillées (divisions successives, puissances), les tables de vérité complètes, les simplifications justifiées (propriétés de l\'algèbre de Boole nommées, tableaux de Karnaugh avec les regroupements dessinés), les schémas logiques et les chronogrammes tracés.',
       el2: 'Exige les schémas (circuit redessiné, générateur de Thévenin équivalent), le fléchage des tensions et des courants, les lois utilisées nommées (Millman, pont diviseur, lois des mailles et des nœuds), l\'équation différentielle établie, la constante de temps, les tracés demandés et les unités.'
     };
-    // texte lisible d'un morceau de HTML (énoncés, corrigés) : schémas signalés, TeX gardé tel quel
-    const toText = h => {
-      const d = document.createElement('div');
-      d.innerHTML = String(h == null ? '' : h).replace(/<svg[\s\S]*?<\/svg>/gi, ' [schéma] ').replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/t[dh]>/gi, ' | ').replace(/<\/(p|li|h\d|tr|div|pre|ul|ol|table)>/gi, '$&\n').replace(/<li[^>]*>/gi, '• ');
-      return d.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-    };
+    const toText = window.SiteAIReview.toText;   // texte lisible d'un morceau de HTML (énoncés, corrigés)
     function answerOf(it) {
       const a = cfg.answerText ? cfg.answerText(it) : null;
       if (a != null && a !== '') return String(a);
@@ -839,7 +966,7 @@
     // api : prompt de la fonction du site (copie jointe, réponse en JSON seul) ; sinon prompt à coller dans une autre IA
     function aiPrompt(api) {
       const exs = cfg.exam(), S = window.SiteSubjects && SiteSubjects.get(id), name = S && S.name ? S.name : id;
-      const L = [`Tu es un professeur correcteur exigeant à l'ESIR (prépa intégrée, CUPGE 1re année). L'étudiant t'envoie ${api ? 'ci-joint (photos ou PDF)' : 'en photo'} sa copie manuscrite pour le sujet blanc suivant : ${name}, ${Math.round(cfg.DUR / 60)} min, sans document, noté sur 20.`,
+      const L = [`Tu es un professeur correcteur exigeant à l'ESIR (prépa intégrée, CUPGE 1re année). L'étudiant t'envoie ${api ? 'ci-joint (photos ou PDF)' : 'en photo'} sa copie manuscrite pour le sujet blanc suivant : ${name}, ${Math.round(((cfg.EXAM && cfg.EXAM.dur) || cfg.DUR) / 60)} min, sans document, noté sur 20.`,
         '', 'Consignes de correction :',
         '- Corrige comme au vrai contrôle sur table : la démarche, les justifications, les schémas, les unités et la rédaction comptent, pas seulement le résultat. Un résultat juste sans justification n\'a pas tous les points.',
         '- Pour chaque partie, la solution exacte et le corrigé détaillé sont donnés ci-dessous : c\'est la référence absolue. Ne refais pas les calculs autrement et ne t\'en écarte pas.',
@@ -863,22 +990,7 @@
     }
     // lecture tolérante de la réponse collée : bloc entre balises, sinon le dernier objet JSON qui contient « parts »
     function aiParse(raw, exs) {
-      let s = String(raw || '');
-      const m = /===\s*PREPA01_START\s*===([\s\S]*?)===\s*PREPA01_END\s*===/.exec(s);
-      if (m) s = m[1];
-      s = s.replace(/```(?:json)?/gi, '');
-      // tel quel, puis sans virgules finales, puis guillemets typographiques “ ” remplacés (seulement en dernier recours)
-      const tryJSON = t => { for (const u of [t, t.replace(/,\s*([}\]])/g, '$1'), t.replace(/,\s*([}\]])/g, '$1').replace(/[“”]/g, '"')]) { try { return JSON.parse(u); } catch (e) { /* essai suivant */ } } return null; };
-      let j = null;
-      for (let i = s.length - 1; i >= 0 && !j; i--) {
-        if (s[i] !== '{') continue;
-        let depth = 0, str = false;
-        for (let k = i; k < s.length; k++) {
-          const c = s[k];
-          if (str) { if (c === '\\') k++; else if (c === '"') str = false; continue; }
-          if (c === '"') str = true; else if (c === '{') depth++; else if (c === '}' && --depth === 0) { const o = tryJSON(s.slice(i, k + 1)); if (o && Array.isArray(o.parts)) j = o; break; }
-        }
-      }
+      const j = window.SiteAIReview.findJSON(raw);
       if (!j) throw new Error('je ne trouve pas le bloc JSON de la correction (entre ===PREPA01_START=== et ===PREPA01_END===).');
       const num = v => typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.'));
       const txt = v => String(v == null ? '' : v).trim().slice(0, 2000);
@@ -899,13 +1011,15 @@
     function aiFinish(raw) {
       const E = cfg.EXAM; if (!E || E.done) throw new Error('aucun sujet blanc en cours.');
       const exs = cfg.exam(), c = aiParse(raw, exs), now = Date.now();
+      // vrai CC : barème en points du CC, note ramenée sur 20
+      const tot = exs.reduce((a, ex) => a + ex.pts, 0), note = tot ? Math.round(c.note * 20 / tot * 100) / 100 : c.note;
       stopTick(); TALLY = {};
-      Object.assign(E, { done: true, running: false, closed: true, note: c.note, ai: { general: c.general, parts: c.parts, at: now } });
+      Object.assign(E, { done: true, running: false, closed: true, note, ai: { general: c.general, parts: c.parts, at: now } });
       const sk = {}, rr = {};
       c.parts.forEach((p, i) => skillsOf(exs[i]).forEach(k => { const t = sk[k] || (sk[k] = [0, 0]); t[0] += p.pts / p.max; t[1]++; }));
       Object.keys(sk).forEach(k => { rr[k] = sk[k][0] / sk[k][1]; sk[k] = [Math.round(sk[k][0] * 100) / 100, sk[k][1]]; });
       const H = ls.get(HK, []);
-      H.push(Object.assign({ id: String(E.seed), ts: now, note: c.note, dur: Math.min(cfg.DUR, Math.round((now - E.t0) / 1000)), sk, ai: { general: c.general, parts: c.parts } }, E.target ? { cible: true } : {}));
+      H.push(Object.assign({ id: String(E.seed), ts: now, note, dur: Math.min(E.dur || cfg.DUR, Math.round((now - E.t0) / 1000)), sk, ai: { general: c.general, parts: c.parts } }, E.target ? { cible: true } : {}, E.ann ? { ann: E.ann } : {}));
       ls.set(HK, H);
       const P = pst();
       // la copie compte comme une révision de chaque compétence du sujet (sans-faute si au moins 99 %)
@@ -915,25 +1029,98 @@
       aiClear();
       const m = $('#aiModal'); if (m) m.remove();
       cfg.renderExam(); window.scrollTo(0, 0);
-      toast(`Copie corrigée par l'IA : ${fmtP(c.note)}/20.`);
+      toast(`Copie corrigée par l'IA : ${fmtP(note)}/20.`);
     }
     const aiPartHTML = p => `<div class="ai-part ${esc(p.status)}"><div class="row"><span class="pill ${p.status === 'juste' ? 'ok' : p.status === 'partiel' ? 'part' : 'bad'}">${fmtP(p.pts)}/${fmtP(p.max)} · corrigé IA</span></div>
-      ${p.good ? `<p><b>✓ Ce qui est validé</b> ${esc(p.good)}</p>` : ''}${p.missing ? `<p><b>✗ Points perdus sur ta copie</b> ${esc(p.missing)}</p>` : ''}${p.advice ? `<p><b>💡 Conseil DS</b> ${esc(p.advice)}</p>` : ''}</div>`;
+      ${p.good ? `<p><b>Ce qui est validé</b> ${esc(p.good)}</p>` : ''}${p.missing ? `<p><b>Points perdus sur ta copie</b> ${esc(p.missing)}</p>` : ''}${p.advice ? `<p><b>Conseil DS</b> ${esc(p.advice)}</p>` : ''}</div>`;
     function aiDecorate() {
       const ai = cfg.EXAM.ai, cards = $$('section.card', app).filter(s => $('.ex', s));
       cards.forEach((card, i) => { const p = ai.parts[i]; if (!p) return; $$('.fb', card).forEach(f => { f.innerHTML = ''; }); const h = $('h2', card); if (h) h.insertAdjacentHTML('afterend', aiPartHTML(p)); });
       if (app.firstElementChild) app.firstElementChild.insertAdjacentHTML('afterend', `<section class="card ai-sum"><div class="row"><span class="pill ai">Corrigé IA</span><b>${fmtP(cfg.EXAM.note)}/20</b><span class="fine">Note donnée par l'IA sur ta copie papier, avec le corrigé du site comme référence. Les réponses tapées à l'écran ne comptent pas.</span></div>${ai.general ? `<p class="sub" style="margin-top:8px">${esc(ai.general)}</p>` : ''}</section>`);
     }
     // étiquette d'une copie dans « Mes copies »
-    const copyTag = r => (r.ann ? ' · ' + esc((annOf(r.ann) || {}).title || 'vrai CC') : '') + (r.cible ? ' · ciblé' : '') + (r.ai ? ` <span class="pill ai">Corrigé IA</span> <button type="button" class="linkbtn" data-aicopy="${esc(r.id)}">voir</button>` : '');
+    const copyTag = r => (r.ann ? ' · ' + esc((annOf(r.ann) || {}).title || 'vrai CC') : '') + (r.cible ? ' · ciblé' : '') + (r.ai ? ` <span class="pill ai">Corrigé IA</span> <button type="button" class="linkbtn" data-aicopy="${esc(r.id)}">voir</button>`
+      : r.rev ? ` <span class="pill ai">Vérifié IA</span> <button type="button" class="linkbtn" data-aicopy="${esc(r.id)}">voir</button>` : '');
     function aiReport(rid, btn) {
-      const r = ls.get(HK, []).filter(x => String(x.id) === String(rid) && x.ai).pop(); if (!r) return;
+      const r = ls.get(HK, []).filter(x => String(x.id) === String(rid) && (x.ai || x.rev)).pop(); if (!r) return;
+      if (!r.ai) return revReport(r, btn);
       const old = $('#aiReport'); if (old) old.remove();
       const host = btn.closest('section') || app.lastElementChild;
       host.insertAdjacentHTML('afterend', `<section class="card" id="aiReport"><div class="row"><h2>Copie du ${new Date(r.ts).toLocaleDateString('fr-FR')} · ${fmtP(r.note)}/20</h2><span class="pill ai">Corrigé IA</span><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiReportClose">Fermer</button></div>
         ${r.ai.general ? `<p class="sub">${esc(r.ai.general)}</p>` : ''}${r.ai.parts.map(p => `<h3 style="font:600 17px/1.3 var(--serif);margin-top:14px">${esc(p.t || 'Partie ' + (p.idx + 1))}</h3>${aiPartHTML(p)}`).join('')}</section>`);
       $('#aiReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    function revReport(r, btn) {
+      const R = window.SiteAIReview, old = $('#aiReport'); if (old) old.remove();
+      const host = btn.closest('section') || app.lastElementChild, ps = r.rev.parts.filter(R.hasNote);
+      host.insertAdjacentHTML('afterend', `<section class="card" id="aiReport"><div class="row"><h2>Copie du ${new Date(r.ts).toLocaleDateString('fr-FR')} · ${fmtP(r.note)}/20</h2><span class="pill ai">Vérifié IA</span><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiReportClose">Fermer</button></div>
+        ${R.sumHTML('done', r.rev, r.note).replace(/^<section[^>]*>|<\/section>$/g, '').replace(/<p class="fine"[^>]*>Ses explications[\s\S]*?<\/p>/, '')}
+        ${ps.length ? ps.map(p => `<h3 style="font:600 17px/1.3 var(--serif);margin-top:14px">${esc(p.t || 'Partie ' + (p.idx + 1))}</h3>${R.partHTML(p, false)}`).join('') : '<p class="sub">Aucune erreur relevée par l\'IA.</p>'}</section>`);
+      $('#aiReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    /* ---------- Copie rendue : vérification par l'IA du site, par défaut ----------
+       À chaque sujet blanc (ou vrai CC) rendu avec les réponses tapées, l'IA relit la copie (SiteAIReview, mode
+       'review') : elle vérifie les verdicts du site (forme équivalente refusée, réponse fausse acceptée) et explique
+       chaque erreur. La note enregistrée ne change pas : l'avis de l'IA s'affiche à côté (carte en haut, remarques
+       sous le titre de chaque partie concernée). Le résultat est gardé dans la copie (r.rev) : pas de nouvel appel en
+       revenant dessus, et il se relit dans « Mes copies ». Corrigé encore masqué (« Vérifier mon essai ») : seule
+       l'indication « Où chercher » est visible ; ouvrir l'explication, qui donne la réponse, révèle aussi le corrigé. */
+    const REV = {};
+    const revRec = E => ls.get(HK, []).filter(r => String(r.id) === String(E.seed) && !r.ai).pop();
+    function siteVerdict(it) {
+      if (it.type === 'self') return 'sur papier (non vu)';
+      const p = $(`.it[data-id="${it.id}"] .fb .pill`, app);
+      if (!p) return 'non noté';
+      if (p.classList.contains('ok')) return 'juste';
+      if (/vide/i.test(p.textContent)) return 'vide';
+      if (p.classList.contains('part')) return 'partiel';
+      return 'faux';
+    }
+    function givenOf(it, v) {
+      if (it.type === 'self') return 'sur papier';
+      const empty = v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+      if (empty) return '(vide)';
+      if (it.opts && it.opts.length) return [].concat(v).map(x => { const o = it.opts.find(o => String(o.v) === String(x)); return o ? toText(o.t) : String(x); }).join(', ');
+      return (typeof v === 'object' ? JSON.stringify(v) : String(v)).slice(0, 1500);
+    }
+    function revInput(E) {
+      const S = window.SiteSubjects && SiteSubjects.get(id);
+      const parts = cfg.exam().map(ex => ({ title: ex.title, pts: ex.pts, qs: ex.parts.map(p => ({ title: p.title, q: p.q, corr: p.corr,
+        items: p.items.map(it => ({ label: it.label || it.lab || '', exp: answerOf(it), got: givenOf(it, E.ans[it.id]), st: siteVerdict(it), pts: E.ann ? (it.pts || 1) : null })) })) }));
+      return { name: (S && S.name) || id, dur: Math.round((E.dur || cfg.DUR) / 60), note: E.note, rules: AI_RULES[id], perItem: !!E.ann, parts };
+    }
+    function revSum(html) { const o = $('#aiRevSum'); if (o) o.outerHTML = html; else if (app.firstElementChild) app.firstElementChild.insertAdjacentHTML('afterend', html); }
+    function revDecorate(rev) {
+      const R = window.SiteAIReview;
+      $$('.ai-rev', app).forEach(x => x.remove());
+      $$('section.card', app).filter(s => $('.ex', s)).forEach((card, i) => { const p = rev.parts[i], h = $('h2', card); if (p && h) h.insertAdjacentHTML('afterend', R.partHTML(p, !!$('.retry', card))); });
+      revSum(R.sumHTML('done', rev, cfg.EXAM.note));
+    }
+    function aiReview(force) {
+      const E = cfg.EXAM, R = window.SiteAIReview;
+      if (!E || !E.done || E.ai || !cfg.exam || !R) return;
+      const rec = revRec(E); if (!rec || rec.vide || rec.a === 0) return;   // copie vide (ou tout sur papier) : rien à vérifier
+      if (rec.rev && !force) { revDecorate(rec.rev); return; }
+      const key = String(E.seed);
+      revSum(R.sumHTML('wait'));
+      if (!REV[key]) {
+        const inp = revInput(E);   // lu tout de suite : les pastilles Juste / Faux posées par la page
+        REV[key] = R.call({ mode: 'review', prompt: R.reviewPrompt(inp) }).then(t => R.normalize(R.findJSON(t), inp.parts)).finally(() => { delete REV[key]; });
+      }
+      REV[key].then(rev => {
+        const H = ls.get(HK, []), r = H.filter(x => String(x.id) === key && !x.ai).pop();
+        if (r && !r.rev) { r.rev = rev; ls.set(HK, H); }
+        if (cfg.EXAM === E && $('#aiRevSum')) revDecorate(rev);
+      }, err => {
+        if (cfg.EXAM !== E || !$('#aiRevSum')) return;
+        revSum(err.code === 'login' ? R.sumHTML('login') : R.sumHTML('err', null, null, err.message || String(err)));
+      });
+    }
+    // ouvrir l'explication de l'IA (qui donne la réponse) révèle aussi le corrigé de la partie
+    document.addEventListener('toggle', e => {
+      const d = e.target; if (!d.open || !d.matches || !d.matches('details.ai-more')) return;
+      const card = d.closest('section.card'); if (card) $$('details.corr', card).forEach(c => { c.open = true; });
+    }, true);
     // bandeau du sujet en cours, puis fenêtre d'envoi de la copie
     function aiBar() {
       if (!cfg.exam || $('#aiBar') || !app.firstElementChild) return;
@@ -1006,25 +1193,11 @@
         const ko = Math.round(files.reduce((a, f) => a + f.data.length, 0) * 3 / 4 / 1024);
         aiSay(`Envoi de la copie (${ko >= 1024 ? fmtP(Math.round(ko / 102.4) / 10) + ' Mo' : ko + ' ko'})…`);
         aiCtl = new AbortController();
-        const r = await fetch(C.supabaseUrl + '/functions/v1/explain', {
-          method: 'POST', signal: aiCtl.signal,
-          headers: { 'Content-Type': 'application/json', apikey: C.supabaseAnonKey, Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ mode: 'grade', prompt: aiPrompt(true), files, page: location.pathname })
-        });
-        if (!r.ok || !r.body) {
-          const j = await r.json().catch(() => ({}));
-          throw Object.assign(new Error(j.error || (r.status === 413 ? 'copie trop lourde : enlève des pages.' : `erreur ${r.status}, réessaie.`)), { code: j.code || (r.status === 401 ? 'login' : '') });
-        }
-        const n = cfg.exam().length, rd = r.body.getReader(), dec = new TextDecoder();
-        let text = '';
-        aiSay('L\'IA lit ta copie…');
-        for (;;) {
-          const { value, done } = await rd.read(); if (done) break;
-          text += dec.decode(value, { stream: true });
-          const k = (text.match(/"idx"\s*:/g) || []).length;
-          if (k) aiSay(`L'IA corrige la partie ${Math.min(k, n)} sur ${n}…`);
-        }
-        if (!text.trim()) throw new Error('l\'IA n\'a rien répondu, réessaie.');
+        const n = cfg.exam().length;
+        const text = await window.SiteAIReview.call({ mode: 'grade', prompt: aiPrompt(true), files }, { signal: aiCtl.signal, onText: t => {
+          const k = (t.match(/"idx"\s*:/g) || []).length;
+          aiSay(k ? `L'IA corrige la partie ${Math.min(k, n)} sur ${n}…` : 'L\'IA lit ta copie…');
+        } });
         aiBusy = false;
         try { aiFinish(text); } catch (err) { throw new Error(/PREPA01/.test(err.message) ? "réponse de l'IA illisible, réessaie." : err.message + ' Réessaie.'); }
       } catch (err) {
@@ -1071,6 +1244,7 @@
       else if (act === 'aiClose') aiClose();
       else if (act === 'aiReportClose') { const r = $('#aiReport'); if (r) r.remove(); }
       else if (act === 'aiGrade') aiGrade();
+      else if (act === 'aiRevRetry') aiReview(true);
       else if (act === 'aiDel') { if (aiBusy) return; const p = AIF.splice(+b.dataset.i, 1)[0]; if (p && p.url) URL.revokeObjectURL(p.url); aiFiles(); aiSay(''); }
       else if (act === 'aiCopy') {
         const t = $('#aiPrompt'), done = ok => { $('#aiCopied').textContent = ok ? 'Copié : colle-le dans l\'IA avec la photo de ta copie.' : 'Copie impossible : ouvre « Voir le prompt » et copie-le à la main.'; };

@@ -382,7 +382,7 @@
         const dis = rev.parts.filter(p => p.agree === false).length, errs = rev.parts.filter(p => p.explain || p.hint).length;
         body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : 'L\'IA confirme la correction du site')
           + (rev.general ? `<p class="sub" style="margin-top:6px">${esc(rev.general)}</p>` : '')
-          + (dis && rev.note != null ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
+          + (dis && rev.note != null && Math.abs(rev.note - site) >= 0.05 ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
           + (errs ? '<p class="fine" style="margin-top:6px">Ses explications sont sous le titre de chaque partie concernée. L\'IA peut se tromper : vérifie avec le corrigé.</p>' : '');
       }
       return `<section class="card ai-sum" id="aiRevSum">${body}</section>`;

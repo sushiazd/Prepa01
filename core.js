@@ -776,13 +776,14 @@
        encore validée dans le parcours, peu maîtrisée, ou souvent ratée dans les dernières copies.
        La page appelle examPlan(EXAM_PLAN) dans examExos, tally(it, score) pour chaque réponse corrigée,
        et ajoute examRecord() à la copie enregistrée (réussite par compétence, pour les prochains ciblages). */
-    let TALLY = {};
+    let TALLY = {}, TW = false;
     // compétence d'une réponse : it.sk (vrais CC retapés), sinon l'identifiant compétence-graine-n°
     const skOf = it => it.sk || it.id.slice(0, it.id.lastIndexOf('-', it.id.lastIndexOf('-') - 1));
     // TALLY[compétence] = [points, réponses, niveau le plus haut des exercices] ; sans niveau (vrai CC) : niveau 3.
     // Le plus haut (depuis le 04/12/2026, avant le plus bas) : une compétence entièrement juste dont une partie au moins
     // était au niveau 3 est validée, même si le sujet lui ajoutait une partie plus facile (élec num : Karnaugh format CC + variante)
-    function tally(it, sc) { const t = TALLY[skOf(it)] || (TALLY[skOf(it)] = [0, 0, -1]); t[0] += sc; t[1]++; t[2] = Math.max(t[2], it.lv != null ? it.lv : M.TOP); return sc; }
+    // w : poids de la réponse dans la note (algo : fonction 3, complexité 1), le même dans la réussite de la compétence
+    function tally(it, sc, w = 1) { const t = TALLY[skOf(it)] || (TALLY[skOf(it)] = [0, 0, -1]); t[0] += w * sc; t[1] += w; if (w !== 1) TW = true; t[2] = Math.max(t[2], it.lv != null ? it.lv : M.TOP); return sc; }
     // réponses données dans la copie (une copie sans aucune réponse n'est pas enregistrée)
     const filled = v => v != null && (Array.isArray(v) ? v.length > 0 : typeof v === 'object' ? Object.keys(v).length > 0 : String(v).trim() !== '');
     const answered = () => Object.values((cfg.EXAM && cfg.EXAM.ans) || {}).filter(filled).length;
@@ -790,7 +791,7 @@
        elle est validée (comme un test d'entrée réussi) ; ratée (moins de 3/4 des points) alors qu'elle était validée, elle revient tout de suite
        en révision (maîtrise sous 60 %). Renvoie les noms des compétences validées et remises en révision. */
     function examToPath(sk) {
-      const P = pst(), now = Date.now(), out = { val: [], rev: [], pth: {} };
+      const P = pst(), now = Date.now(), out = { val: [], rev: [], pth: {}, pf: {} };
       Object.keys(sk).forEach(k => {
         const K = skById(k), [pts, n, lv] = sk[k]; if (!K || !n) return;
         const s = skS(P, k), r = Math.max(0, Math.min(1, pts / n)), was = isVal(s);
@@ -803,20 +804,60 @@
         let f = was ? 'was' : '';
         if (was && r < .75) { s.m = Math.min(s.m, M.REV - 5); out.rev.push(K.name); f = 'rev'; }
         else if (!was && isVal(s)) { out.val.push(K.name); f = 'val'; }
-        out.pth[k] = [Math.round(F.base), Math.round(s.m), f];
+        out.pth[k] = [Math.round(F.base), Math.round(s.m), f]; out.pf[k] = F;   // pf : état avant, pour rejouer (prof IA)
       });
       ls.set(PK, P);
       return out;
     }
+    /* Relecture du prof IA (cfg.prof.sk) : réussite des compétences recalculée avec ses points (chaque fonction garde le
+       meilleur des deux, tests ou IA, avec son poids), puis maîtrise rejouée pour celles qui changent de palier (moins de
+       la moitié, au moins la moitié, tout juste). Compétence pas retravaillée depuis la copie : la copie est rejouée
+       telle quelle ; sinon on ajoute l'écart entre les deux résultats. Renvoie les lignes « nom : a % → b % ». */
+    const tier = x => x >= 1 ? 2 : x >= .5 ? 1 : 0;
+    function profPath(r, E, prof) {
+      if (!cfg.prof || !cfg.prof.sk || r.ai || !r.sk) return [];
+      const nsk = cfg.prof.sk(E, prof, skOf), base = cfg.prof.sk(E, {}, skOf), old = r.sk, moved = [];
+      r.sk = nsk; r.skw = true; r.skp = Object.keys(nsk).filter(k => base[k] && nsk[k][0] > base[k][0] + 1e-9);
+      if (!r.pth && r.ts < Date.UTC(2026, 10, 28, 0, 32)) return moved;   // copie d'avant le lien avec le parcours
+      const P = pst(), pf = r.pf || (r.pf = {}), pth = r.pth || (r.pth = {});
+      Object.keys(nsk).forEach(k => {
+        const o = old[k], K = skById(k); if (!o || !o[1] || !K || !nsk[k][1]) return;
+        const r0 = Math.max(0, Math.min(1, o[0] / o[1])), r1 = Math.max(0, Math.min(1, nsk[k][0] / nsk[k][1]));
+        if (tier(r0) === tier(r1)) return;
+        const s = skS(P, k), m0 = s.m || 0;
+        let F = pf[k];
+        // copie d'avant le 06/12/2026 (état avant pas gardé) : rejouable si c'était le premier exercice de la compétence
+        if (!F && s.n === 1 && Math.abs((s.last || 0) - r.ts) < 5000) F = Object.assign(M.before({}, r0, false, s.last, o[2] == null ? M.TOP : o[2]), { now: s.last });
+        if (!F) return;
+        if (s.last === F.now) {
+          s.ko = F.ko0; s.st = F.st0; if (r0 === 1) s.ok = Math.max(0, (s.ok || 0) - 1);
+          if (r1 === 1) { s.ok = (s.ok || 0) + 1; s.st++; s.ko = 0; } else { s.st = 0; if (r1 < .5) s.ko++; }
+          if (!F.was) s.ever = false;
+          if (!F.was && r1 === 1 && (F.d >= M.TOP || !r.cible)) { s.m = Math.max(F.m0 || 0, VAL); s.ever = true; s.S = 1; s.last = F.now; }
+          else M.apply(s, Object.assign({}, F, { r: r1 }));
+          let f = F.was ? 'was' : '';
+          if (F.was && r1 < .75) { s.m = Math.min(s.m, M.REV - 5); f = 'rev'; } else if (!F.was && isVal(s)) f = 'val';
+          pth[k] = [Math.round(F.base), Math.round(s.m), f];
+        } else {
+          const a = {}, b = {}; M.apply(a, Object.assign({}, F, { r: r0 })); M.apply(b, Object.assign({}, F, { r: r1 }));
+          s.m = Math.max(0, Math.min(100, m0 + b.m - a.m)); if (!s.ever) s.m = Math.min(s.m, VAL - 1);
+          if (pth[k]) pth[k][1] = Math.max(0, Math.round(pth[k][1] + b.m - a.m));
+        }
+        pf[k] = F;
+        moved.push(`${K.name} : ${Math.round(m0)} % → ${Math.round(s.m)} %`);
+      });
+      if (moved.length) ls.set(PK, P);
+      return moved;
+    }
     function examRecord() {
       const sk = {}; Object.keys(TALLY).forEach(k => { sk[k] = [Math.round(TALLY[k][0] * 100) / 100, TALLY[k][1], TALLY[k][2]]; });
-      TALLY = {};
+      const skw = TW; TALLY = {}; TW = false;
       const a = answered();
       // copie d'un vrai CC qui se rédige sur papier : pas « vide » même sans case remplie
       if (!a && !(cfg.EXAM && cfg.EXAM.ann && annPaper(cfg.EXAM.ann))) { toast("Copie vide : elle n'est pas enregistrée."); return { sk, vide: true }; }
       const sync = examToPath(sk);
       if (sync.val.length || sync.rev.length) toast([sync.val.length ? 'Parcours : validée' + (sync.val.length > 1 ? 's' : '') + ' grâce à ce sujet : ' + sync.val.join(', ') + '.' : '', sync.rev.length ? 'À revoir dans le parcours : ' + sync.rev.join(', ') + '.' : ''].filter(Boolean).join(' '), 9000);
-      return Object.assign(cfg.EXAM && cfg.EXAM.target ? { sk, cible: true } : { sk }, { a, pth: sync.pth, ex: snap(cfg.EXAM) });
+      return Object.assign(cfg.EXAM && cfg.EXAM.target ? { sk, cible: true } : { sk }, { a, pth: sync.pth, pf: sync.pf, ex: snap(cfg.EXAM) }, skw ? { skw: true } : {});
     }
     const examPlan = def => (cfg.EXAM && cfg.EXAM.target) || def;
 
@@ -1126,7 +1167,7 @@
       const linked = !!r.pth || r.ts >= Date.UTC(2026, 10, 28, 0, 32);
       const line = k => {
         const [pts, n, lv] = r.sk[k], q = pts / n, P = r.pth && r.pth[k], top = lv == null || lv >= M.TOP;
-        const res = r.ai ? pct(100 * q) + ' des points' : `réussite ${fmtP(pts)}/${n}`;
+        const res = r.ai ? pct(100 * q) + ' des points' : (r.skw ? `réussite ${pct(100 * q)}` : `réussite ${fmtP(pts)}/${n}`) + (r.skp && r.skp.includes(k) ? ' avec le prof IA' : '');
         const why = P && P[2] === 'val' ? '<b>validée grâce à ce sujet</b>'
           : P && P[2] === 'rev' ? 'ratée alors qu\'elle était validée : elle revient en révision'
           : P && P[2] === 'was' ? 'déjà validée'
@@ -1137,7 +1178,7 @@
           : 'pas validée';
         return `<li><b>${esc(skById(k).name)}</b> <span class="fine">${res}${P ? ` · maîtrise ${pct(P[0])} → ${pct(P[1])}` : ''}</span><br><span class="sub">${why}</span></li>`;
       };
-      return `<${tag}>Compétences de ce sujet</${tag}><p class="sub">${linked ? '' : 'Cette copie date d\'avant le 28 novembre 2026 : elle n\'a pas compté dans le parcours. '}Dans un sujet blanc, chaque compétence compte comme un exercice du parcours. Elle se valide si toute sa partie est juste (dans un sujet ciblé, à un exercice de niveau 3) ; sinon sa maîtrise monte un peu (au moins la moitié juste) ou baisse (moins de la moitié).</p>
+      return `<${tag}>Compétences de ce sujet</${tag}><p class="sub">${linked ? '' : 'Cette copie date d\'avant le 28 novembre 2026 : elle n\'a pas compté dans le parcours. '}Dans un sujet blanc, chaque compétence compte comme un exercice du parcours. Elle se valide si toute sa partie est juste (dans un sujet ciblé, à un exercice de niveau 3) ; sinon sa maîtrise monte un peu (au moins la moitié juste) ou baisse (moins de la moitié).${r.skw ? ' Chaque réponse y pèse comme dans la note : une fonction ¾, sa complexité ¼.' : ''}${r.skp ? ' Les fonctions comptent avec la note du prof IA quand elle est meilleure que celle des tests.' : ''}</p>
         <ul class="sk-res" style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px">${ks.map(line).join('')}</ul>`;
     }
     // copie rendue (ou rouverte) : bandeau de la copie rouverte en haut, compétences sous la note
@@ -1223,11 +1264,20 @@
           ? 'Le barème du prof IA a changé : l\'IA relève maintenant tes fautes, et chacune retire une part fixe des points de la fonction (faute d\'écriture 10 %, oubli 15 %, erreur de logique 25 %, consigne 40 %). Fais-la relire avec ce barème : la note ne descend jamais sous celle des tests.'
           : 'Cette copie a été vérifiée avant que l\'IA note tes fonctions comme un prof. Fais-la relire : une petite faute ou une idée juste rapporte des points, et ta note ne peut que monter.'}</p><button type="button" class="btn btn-primary" data-act="aiRevRetry">${rev.prof ? 'La relire avec ce barème' : 'La relire comme un prof'}</button></div>`);
     }
+    function profSkills(ts, E, prof) {
+      const H = ls.get(HK, []), r = H.find(x => x.ts === ts); if (!r) return;
+      const mv = profPath(r, E, prof); ls.set(HK, H);
+      if (mv.length) toast('Parcours, avec la note du prof IA : ' + mv.join(' ; ') + '.', 9000);
+      if (cfg.EXAM === E) { const c = $('#skCard'); if (c) c.remove(); doneExtras(); }
+    }
     function aiReview(force) {
       const E = cfg.EXAM, R = window.SiteAIReview;
       if (!E || !E.done || E.ai || !cfg.exam || !R) return;
       const rec = revRec(E); if (!rec || rec.vide || rec.a === 0) return;   // copie vide (ou tout sur papier) : rien à vérifier
-      if (rec.rev && !force) { revDecorate(rec.rev); return; }
+      if (rec.rev && !force) {
+        if (rec.rev.prof && cfg.prof && !rec.skp) profSkills(rec.ts, E, rec.rev.prof);
+        revDecorate(rec.rev); return;
+      }
       if (E.archive && !force) { revSum(R.sumHTML('ask')); return; }   // copie rouverte : l'IA seulement sur demande
       const key = String(E.seed);
       revSum(R.sumHTML('wait'));
@@ -1245,6 +1295,7 @@
             const sc = cfg.EXAM === E && $('.score', app); if (sc) sc.textContent = fmt1(pn);
           }
           r.rev = rev; ls.set(HK, H);
+          if (rev.prof && cfg.prof) profSkills(r.ts, E, rev.prof);
         }
         if (cfg.EXAM === E && $('#aiRevSum')) revDecorate(rev);
       }, err => {

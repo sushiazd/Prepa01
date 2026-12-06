@@ -324,6 +324,13 @@
     }
     const num = v => typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.'));
     const txt = v => String(v == null ? '' : v).trim().slice(0, 2500);
+    /* Notation « comme un prof » des fonctions écrites (algo, cfg.prof) : l'IA ne donne pas de note, elle relève
+       chaque faute distincte et son type ; le site retire une part fixe des points de la fonction par faute.
+       Fautes d'écriture plafonnées à 20 %. pv : version du barème (une copie relue avec un ancien barème peut l'être à nouveau). */
+    const PROF = { pv: 2, syn: 0.2,
+      bar: { syntaxe: 0.1, oubli: 0.15, logique: 0.25, consigne: 0.4 },
+      lab: { syntaxe: 'faute d\'écriture', oubli: 'oubli', logique: 'erreur de logique', consigne: 'consigne non respectée' } };
+    const profType = t => { t = String(t || '').toLowerCase(); return /^syn|écrit|ecrit/.test(t) ? 'syntaxe' : /^oub/.test(t) ? 'oubli' : /^cons/.test(t) ? 'consigne' : 'logique'; };
 
     function reviewPrompt(o) {
       const n = o.parts.length;
@@ -346,14 +353,18 @@
       });
       const PR = [].concat(...o.parts.map(p => [].concat(...p.qs.map(q => q.items.filter(it => it.prof != null)))));
       const tpl = Object.assign({ v: 1, note: 0, general: 'Bilan court : ce qui va, les erreurs qui reviennent, la priorité pour progresser', parts: o.parts.map((p, i) => ({ idx: i, pts: 0, max: p.pts, agree: true, check: '', hint: '', explain: '', advice: '' })) },
-        PR.length ? { prof: PR.map(it => ({ id: it.id, max: it.prof, pts: 0, why: '' })) } : {});
-      if (PR.length) L.push('', '=== NOTATION COMME UN PROF (réponses marquées [prof]) ===',
-        'Ces fonctions sont notées par toi, comme un prof qui corrige la copie papier du CC. Le site n\'a fait que lancer des tests : ils sont un indice, pas le barème.',
-        '- Fonction juste, même écrite autrement que le corrigé : tous les points.',
-        '- Petite faute d\'écriture qui ne change pas l\'idée (deux-points oubliés, parenthèse, indentation, faute de frappe dans un nom) : environ 10 % de la question en moins.',
-        '- Bonne idée et bonne structure (initialisation, boucle, conditions, renvoi) mais une erreur de logique (indice pris pour une valeur, mauvaise comparaison, cas limite oublié comme la liste vide) : des points pour ce qui est juste, en général 30 à 80 %.',
-        '- Consigne de l\'énoncé ignorée (fonction interdite, récursivité demandée) : au moins la moitié des points en moins. Hors sujet, vide ou presque vide : 0.',
-        '- pts : entre 0 et max, par pas de 0,25. why : une phrase qui justifie la note (ce qui est juste, ce qui coûte des points). Ta note remplace le verdict du site pour ces fonctions : ne mets pas agree à false pour elles.');
+        PR.length ? { prof: PR.map(it => ({ id: it.id, max: it.prof, fautes: [{ type: 'syntaxe | oubli | logique | consigne', quoi: 'la faute en quelques mots' }], hors_sujet: false, why: 'ce qui est juste dans la fonction' })) } : {});
+      if (PR.length) L.push('', '=== CORRECTION COMME UN PROF (réponses marquées [prof]) ===',
+        'Ces fonctions sont corrigées comme sur la copie papier du CC : pas d\'ordinateur, le code n\'a pas à s\'exécuter. Les tests du site t\'aident à trouver les fautes, ils ne sont pas le barème.',
+        'Tu ne donnes PAS de note : tu relèves les fautes, et le site applique le barème du prof (une part fixe des points de la fonction par faute).',
+        '- fautes : chaque faute DISTINCTE, avec son type. Une même faute répétée (la même confusion sur plusieurs lignes) compte une seule fois. Liste vide si la fonction est juste, même écrite autrement que le corrigé.',
+        `  · syntaxe (−${PROF.bar.syntaxe * 100} %) : faute d'écriture qui ne change pas l'idée : deux-points, parenthèse, indentation, faute de frappe dans un nom, = au lieu de ==.`,
+        `  · oubli (−${PROF.bar.oubli * 100} %) : la méthode est bonne mais un cas est oublié ou mal traité : liste vide, élément à placer en fin, sortie de boucle manquante, mauvaise borne d'un range.`,
+        `  · logique (−${PROF.bar.logique * 100} %) : une étape du raisonnement est fausse : indice pris pour une valeur, mauvaise opération (+= au lieu de append), clé de dictionnaire pas créée, mauvaise comparaison, mauvaise variable renvoyée.`,
+        `  · consigne (−${PROF.bar.consigne * 100} %) : une contrainte de l'énoncé n'est pas respectée : fonction interdite (min, max, sort…), tableau modifié au lieu d'un nouveau, plusieurs parcours au lieu d'un seul, récursivité demandée.`,
+        '- Une conséquence d\'une faute n\'est pas une faute de plus : le plantage dû aux deux-points oubliés, ou « le code ne marche pas », ne se compte pas. Seules les causes comptent.',
+        '- hors_sujet : true seulement si la fonction ne tente pas la question (vide, presque vide, autre chose). Sinon false, même si le code est très faux.',
+        '- why : ce qui est juste dans la fonction, en une phrase. Ne mets pas agree à false pour ces fonctions.');
       L.push('', '=== FORMAT DE TA RÉPONSE ===', `Réponds uniquement avec cet objet JSON, avec exactement une entrée par partie (idx 0 à ${n - 1}) :`, JSON.stringify(tpl, null, 2),
         '- note : la note sur 20 que tu donnerais aux réponses tapées, avec le barème du site ; pts : tes points pour la partie.',
         '- agree : false seulement si tu es sûr qu\'un verdict du site est faux dans la partie ; check dit alors quelle réponse et pourquoi (vide sinon).',
@@ -374,10 +385,17 @@
       const note = num(j.note), PM = {}, prof = {};
       parts.forEach(p => (p.qs || []).forEach(q => q.items.forEach(it => { if (it.prof != null && it.id) PM[it.id] = it.prof; })));
       (Array.isArray(j.prof) ? j.prof : []).forEach(x => {
-        const k = String((x && x.id) || ''), v = num(x && x.pts); if (!(k in PM) || !isFinite(v)) return;
-        prof[k] = { pts: Math.round(Math.max(0, Math.min(PM[k], v)) * 100) / 100, max: PM[k], why: txt(x.why) };
+        const k = String((x && x.id) || ''); if (!(k in PM)) return;
+        // barème du prof appliqué par le site ; même faute citée deux fois : comptée une fois
+        const seen = new Set(), fautes = (Array.isArray(x.fautes) ? x.fautes : []).map(f => ({ t: profType(f && f.type), q: txt(f && (f.quoi || f.what)).slice(0, 300) }))
+          .filter(f => { const key = f.t + '|' + f.q.toLowerCase(); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 8);
+        const hs = x.hors_sujet === true || x.hors_sujet === 'true';
+        let syn = 0, pen = 0; fautes.forEach(f => { if (f.t === 'syntaxe') syn += PROF.bar.syntaxe; else pen += PROF.bar[f.t]; });
+        pen += Math.min(syn, PROF.syn);
+        const pts = hs ? 0 : pen <= 0 ? PM[k] : Math.min(PM[k], Math.round(PM[k] * Math.max(0, 1 - pen) * 4) / 4);
+        prof[k] = { pts, max: PM[k], why: txt(x.why), fautes, hs };
       });
-      return Object.assign({ note: isFinite(note) ? Math.round(Math.max(0, Math.min(20, note)) * 100) / 100 : null, general: txt(j.general), parts: out, at: Date.now() }, Object.keys(prof).length ? { prof } : {});
+      return Object.assign({ note: isFinite(note) ? Math.round(Math.max(0, Math.min(20, note)) * 100) / 100 : null, general: txt(j.general), parts: out, at: Date.now() }, Object.keys(prof).length ? { prof, pv: PROF.pv } : {});
     }
     const hasNote = p => p.agree === false || p.explain || p.hint || p.advice;
     function partHTML(p, hidden) {
@@ -400,14 +418,14 @@
         const dis = rev.parts.filter(p => p.agree === false).length, errs = rev.parts.filter(p => p.explain || p.hint).length;
         const up = rev.noteProf != null && rev.noteProf - rev.noteAuto >= 0.005;
         body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : up ? 'Copie relue comme par un prof : des points rendus' : rev.prof ? 'Copie relue comme par un prof : la note des tests reste' : 'L\'IA confirme la correction du site')
-          + (up ? `<p class="sub" style="margin-top:6px"><b>Note : ${fmtP(rev.noteProf)}/20</b> au lieu de ${fmtP(rev.noteAuto)}/20 avec les seuls tests. L'IA a noté tes fonctions comme un prof (une petite faute ou une idée juste rapporte des points) ; le reste est noté par le site.</p>` : '')
+          + (up ? `<p class="sub" style="margin-top:6px"><b>Note : ${fmtP(rev.noteProf)}/20</b> au lieu de ${fmtP(rev.noteAuto)}/20 avec les seuls tests.${rev.pv === PROF.pv ? ` L'IA a relevé les fautes de tes fonctions, et chacune retire une part fixe de ses points, comme dans le barème d'un prof : ${Object.keys(PROF.bar).map(t => `${PROF.lab[t]} −${Math.round(PROF.bar[t] * 100)} %`).join(', ')}. Une même faute répétée compte une fois. Le reste est noté par le site.` : ' L\'IA a noté tes fonctions comme un prof ; le reste est noté par le site.'}</p>` : '')
           + (rev.general ? `<p class="sub" style="margin-top:6px">${esc(rev.general)}</p>` : '')
           + (dis && !up && rev.note != null && Math.abs(rev.note - site) >= 0.05 ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
           + (errs ? '<p class="fine" style="margin-top:6px">Ses explications sont sous le titre de chaque partie concernée. L\'IA peut se tromper : vérifie avec le corrigé.</p>' : '');
       }
       return `<section class="card ai-sum" id="aiRevSum">${body}</section>`;
     }
-    return { call, findJSON, toText, reviewPrompt, normalize, partHTML, sumHTML, hasNote, esc, fmtP };
+    return { call, findJSON, toText, reviewPrompt, normalize, partHTML, sumHTML, hasNote, esc, fmtP, PROF };
   })();
 
   window.SiteCore = function (cfg) {
@@ -1190,14 +1208,20 @@
       Object.entries(rev.prof || {}).forEach(([iid, P]) => {
         const f = $(`.it[data-id="${iid}"] .fb`, app); if (!f) return;
         const card = f.closest('section.card'), hid = !!(card && $('.retry', card));
-        f.insertAdjacentHTML('beforeend', `<div class="prof-ia" style="margin-top:8px"><span class="pill ai">Note du prof IA</span> <b>${fmtP(P.pts)}/${fmtP(P.max)} pt</b>${P.why ? (hid ? `<details class="ai-more" style="margin-top:4px"><summary>Pourquoi ces points</summary><p>${esc(P.why)}</p></details>` : ` · ${esc(P.why)}`) : ''}</div>`);
+        const B = R.PROF, det = P.hs ? '<p>Hors sujet : la fonction ne traite pas la question.</p>'
+          : (P.fautes || []).length ? `<ul style="margin:4px 0 0 18px;padding:0">${P.fautes.map(x => `<li><b>−${Math.round(B.bar[x.t] * 100)} %</b> ${B.lab[x.t]}${x.q ? ' : ' + esc(x.q) : ''}</li>`).join('')}</ul>` : '';
+        const body = (P.why ? `<p style="margin:4px 0 0">${esc(P.why)}</p>` : '') + det;
+        f.insertAdjacentHTML('beforeend', `<div class="prof-ia" style="margin-top:8px"><span class="pill ai">Note du prof IA</span> <b>${fmtP(P.pts)}/${fmtP(P.max)} pt</b>${body ? (hid ? `<details class="ai-more" style="margin-top:4px"><summary>Pourquoi ces points</summary>${body}</details>` : body) : ''}</div>`);
       });
       $$('section.card', app).filter(s => $('.ex', s)).forEach((card, i) => { const p = rev.parts[i], h = $('h2', card); if (p && h) h.insertAdjacentHTML('afterend', R.partHTML(p, !!$('.retry', card))); });
       revSum(R.sumHTML('done', rev, cfg.EXAM.note));
       // copie vérifiée avant la notation « comme un prof » (06/12/2026) : l'IA peut relire les fonctions écrites
       const E = cfg.EXAM;
-      if (cfg.prof && !rev.prof && !E.ann && !E.ai && Object.keys(cfg.prof.items(E)).length)
-        $('#aiRevSum').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:10px"><p class="sub" style="margin:0;flex:1;min-width:220px">Cette copie a été vérifiée avant que l\'IA note tes fonctions comme un prof. Fais-la relire : une petite faute ou une idée juste rapporte des points, et ta note ne peut que monter.</p><button type="button" class="btn btn-primary" data-act="aiRevRetry">La relire comme un prof</button></div>');
+      // ou relue avec un ancien barème (rev.pv) : elle peut l'être avec le barème actuel
+      if (cfg.prof && (!rev.prof || rev.pv !== R.PROF.pv) && !E.ann && !E.ai && Object.keys(cfg.prof.items(E)).length)
+        $('#aiRevSum').insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:10px"><p class="sub" style="margin:0;flex:1;min-width:220px">${rev.prof
+          ? 'Le barème du prof IA a changé : l\'IA relève maintenant tes fautes, et chacune retire une part fixe des points de la fonction (faute d\'écriture 10 %, oubli 15 %, erreur de logique 25 %, consigne 40 %). Fais-la relire avec ce barème : la note ne descend jamais sous celle des tests.'
+          : 'Cette copie a été vérifiée avant que l\'IA note tes fonctions comme un prof. Fais-la relire : une petite faute ou une idée juste rapporte des points, et ta note ne peut que monter.'}</p><button type="button" class="btn btn-primary" data-act="aiRevRetry">${rev.prof ? 'La relire avec ce barème' : 'La relire comme un prof'}</button></div>`);
     }
     function aiReview(force) {
       const E = cfg.EXAM, R = window.SiteAIReview;

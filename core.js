@@ -337,11 +337,23 @@
         L.push('', `--- Partie ${i + 1} (idx ${i}) · ${p.title} · barème : /${fmtP(p.pts)} ---`);
         p.qs.forEach((q, j) => {
           L.push(`Question ${i + 1}.${j + 1}${q.title ? ' · ' + toText(q.title) : ''}`, toText(q.q), 'Réponses :');
-          q.items.forEach(it => L.push(`  - ${toText(it.label) || 'réponse'}${it.pts != null ? ` (${fmtP(it.pts)} pt)` : ''} : attendu « ${it.exp} » · tapé « ${it.got} » · site : ${it.st}`));
+          q.items.forEach(it => {
+            if (it.prof == null) { L.push(`  - ${toText(it.label) || 'réponse'}${it.pts != null ? ` (${fmtP(it.pts)} pt)` : ''} : attendu « ${it.exp} » · tapé « ${it.got} » · site : ${it.st}`); return; }
+            L.push(`  - ${toText(it.label) || 'réponse'} [prof id=${it.id}, barème /${fmtP(it.prof)} pt] · site : ${it.st}${it.fb ? ' · retour du site : ' + it.fb : ''}`, '    code tapé :', ...String(it.got).split('\n').map(l => '    | ' + l));
+          });
           if (q.corr) L.push('Corrigé détaillé :', toText(q.corr));
         });
       });
-      const tpl = { v: 1, note: 0, general: 'Bilan court : ce qui va, les erreurs qui reviennent, la priorité pour progresser', parts: o.parts.map((p, i) => ({ idx: i, pts: 0, max: p.pts, agree: true, check: '', hint: '', explain: '', advice: '' })) };
+      const PR = [].concat(...o.parts.map(p => [].concat(...p.qs.map(q => q.items.filter(it => it.prof != null)))));
+      const tpl = Object.assign({ v: 1, note: 0, general: 'Bilan court : ce qui va, les erreurs qui reviennent, la priorité pour progresser', parts: o.parts.map((p, i) => ({ idx: i, pts: 0, max: p.pts, agree: true, check: '', hint: '', explain: '', advice: '' })) },
+        PR.length ? { prof: PR.map(it => ({ id: it.id, max: it.prof, pts: 0, why: '' })) } : {});
+      if (PR.length) L.push('', '=== NOTATION COMME UN PROF (réponses marquées [prof]) ===',
+        'Ces fonctions sont notées par toi, comme un prof qui corrige la copie papier du CC. Le site n\'a fait que lancer des tests : ils sont un indice, pas le barème.',
+        '- Fonction juste, même écrite autrement que le corrigé : tous les points.',
+        '- Petite faute d\'écriture qui ne change pas l\'idée (deux-points oubliés, parenthèse, indentation, faute de frappe dans un nom) : environ 10 % de la question en moins.',
+        '- Bonne idée et bonne structure (initialisation, boucle, conditions, renvoi) mais une erreur de logique (indice pris pour une valeur, mauvaise comparaison, cas limite oublié comme la liste vide) : des points pour ce qui est juste, en général 30 à 80 %.',
+        '- Consigne de l\'énoncé ignorée (fonction interdite, récursivité demandée) : au moins la moitié des points en moins. Hors sujet, vide ou presque vide : 0.',
+        '- pts : entre 0 et max, par pas de 0,25. why : une phrase qui justifie la note (ce qui est juste, ce qui coûte des points). Ta note remplace le verdict du site pour ces fonctions : ne mets pas agree à false pour elles.');
       L.push('', '=== FORMAT DE TA RÉPONSE ===', `Réponds uniquement avec cet objet JSON, avec exactement une entrée par partie (idx 0 à ${n - 1}) :`, JSON.stringify(tpl, null, 2),
         '- note : la note sur 20 que tu donnerais aux réponses tapées, avec le barème du site ; pts : tes points pour la partie.',
         '- agree : false seulement si tu es sûr qu\'un verdict du site est faux dans la partie ; check dit alors quelle réponse et pourquoi (vide sinon).',
@@ -359,8 +371,13 @@
         pts = isFinite(pts) ? Math.round(Math.max(0, Math.min(p.pts, pts)) * 100) / 100 : null;
         return { idx: i, t: p.title, max: p.pts, pts, agree: q.agree !== false && q.agree !== 'false', check: txt(q.check), hint: txt(q.hint), explain: txt(q.explain), advice: txt(q.advice) };
       });
-      const note = num(j.note);
-      return { note: isFinite(note) ? Math.round(Math.max(0, Math.min(20, note)) * 100) / 100 : null, general: txt(j.general), parts: out, at: Date.now() };
+      const note = num(j.note), PM = {}, prof = {};
+      parts.forEach(p => (p.qs || []).forEach(q => q.items.forEach(it => { if (it.prof != null && it.id) PM[it.id] = it.prof; })));
+      (Array.isArray(j.prof) ? j.prof : []).forEach(x => {
+        const k = String((x && x.id) || ''), v = num(x && x.pts); if (!(k in PM) || !isFinite(v)) return;
+        prof[k] = { pts: Math.round(Math.max(0, Math.min(PM[k], v)) * 100) / 100, max: PM[k], why: txt(x.why) };
+      });
+      return Object.assign({ note: isFinite(note) ? Math.round(Math.max(0, Math.min(20, note)) * 100) / 100 : null, general: txt(j.general), parts: out, at: Date.now() }, Object.keys(prof).length ? { prof } : {});
     }
     const hasNote = p => p.agree === false || p.explain || p.hint || p.advice;
     function partHTML(p, hidden) {
@@ -381,9 +398,11 @@
       else if (st === 'err') body = head('Vérification par l\'IA impossible') + `<p class="sub" style="margin-top:6px">${esc(msg || '')}</p><div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="aiRevRetry">Réessayer</button></div>`;
       else {
         const dis = rev.parts.filter(p => p.agree === false).length, errs = rev.parts.filter(p => p.explain || p.hint).length;
-        body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : 'L\'IA confirme la correction du site')
+        const up = rev.noteProf != null && rev.noteProf - rev.noteAuto >= 0.005;
+        body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : up ? 'Copie relue comme par un prof : des points rendus' : 'L\'IA confirme la correction du site')
+          + (up ? `<p class="sub" style="margin-top:6px"><b>Note : ${fmtP(rev.noteProf)}/20</b> au lieu de ${fmtP(rev.noteAuto)}/20 avec les seuls tests. L'IA a noté tes fonctions comme un prof (une petite faute ou une idée juste rapporte des points) ; le reste est noté par le site.</p>` : '')
           + (rev.general ? `<p class="sub" style="margin-top:6px">${esc(rev.general)}</p>` : '')
-          + (dis && rev.note != null && Math.abs(rev.note - site) >= 0.05 ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
+          + (dis && !up && rev.note != null && Math.abs(rev.note - site) >= 0.05 ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
           + (errs ? '<p class="fine" style="margin-top:6px">Ses explications sont sous le titre de chaque partie concernée. L\'IA peut se tromper : vérifie avec le corrigé.</p>' : '');
       }
       return `<section class="card ai-sum" id="aiRevSum">${body}</section>`;
@@ -759,8 +778,9 @@
         const s = skS(P, k), r = Math.max(0, Math.min(1, pts / n)), was = isVal(s);
         const F = M.before(s, r, was, now, lv == null ? M.TOP : lv);
         s.n++; if (r === 1) { s.ok++; s.st++; s.ko = 0; } else { s.st = 0; if (r < .5) s.ko++; }
-        // réussie en entier au niveau 3 (celui du CC) : validée d'office, comme un test d'entrée réussi
-        if (!was && r === 1 && F.d >= M.TOP) { s.m = Math.max(s.m || 0, VAL); s.ever = true; s.S = 1; s.last = now; }
+        // réussie en entier : validée d'office, comme un test d'entrée réussi. Le sujet blanc normal reprend le niveau
+        // du CC pour chaque exercice (fusion, min/max au niveau 2 en algo) : un sans-faute y suffit. Sujet ciblé : niveau 3.
+        if (!was && r === 1 && (F.d >= M.TOP || !(cfg.EXAM && cfg.EXAM.target))) { s.m = Math.max(s.m || 0, VAL); s.ever = true; s.S = 1; s.last = now; }
         else M.apply(s, F);
         let f = was ? 'was' : '';
         if (was && r < .75) { s.m = Math.min(s.m, M.REV - 5); out.rev.push(K.name); f = 'rev'; }
@@ -1094,12 +1114,12 @@
           : P && P[2] === 'was' ? 'déjà validée'
           : !linked ? (q >= 1 ? 'tout juste' : 'pas tout juste')
           : r.ai ? 'compte comme une révision (copie corrigée par l\'IA)'
-          : q >= 1 && !top ? `tout juste, mais l'exercice était de niveau ${lv + 1} : pour la valider, réussis-la au niveau 3 dans le parcours`
+          : q >= 1 && !top ? `tout juste, mais l'exercice était de niveau ${lv + 1}${r.cible ? ' (sujet ciblé)' : ''} : pour la valider, réussis-la au niveau 3 dans le parcours`
           : q >= 1 ? 'tout juste au niveau 3'
           : 'pas validée';
         return `<li><b>${esc(skById(k).name)}</b> <span class="fine">${res}${P ? ` · maîtrise ${pct(P[0])} → ${pct(P[1])}` : ''}</span><br><span class="sub">${why}</span></li>`;
       };
-      return `<${tag}>Compétences de ce sujet</${tag}><p class="sub">${linked ? '' : 'Cette copie date d\'avant le 28 novembre 2026 : elle n\'a pas compté dans le parcours. '}Dans un sujet blanc, chaque compétence compte comme un exercice du parcours. Elle se valide seulement si toute sa partie est juste, à un exercice de niveau 3 (celui du CC) ; sinon sa maîtrise monte un peu (au moins la moitié juste) ou baisse (moins de la moitié).</p>
+      return `<${tag}>Compétences de ce sujet</${tag}><p class="sub">${linked ? '' : 'Cette copie date d\'avant le 28 novembre 2026 : elle n\'a pas compté dans le parcours. '}Dans un sujet blanc, chaque compétence compte comme un exercice du parcours. Elle se valide si toute sa partie est juste (dans un sujet ciblé, à un exercice de niveau 3) ; sinon sa maîtrise monte un peu (au moins la moitié juste) ou baisse (moins de la moitié).</p>
         <ul class="sk-res" style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px">${ks.map(line).join('')}</ul>`;
     }
     // copie rendue (ou rouverte) : bandeau de la copie rouverte en haut, compétences sous la note
@@ -1153,16 +1173,25 @@
       if (it.opts && it.opts.length) return [].concat(v).map(x => { const o = it.opts.find(o => String(o.v) === String(x)); return o ? toText(o.t) : String(x); }).join(', ');
       return (typeof v === 'object' ? JSON.stringify(v) : String(v)).slice(0, 1500);
     }
+    // cfg.prof (algo) : { items(E) → { id: points au barème } des réponses que l'IA note comme un prof, note(E, prof) → note sur 20 }
+    const fbText = it => { const f = $(`.it[data-id="${it.id}"] .fb`, app); return f ? f.textContent.replace(/\s+/g, ' ').trim().slice(0, 900) : ''; };
     function revInput(E) {
-      const S = window.SiteSubjects && SiteSubjects.get(id);
+      const S = window.SiteSubjects && SiteSubjects.get(id), PM = cfg.prof && !E.ann ? cfg.prof.items(E) : {};
       const parts = cfg.exam().map(ex => ({ title: ex.title, pts: ex.pts, qs: ex.parts.map(p => ({ title: p.title, q: p.q, corr: p.corr,
-        items: p.items.map(it => ({ label: it.label || it.lab || '', exp: answerOf(it), got: givenOf(it, E.ans[it.id]), st: siteVerdict(it), pts: E.ann ? (it.pts || 1) : null })) })) }));
+        items: p.items.map(it => Object.assign({ label: it.label || it.lab || '', exp: answerOf(it), got: givenOf(it, E.ans[it.id]), st: siteVerdict(it), pts: E.ann ? (it.pts || 1) : null },
+          PM[it.id] != null ? { id: it.id, prof: PM[it.id], fb: fbText(it) } : {})) })) }));
       return { name: (S && S.name) || id, dur: Math.round((E.dur || cfg.DUR) / 60), note: E.note, rules: AI_RULES[id], perItem: !!E.ann, parts };
     }
     function revSum(html) { const o = $('#aiRevSum'); if (o) o.outerHTML = html; else if (app.firstElementChild) app.firstElementChild.insertAdjacentHTML('afterend', html); }
     function revDecorate(rev) {
       const R = window.SiteAIReview;
-      $$('.ai-rev', app).forEach(x => x.remove());
+      $$('.ai-rev, .prof-ia', app).forEach(x => x.remove());
+      // note du prof IA sous chaque fonction ; corrigé encore masqué : la justification reste repliée (elle peut donner la piste)
+      Object.entries(rev.prof || {}).forEach(([iid, P]) => {
+        const f = $(`.it[data-id="${iid}"] .fb`, app); if (!f) return;
+        const card = f.closest('section.card'), hid = !!(card && $('.retry', card));
+        f.insertAdjacentHTML('beforeend', `<div class="prof-ia" style="margin-top:8px"><span class="pill ai">Note du prof IA</span> <b>${fmtP(P.pts)}/${fmtP(P.max)} pt</b>${P.why ? (hid ? `<details class="ai-more" style="margin-top:4px"><summary>Pourquoi ces points</summary><p>${esc(P.why)}</p></details>` : ` · ${esc(P.why)}`) : ''}</div>`);
+      });
       $$('section.card', app).filter(s => $('.ex', s)).forEach((card, i) => { const p = rev.parts[i], h = $('h2', card); if (p && h) h.insertAdjacentHTML('afterend', R.partHTML(p, !!$('.retry', card))); });
       revSum(R.sumHTML('done', rev, cfg.EXAM.note));
     }
@@ -1180,7 +1209,15 @@
       }
       REV[key].then(rev => {
         const H = ls.get(HK, []), r = H.filter(x => String(x.id) === key && !x.ai).pop();
-        if (r && !r.rev) { r.rev = rev; ls.set(HK, H); }
+        if (r && (!r.rev || force)) {
+          // fonctions notées comme par un prof : chacune garde le meilleur des deux (tests ou IA), note recalculée au même barème
+          if (rev.prof && cfg.prof) {
+            const auto = r.auto != null ? r.auto : r.note, pn = Math.max(auto, cfg.prof.note(E, rev.prof));
+            rev.noteAuto = auto; rev.noteProf = pn; r.auto = auto; r.note = pn; E.note = pn;
+            const sc = cfg.EXAM === E && $('.score', app); if (sc) sc.textContent = fmt1(pn);
+          }
+          r.rev = rev; ls.set(HK, H);
+        }
         if (cfg.EXAM === E && $('#aiRevSum')) revDecorate(rev);
       }, err => {
         if (cfg.EXAM !== E || !$('#aiRevSum')) return;

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <script src="../subjects.js?v=2026120203"></script>
-<script src="../core.js?v=2026120601"></script>
+<script src="../core.js?v=2026120602"></script>
 <script src="learn.js?v=2026113002"></script>
 <script src="antiseche.js?v=2026113004"></script>
 <script defer src="../account.js" data-lazy></script>
@@ -123,7 +123,8 @@ const E = SiteCore({ id: 'algo', get LEARN() { return LEARN; }, get lesson() { r
   views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc(), anti: () => vAnti() },
   renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
   exam: () => examExos(EXAM.seed, EXAM.plan), answerText: it => it.type === 'val' ? pyRepr(it.exp) : it.type === 'out' ? (it.exp === ERR ? "Erreur (le programme s’arrête)" : it.exp) : it.type === 'code' ? 'une fonction qui passe ces tests : ' + it.tests.map(t => t[0] + ' → ' + t[1]).join(' ; ') + '\n    Exemple de solution :\n' + it.sol : null,
-  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r),
+  prof: { items: E => profItems(E), note: (E, P) => profNote(E, P) } });
 const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
   startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, weakButton, hideCorr, copyTag } = E;
 const pre = code => `<pre class="code"><code>${esc(code)}</code></pre>`;
@@ -1091,14 +1092,33 @@ async function check(it, raw) {
     if (/\b(for|while)\b/.test(src)) return { st: 'bad', msg: 'l\'énoncé demande une fonction récursive : pas de boucle for ni while.' };
     if ((src.match(new RegExp('\\b' + it.label + '\\s*\\(', 'g')) || []).length < 2) return { st: 'bad', msg: 'ta fonction doit s\'appeler elle-même (fonction récursive).' };
   }
-  const r = await runPy((it.pre ? it.pre + '\n' : '') + raw, it.tests);   // it.pre : primitives de pile et de file du cours
+  const head = it.pre ? it.pre + '\n' : '', off = it.pre ? it.pre.split('\n').length : 0;   // it.pre : primitives de pile et de file du cours
+  let r = await runPy(head + raw, it.tests);
   if (!r.ok) return r.err === 'LONG' ? { st: 'bad', msg: 'trop long : ta fonction tourne sans fin (boucle infinie ?).' } : { st: 'err', msg: 'Python n\'a pas pu se charger (connexion ?). Réessaie.', retry: true };
-  if (r.res.err) return { st: 'bad', msg: 'ton code ne s\'exécute pas : ' + r.res.err, tests: [] };
+  // Petite faute d'écriture (deux-points oubliés, = au lieu de == dans un test) : un prof lit quand même la suite.
+  // On la corrige pour lancer les tests, et la fonction perd 10 % de ses points (SLIP).
+  const err0 = r.res.err, fixes = [];
+  let code = String(raw);
+  for (let k = 0; k < 3 && r.ok && r.res.err && /^SyntaxError/.test(r.res.err); k++) {
+    const m = /line (\d+)\)\s*$/.exec(r.res.err), L = m ? +m[1] - off - 1 : -1, lines = code.split('\n');
+    if (L < 0 || L >= lines.length) break;
+    const ln = lines[L];
+    let nl = ln;
+    if (/expected ':'/.test(r.res.err)) nl = ln.replace(/^(.*?)(\s*#.*)?$/, (x, a, c) => a.replace(/\s+$/, '') + ':' + (c || ''));
+    else if (/instead of '='/.test(r.res.err)) nl = ln.replace(/([^=<>!])=([^=])/, '$1==$2');
+    if (nl === ln) break;
+    fixes.push(/expected ':'/.test(r.res.err) ? `il manquait « : » ligne ${L + 1}` : `« = » au lieu de « == » ligne ${L + 1}`);
+    lines[L] = nl; code = lines.join('\n');
+    r = await runPy(head + code, it.tests);
+  }
+  if (!r.ok || r.res.err) return { st: 'bad', msg: 'ton code ne s\'exécute pas : ' + (r.ok ? (fixes.length ? err0 : r.res.err) : err0), tests: [] };
   const n = r.res.tests.filter(t => t[1]).length;
+  if (fixes.length) return { st: 'bad', tests: r.res.tests, frac: SLIP * n / it.tests.length, slip: true, msg: `${fixes.join(', ')} : corrigé pour lancer les tests${n ? ", la fonction perd 10 % de ses points" : ""}.` };
   return { st: n === it.tests.length ? 'ok' : 'bad', tests: r.res.tests, frac: n / it.tests.length };
 }
+const SLIP = 0.9;
 function fbHTML(r) {
-  let h = (r.skip ? '<span class="pill part">Sans réponse</span>' : PILL[r.st]) + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+  let h = (r.skip ? '<span class="pill part">Sans réponse</span>' : r.st === 'bad' && r.frac > 0 ? '<span class="pill part">Partiel</span>' : PILL[r.st]) + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
   if (r.tests && r.tests.length) h += ` <span class="fine">${r.tests.filter(t => t[1]).length}/${r.tests.length} tests réussis</span><ul class="tests">${r.tests.map(t => `<li class="${t[1] ? 'ok' : 'ko'}">${t[1] ? '✓' : '✗'} ${esc(t[0])}${t[1] ? '' : `\n   attendu : ${esc(t[3])}\n   obtenu  : ${esc(t[2])}`}</li>`).join('')}</ul>`;
   return h;
 }
@@ -1421,18 +1441,46 @@ const EXAM_PLAN2 = [['Exercice 1 · Récursivité', [['rec', 1], ['reccode', 1]]
 // CC d'un sujet blanc : celui pour lequel il a été commencé (les sujets d'avant le 22/11 sont du CC1)
 const examCC = () => EXAM ? (EXAM.cc || 1) : CCN;
 function examExos(seed) { const g = G(rng(seed)); return examPlan(EXAM && EXAM.fmt === 'poly' ? EXAM_POLY : examCC() === 2 ? EXAM_PLAN2 : EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+/* Copie rendue relue par l'IA du site (vérification de core.js) : elle note chaque fonction écrite comme un prof
+   (petite faute, idée juste mal finie) ; la fonction garde le meilleur des deux, tests ou IA, et la note est
+   recalculée avec le même barème. profItems : points de chaque fonction ; profNote : note avec ceux de l'IA. */
+function withExam(E, f) { const keep = EXAM; EXAM = E; try { return f(); } finally { EXAM = keep; } }
+// fonction vraiment écrite (pas seulement la ligne def préremplie) : sinon l'IA n'a rien à noter
+const written = (E, it) => String((E.ans || {})[it.id] || '').split('\n').some(l => l.trim() && !/^\s*def\s/.test(l));
+function profItems(E) {
+  return withExam(E, () => { const out = {}; examExos(E.seed).forEach(ex => { const its = [].concat(...ex.parts.map(p => p.items)), tot = its.reduce((a, it) => a + (it.w || 1), 0); its.forEach(it => { if (it.type === 'code' && written(E, it)) out[it.id] =Math.round(ex.pts * (it.w || 1) / tot * 100) / 100; }); }); return out; });
+}
+// points d'une réponse donnés par le site : gardés à la copie (sc), sinon relus dans son retour (copies d'avant)
+function siteSc(E, it) {
+  if (E.sc && E.sc[it.id] != null) return E.sc[it.id];
+  const h = (E.fb && E.fb[it.id]) || '';
+  if (/pill ok/.test(h)) return 1;
+  const neg = /−([\d,]+) point/.exec(h); if (neg) return -parseFloat(neg[1].replace(',', '.'));
+  const t = /(\d+)\/(\d+) tests réussis/.exec(h); return t ? +t[1] / +t[2] : 0;
+}
+function profNote(E, prof) {
+  return withExam(E, () => {
+    let note = 0;
+    examExos(E.seed).forEach(ex => {
+      const its = [].concat(...ex.parts.map(p => p.items)); let got = 0, tot = 0;
+      its.forEach(it => { const w = it.w || 1, s0 = siteSc(E, it), P = prof[it.id]; got += w * (P && P.max ? Math.max(s0, P.pts / P.max) : s0); tot += w; });
+      note += ex.pts * Math.max(0, got) / tot;
+    });
+    return note;
+  });
+}
 function vBlanc() {
   const E = ls.get(EK, null);
   if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
   if (EXAM) return renderExam();
   const H = ls.get(HK, []).filter(r => (r.cc || 1) === CCN);
   if (CCN === 2) {
-    app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc du CC2</h1><p class="lede">Les chapitres 5 à 10 : récursivité, lire puis écrire une fonction (5 pts) ; graphes, représentations et une fonction (5 pts) ; piles, files et parcours (4 pts) ; plus court chemin avec Dijkstra (3 pts) ; terminaison et correction (3 pts). Chaque fonction compte pour ¾ de sa question (au prorata des tests réussis), sa complexité pour le reste.</p></div>
+    app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc du CC2</h1><p class="lede">Les chapitres 5 à 10 : récursivité, lire puis écrire une fonction (5 pts) ; graphes, représentations et une fonction (5 pts) ; piles, files et parcours (4 pts) ; plus court chemin avec Dijkstra (3 pts) ; terminaison et correction (3 pts). Chaque fonction compte pour ¾ de sa question, sa complexité pour le reste : elle est notée par les tests, puis relue par l'IA du site comme par un prof (une petite faute ou une idée juste rapporte quand même des points).</p></div>
     <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<span class="fine">Le CC est sur papier : écris d'abord tes fonctions et tes tableaux de Dijkstra à la main, puis recopie.</span></div></section>
     <section class="card"><h2>Mes copies du CC2</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
     return;
   }
-  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Au format du CC de l'an dernier : QCM à points négatifs (6 pts, 8 questions, +1 / −0,5 / 0), minimum ou maximum (3 pts), fusion de tableaux triés (4 pts), suite (3 pts), dictionnaires un peu plus durs (4 pts). Chaque fonction compte pour ¾ de son exercice (au prorata des tests réussis), sa complexité pour le reste.</p></div>
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Au format du CC de l'an dernier : QCM à points négatifs (6 pts, 8 questions, +1 / −0,5 / 0), minimum ou maximum (3 pts), fusion de tableaux triés (4 pts), suite (3 pts), dictionnaires un peu plus durs (4 pts). Chaque fonction compte pour ¾ de son exercice, sa complexité pour le reste : elle est notée par les tests, puis relue par l'IA du site comme par un prof (une petite faute ou une idée juste rapporte quand même des points).</p></div>
     <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<button type="button" class="btn" data-act="examPoly">Format des TD (ancien sujet blanc)</button><span class="fine">Pour être au plus près du CC, écris d'abord tes fonctions sur papier, puis recopie-les.</span></div></section>
     <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
 }
@@ -1451,7 +1499,7 @@ async function submitExam(auto) {
   if (!auto && !confirm('Rendre la copie ?')) return;
   busy = true; stopTick();
   const note0 = $('#pyNote'); if (note0) note0.textContent = 'Correction en cours (les fonctions sont exécutées en Python, la première fois peut prendre 30 s)…';
-  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {}, sc0 = {};
   for (const ex of exs) {
     // poids : fonction 3, question de complexité 1 ; QCM : une erreur retire it.neg, une absence de réponse 0 ; exercice ≥ 0
     const its = [].concat(...ex.parts.map(p => p.items)); let got = 0, tot = 0;
@@ -1459,12 +1507,12 @@ async function submitExam(auto) {
       const r = await check(it, EXAM.ans[it.id] || ''), w = it.w || 1; let sc = r.st === 'ok' ? 1 : (r.frac || 0);
       fb[it.id] = fbHTML(r);
       if (it.neg && r.st === 'bad' && !r.skip) { sc = -it.neg; fb[it.id] += ` <span class="fine">−${String(it.neg).replace('.', ',')} point</span>`; }
-      tally(it, Math.max(0, sc)); got += w * sc; tot += w;
+      tally(it, Math.max(0, sc)); got += w * sc; tot += w; sc0[it.id] = Math.round(sc * 1000) / 1000;
     }
     note += ex.pts * Math.max(0, got) / tot;
   }
   busy = false;
-  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb; EXAM.sc = sc0;
   const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), cc: examCC(), ...examRecord() }); ls.set(HK, H);
   ls.set(EK, Object.assign({}, EXAM, { closed: true }));   // gardé « rendu » : les autres appareils le retirent
   if (auto) toast('Temps écoulé : copie rendue.');
@@ -1509,7 +1557,7 @@ document.addEventListener('keydown', e => {
   } else if (e.key === 'Enter' && t.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); }
 });
 
-window.__ALGO = { GEN, build, checkSync, check, pyParse, pyRepr, same, SK, CODE, CX, BAN, QG, runPy, examExos };   // tests
+window.__ALGO = { GEN, build, checkSync, check, pyParse, pyRepr, same, SK, CODE, CX, BAN, QG, runPy, examExos, profItems, profNote };   // tests
 E.start();
 })();
 </script>

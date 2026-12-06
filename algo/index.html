@@ -10,7 +10,7 @@
 <script src="../subjects.js?v=2026120203"></script>
 <script src="../core.js?v=2026120605"></script>
 <script src="learn.js?v=2026113002"></script>
-<script src="antiseche.js?v=2026113004"></script>
+<script src="antiseche.js?v=2026120601"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120301"></script>
 <link rel="stylesheet" href="../core.css?v=2026120502">
@@ -1463,7 +1463,7 @@ function vAnti() {
     const st = document.createElement('style'); st.id = 'antiCss'; st.textContent = A.css; document.head.appendChild(st);
   }
   app.innerHTML = `<div><p class="eyebrow">Feuille autorisée · A4 recto verso · CC1</p><h1>Antisèche</h1>
-    <p class="lede">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. Celle-ci couvre les chapitres 1 à 4 : le <b>recto</b> pour le QCM à points négatifs (chaîne + entier, <code>t1[t2[i]]</code> et les autres pièges de Python, quand répondre), le <b>verso</b> pour les fonctions à écrire et leur complexité : minimum et maximum, fusion de tableaux triés, suites, dictionnaires. Chaque réponse et chaque modèle ont été vérifiés dans Python.</p>
+    <p class="lede">Le prof autorise une feuille A4 recto verso avec ce qu'on veut dessus. Celle-ci couvre les chapitres 1 à 4 : le <b>recto</b> pour lire du code (types, pièges de Python, noms d'erreur, méthode de complexité), le <b>verso</b> pour écrire les algorithmes du cours et donner leur complexité. Chaque réponse et chaque modèle ont été vérifiés dans Python.</p>
     ${CCN === 2 ? '<p class="sub" style="margin-top:10px">Cette feuille est celle du CC1. Pour le CC2, il faudra y ajouter la récursivité, les graphes, les piles et files, Dijkstra et les preuves.</p>' : ''}
     <p class="sub" style="margin-top:10px">Demande au prof si elle doit être <b>écrite à la main</b>. Si oui, recopie-la : c'est aussi une très bonne révision. Le texte imprimé est petit (environ 7 pt) : garde en priorité ce qui te sert.</p>
     <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-act="antiPrint">Imprimer</button><a class="btn" href="antiseche-cc1.pdf" download="Antiseche-Algo-CC1.pdf">Télécharger le PDF</a></div></div>

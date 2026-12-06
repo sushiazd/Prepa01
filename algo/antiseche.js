@@ -54,7 +54,7 @@ window.ALGO_ANTI = {
   .anti .face{padding-bottom:1mm;margin-bottom:1.5mm;border-bottom-width:1.2pt}
   .anti .face b{font-size:9pt}
   .anti .face span{font-size:7pt}
-  .anti .cols{column-count:3;column-width:auto;column-gap:3.2mm;font-size:6.95pt;line-height:1.26}
+  .anti .cols{column-count:3;column-width:auto;column-gap:3.2mm;column-fill:auto;font-size:6.95pt;line-height:1.26}
   .anti .blk{margin-bottom:1.6mm}
   .anti h2{font-size:6.8pt;padding:.3mm 1.2mm;margin-bottom:.8mm}
   .anti h3{font-size:6.9pt;margin:1mm 0 .3mm}
@@ -66,22 +66,17 @@ window.ALGO_ANTI = {
   html: String.raw`
   <!-- ============================ RECTO ============================ -->
   <section class="sheet" aria-label="Recto">
-    <div class="face"><b>ALGO · CC1 · RECTO · QCM à points négatifs : les pièges de Python</b><span>Ch. 1 à 4 · P. Rannou</span></div>
+    <div class="face"><b>ALGO · CC1 · RECTO · Lire du code Python : valeurs, pièges, complexité</b><span>Ch. 1 à 4 · P. Rannou</span></div>
     <div class="cols">
 
 
       <div class="blk">
-        <h2>Répondre ou laisser vide ?</h2>
-        <p>Barème : <b>+1</b> juste, <b>−0,5</b> faux, <b>0</b> sans réponse (vérifier la consigne).</p>
-        <ul>
-          <li>Sûr → répondre. Hésitation entre <b>2</b> : ½ − ½ × 0,5 = <b>+0,25</b> → répondre.</li>
-          <li>Au hasard parmi 4 : ¼ − ¾ × 0,5 = <b>−0,125</b> → <b>laisser vide</b>.</li>
-        </ul>
-        <div class="key"><b>Méthode :</b> lire <b>de l'intérieur vers l'extérieur</b> en notant le type à chaque étape ; chercher l'<b>erreur cachée</b> (chaîne + entier, indice ou clé qui n'existe pas) ; une seule réponse « Erreur (…) » est juste, avec le bon nom d'erreur.</div>
+        <h2>Lire un code</h2>
+        <div class="key"><b>Méthode :</b> lire <b>de l'intérieur vers l'extérieur</b> en notant le type à chaque étape ; chercher l'<b>erreur cachée</b> (chaîne + entier, indice ou clé qui n'existe pas) ; si le programme s'arrête, donner le bon nom d'erreur.</div>
       </div>
 
       <div class="blk">
-        <h2>Q. chaîne + entier</h2>
+        <h2>Chaînes et nombres</h2>
         <p>Avec <code>x = '7'</code> (une chaîne) et <code>y = 3</code> (un entier) :</p>
         <div class="tbl"><table>
           <tr><td><code>print(x + y)</code></td><td><span class="x">Erreur (TypeError)</span></td></tr>
@@ -97,7 +92,7 @@ window.ALGO_ANTI = {
       </div>
 
       <div class="blk">
-        <h2>Q. t1[t2[i]]</h2>
+        <h2>Indices imbriqués</h2>
 <pre><code>t1 = [12, 17, 23, 31, 38]
 t2 = [3, 0, 4, 1]</code></pre>
         <div class="tbl"><table>
@@ -110,7 +105,7 @@ t2 = [3, 0, 4, 1]</code></pre>
       </div>
 
       <div class="blk">
-        <h2>Q. nombres et booléens</h2>
+        <h2>Nombres et booléens</h2>
         <div class="tbl"><table>
           <tr><td><code>12 / 4</code></td><td><code>3.0</code> : <code>/</code> donne toujours un float</td></tr>
           <tr><td><code>23 // 4</code></td><td><code>5</code> (quotient) ; <code>23 % 4</code> = <code>3</code> (reste : 23 = 4 × 5 + 3)</td></tr>
@@ -124,7 +119,7 @@ t2 = [3, 0, 4, 1]</code></pre>
       </div>
 
       <div class="blk">
-        <h2>Q. listes, copies, chaînes</h2>
+        <h2>Listes, copies, chaînes</h2>
         <div class="tbl"><table>
           <tr><td><code>a = [1, 6]</code><br><code>b = a</code><br><code>b.append(9)</code><br><code>print(a)</code></td><td><code>[1, 6, 9]</code> : <code>b = a</code> ne copie pas, c'est la <b>même</b> liste. Avec <code>b = a[:]</code> ou <code>b = list(a)</code> : <code>[1, 6]</code></td></tr>
           <tr><td><code>t = [0, 0]</code></td><td><code>t.append([1, 5])</code> → <code>len(t)</code> = <b>3</b> (un seul élément : la liste)<br><code>t.extend([1, 5])</code> ou <code>t = t + [1, 5]</code> → <b>4</b></td></tr>
@@ -137,7 +132,7 @@ t2 = [3, 0, 4, 1]</code></pre>
       </div>
 
       <div class="blk">
-        <h2>Q. boucles</h2>
+        <h2>Boucles</h2>
         <ul>
           <li><code>range(a, b)</code> : a … <b>b − 1</b>, soit b − a tours. <code>range(2, 11, 3)</code> → 2, 5, 8 : <b>3</b> tours. <code>range(5, 0, -1)</code> → 5 4 3 2 1.</li>
           <li><code>i = 1</code> ; <code>while i &lt; 20: i = i * 2</code> → i vaut 1, 2, 4, 8, 16, <b>32</b> : la 1<sup>re</sup> puissance de 2 ≥ 20.</li>
@@ -153,7 +148,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk">
-        <h2>Q. fonctions</h2>
+        <h2>Fonctions</h2>
         <div class="tbl"><table>
           <tr><td><code>def f(x):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;y = x * 2</code><br><code>print(f(3))</code></td><td><code>None</code> : pas de return</td></tr>
           <tr><td><code>def f(x):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;print(x * 2)</code><br><code>r = f(3)</code><br><code>print(r)</code></td><td><code>6</code> puis <code>None</code> : f <b>affiche</b> 6 mais ne renvoie rien</td></tr>
@@ -163,7 +158,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk">
-        <h2>Q. dictionnaires</h2>
+        <h2>Lire un dictionnaire</h2>
         <p>Avec <code>d = {'a': 4, 'b': 7}</code> :</p>
         <div class="tbl"><table>
           <tr><td><code>print(d['c'])</code></td><td><span class="x">KeyError</span> (tester <code>'c' in d</code> avant)</td></tr>
@@ -174,18 +169,22 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk">
-        <h2>Q. complexité d'un bout de code</h2>
+        <h2>Complexité : la méthode</h2>
+        <ul>
+          <li><b>1. n = ?</b> la taille de l'entrée : <code>len(t)</code>, le rang n, le seuil s. Deux tableaux : n et m.</li>
+          <li><b>2. Tours</b> de chaque boucle : sur t ou <code>range(n)</code> → n ; <code>while</code> qui avance de 1 → n ; <code>i = i * 2</code> ou <code>n = n // 2</code> → log n ; un indice dans t1, un dans t2, l'un des deux avance à chaque tour → n + m.</li>
+          <li><b>3. Coût d'UN tour</b> : regarder dans la boucle. <code>x in t</code>, <code>t.count</code>, <code>t.index</code>, <code>max(t)</code>, <code>sum(t)</code>, <code>t[a:b]</code>, <code>t + u</code>, une fonction qui boucle → n. <code>t[i]</code>, <code>append</code>, <code>d[x]</code>, <code>x in d</code> → 1.</li>
+          <li><b>4. Total</b> = tours × coût d'un tour. Boucles successives : on additionne et on garde la plus grosse. Sans les constantes : 2n → O(n), n(n − 1)/2 → O(n²).</li>
+        </ul>
+        <div class="warn"><b>Pièges :</b> parcourir tout le tableau, c'est <b>O(n)</b>, jamais O(1), même pour un code court. <b>O(log n)</b> seulement si on coupe en deux à chaque tour. <b>m</b> seulement s'il y a deux tailles.</div>
         <div class="tbl"><table>
-          <tr><td>une boucle <code>for i in range(n)</code></td><td>O(n)</td></tr>
-          <tr><td>deux boucles <code>range(n)</code> <b>imbriquées</b></td><td>O(n²)</td></tr>
-          <tr><td><code>for j in range(i)</code> dans <code>for i in range(n)</code></td><td>O(n²) : n(n−1)/2</td></tr>
-          <tr><td>trois boucles imbriquées</td><td>O(n³)</td></tr>
-          <tr><td>deux boucles <code>range(n)</code> <b>l'une après l'autre</b></td><td>O(n) : 2n</td></tr>
-          <tr><td><code>for j in range(5)</code> dans <code>range(n)</code></td><td>O(n) : 5n</td></tr>
-          <tr><td><code>for i in range(100)</code> ; <code>x = n * n + 3</code></td><td>O(1)</td></tr>
-          <tr><td><code>while i &lt; n: i = i * 2</code> ; <code>while n &gt; 0: n = n // 2</code></td><td>O(log n)</td></tr>
-          <tr><td><code>s = s + u(k)</code> pour k de 0 à n − 1, u(k) fait k tours</td><td>O(n²)</td></tr>
-          <tr><td><code>t = n * [0]</code> puis une boucle sur t</td><td>O(n)</td></tr>
+          <tr><td>O(1)</td><td><code>for i in range(100)</code> ; <code>x = n * n + 3</code> : ne dépend pas de n</td></tr>
+          <tr><td>O(log n)</td><td><code>while i &lt; n: i = i * 2</code> ; <code>while n &gt; 0: n = n // 2</code> ; dichotomie</td></tr>
+          <tr><td>O(n)</td><td>une boucle <code>for i in range(n)</code> ; deux boucles <b>l'une après l'autre</b> (2n) ; <code>for j in range(5)</code> dans <code>range(n)</code> (5n)</td></tr>
+          <tr><td>O(n + m)</td><td>fusion : i dans t1, j dans t2, un des deux avance à chaque tour</td></tr>
+          <tr><td>O(n × m)</td><td><code>x in t2</code> (m) pour chaque x de t1 (n)</td></tr>
+          <tr><td>O(n²)</td><td>deux boucles <code>range(n)</code> <b>imbriquées</b> ; <code>for j in range(i)</code> dans <code>for i in range(n)</code> : n(n − 1)/2 ; <code>t.count(x)</code> pour chaque x de t ; <code>s = s + u(k)</code> pour k de 0 à n − 1 si u(k) fait k tours</td></tr>
+          <tr><td>O(n³)</td><td>trois boucles imbriquées</td></tr>
         </table></div>
       </div>
 
@@ -196,6 +195,20 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
           <tr><td>O(log n)</td><td>dichotomie dans une liste triée</td></tr>
           <tr><td>O(n)</td><td><code>x in t</code>, <code>t.count</code>, <code>t.index</code>, <code>max</code>/<code>min</code>/<code>sum</code>, <code>t.insert(0, x)</code>, <code>t + u</code>, <code>t[a:b]</code>, copie</td></tr>
           <tr><td>O(n log n)</td><td><code>sorted(t)</code>, <code>t.sort()</code></td></tr>
+        </table></div>
+      </div>
+
+      <div class="blk">
+        <h2>Complexité : exemples corrigés</h2>
+        <p>n = len(t). Chercher dans la boucle ce qui parcourt tout : il multiplie par n.</p>
+        <div class="tbl"><table>
+          <tr><td><code>for x in t:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if x == v:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return True</code></td><td><b>O(n)</b> : on répond pour le <b>pire cas</b> (v absent, n tours), même si on sort parfois tôt</td></tr>
+          <tr><td><code>res = []</code><br><code>for x in t:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if x not in res:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;res.append(x)</code></td><td><b>O(n²)</b> : <code>not in</code> parcourt la liste res (jusqu'à n cases). Avec un dictionnaire : O(n)</td></tr>
+          <tr><td><code>for x in t:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if x in t[:5]:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c = c + 1</code></td><td><b>O(n)</b> : <code>t[:5]</code> n'a que 5 cases, coût fixe</td></tr>
+          <tr><td><code>for i in range(len(t)):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;if t[i] == max(t):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c = c + 1</code></td><td><b>O(n²)</b> : <code>max(t)</code> refait à chaque tour. <code>m = max(t)</code> avant la boucle : O(n)</td></tr>
+          <tr><td><code>s = []</code><br><code>for x in t:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;s = s + [x]</code></td><td><b>O(n²)</b> : <code>s + [x]</code> recopie s à chaque tour. <code>s.append(x)</code> : O(n)</td></tr>
+          <tr><td><code>for i in range(n):</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;j = 1</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;while j &lt; n:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;j = j * 2</code></td><td><b>O(n log n)</b> : n tours × log n tours</td></tr>
+          <tr><td><code>t = sorted(t)</code><br><code>for x in t:</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;s = s + x</code></td><td>O(n log n) + O(n) : on garde la plus grosse, <b>O(n log n)</b></td></tr>
         </table></div>
       </div>
 
@@ -227,7 +240,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
 
   <!-- ============================ VERSO ============================ -->
   <section class="sheet" aria-label="Verso">
-    <div class="face"><b>ALGO · CC1 · VERSO · Fonctions à écrire et complexité</b><span>Modèles et variantes, vérifiés dans Python</span></div>
+    <div class="face"><b>ALGO · CC1 · VERSO · Algorithmes du cours et leur complexité</b><span>Modèles vérifiés dans Python</span></div>
     <div class="cols">
 
       <div class="blk">
@@ -237,11 +250,11 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
           <li>Accumulateur <b>avant</b> la boucle, <code>return</code> <b>après</b>, pas de <code>print</code>.</li>
           <li>Tester l'exemple et un cas limite : vide, un élément, négatifs, égalités.</li>
         </ul>
-        <div class="key"><b>Phrase de complexité :</b> « n = len(t). Une boucle de n tours, chaque tour en O(1) (comparaison, append, accès au dictionnaire) : <b>O(n)</b>. » Imbriquées : on multiplie ; successives : on additionne.</div>
+        <div class="key"><b>Phrase de complexité :</b> « n = len(t). Une boucle de n tours, chaque tour en O(1) (comparaison, append, accès au dictionnaire) : <b>O(n)</b>. » Imbriquées : on multiplie ; successives : on additionne. Méthode complète au recto.</div>
       </div>
 
       <div class="blk split">
-        <h2>Minimum / maximum</h2>
+        <h2>Parcours d'un tableau : min, max, indices</h2>
 <pre><code>def minimum(t):         <span class="c"># sans min</span>
     m = t[0]            <span class="c"># PAS 0 : négatifs</span>
     for x in t:
@@ -294,7 +307,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk split">
-        <h2>Fusionner deux tableaux triés</h2>
+        <h2>Deux tableaux triés : deux indices</h2>
 <pre><code>def fusion(t1, t2):
     res = []
     i = 0
@@ -354,7 +367,7 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
       </div>
 
       <div class="blk split">
-        <h2>Suites</h2>
+        <h2>Suites récurrentes</h2>
         <h3>u₀ = 2, uₙ₊₁ = 3uₙ − 1</h3>
 <pre><code>def u(n):
     v = 2               <span class="c"># u0</span>
@@ -407,11 +420,11 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
             x = 3 * x + 1
         n = n + 1
     return n            <span class="c"># 3 → 7 étapes</span></code></pre>
-        <div class="warn"><b>Bonus complexité :</b> appeler <code>u(k)</code> (k tours) pour chaque k de 0 à n − 1 : n(n − 1)/2, <b>O(n²)</b>. Garder v d'un tour à l'autre : O(n).</div>
+        <div class="warn"><b>Complexité :</b> recalculer <code>u(k)</code> depuis le début (k tours) pour chaque k de 0 à n − 1 : 0 + 1 + … + (n − 1) = n(n − 1)/2, <b>O(n²)</b>. Garder v d'un tour à l'autre : <b>O(n)</b>.</div>
       </div>
 
       <div class="blk split">
-        <h2>Dictionnaires</h2>
+        <h2>Dictionnaires : compter, regrouper</h2>
         <h3>Le schéma de base : compter</h3>
 <pre><code>def compte(t):
     d = {}
@@ -476,8 +489,16 @@ print(f([2, 9, 1]))   <span class="c"># False !</span></code></pre>
     return res</code></pre>
         <div class="warn"><b>Complexité :</b> <code>x in d</code>, <code>d[x]</code> sont en O(1), donc ces fonctions sont en <b>O(n)</b>. Avec <code>t.count(x)</code> ou <code>x in liste</code> dans la boucle : <b>O(n²)</b>.</div>
       </div>
-
-
+      <div class="blk">
+        <h2>Quand aucun modèle ne colle</h2>
+        <ul>
+          <li>Une <b>variable de plus</b> mise à jour à chaque tour : plus petit vu, somme courante, longueur de la série en cours.</li>
+          <li>Tableau trié : <b>deux indices</b> ; à chaque tour, lequel bouge ?</li>
+          <li><b>Fenêtre</b> de k cases : + celle qui entre, − celle qui sort.</li>
+          <li><b>Dictionnaire des déjà vus</b> au lieu d'une 2e boucle : O(n).</li>
+          <li>Suites liées : <code>u, v = u + v, u - v</code> ; terme lointain : liste.</li>
+        </ul>
+      </div>
     </div>
   </section>
 `

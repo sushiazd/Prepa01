@@ -399,7 +399,7 @@
       else {
         const dis = rev.parts.filter(p => p.agree === false).length, errs = rev.parts.filter(p => p.explain || p.hint).length;
         const up = rev.noteProf != null && rev.noteProf - rev.noteAuto >= 0.005;
-        body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : up ? 'Copie relue comme par un prof : des points rendus' : 'L\'IA confirme la correction du site')
+        body = head(dis ? `L'IA conteste la correction de ${dis} partie${dis > 1 ? 's' : ''}` : up ? 'Copie relue comme par un prof : des points rendus' : rev.prof ? 'Copie relue comme par un prof : la note des tests reste' : 'L\'IA confirme la correction du site')
           + (up ? `<p class="sub" style="margin-top:6px"><b>Note : ${fmtP(rev.noteProf)}/20</b> au lieu de ${fmtP(rev.noteAuto)}/20 avec les seuls tests. L'IA a noté tes fonctions comme un prof (une petite faute ou une idée juste rapporte des points) ; le reste est noté par le site.</p>` : '')
           + (rev.general ? `<p class="sub" style="margin-top:6px">${esc(rev.general)}</p>` : '')
           + (dis && !up && rev.note != null && Math.abs(rev.note - site) >= 0.05 ? `<p class="fine" style="margin-top:6px">Avec son avis, la note serait ${fmtP(rev.note)}/20 au lieu de ${fmtP(site)}/20. La note enregistrée reste celle du site.</p>` : '')
@@ -1194,6 +1194,10 @@
       });
       $$('section.card', app).filter(s => $('.ex', s)).forEach((card, i) => { const p = rev.parts[i], h = $('h2', card); if (p && h) h.insertAdjacentHTML('afterend', R.partHTML(p, !!$('.retry', card))); });
       revSum(R.sumHTML('done', rev, cfg.EXAM.note));
+      // copie vérifiée avant la notation « comme un prof » (06/12/2026) : l'IA peut relire les fonctions écrites
+      const E = cfg.EXAM;
+      if (cfg.prof && !rev.prof && !E.ann && !E.ai && Object.keys(cfg.prof.items(E)).length)
+        $('#aiRevSum').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:10px"><p class="sub" style="margin:0;flex:1;min-width:220px">Cette copie a été vérifiée avant que l\'IA note tes fonctions comme un prof. Fais-la relire : une petite faute ou une idée juste rapporte des points, et ta note ne peut que monter.</p><button type="button" class="btn btn-primary" data-act="aiRevRetry">La relire comme un prof</button></div>');
     }
     function aiReview(force) {
       const E = cfg.EXAM, R = window.SiteAIReview;

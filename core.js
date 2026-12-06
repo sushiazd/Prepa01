@@ -371,12 +371,13 @@
         ${hidden && p.hint ? `<p><b>Où chercher</b> ${esc(p.hint)}</p>` : ''}
         ${more ? `<details class="ai-more"${hidden ? '' : ' open'}><summary>${hidden ? 'Explication de tes erreurs (avec la réponse)' : 'Explication de tes erreurs'}</summary>${p.explain ? `<p>${esc(p.explain)}</p>` : ''}${p.advice ? `<p><b>Conseil</b> ${esc(p.advice)}</p>` : ''}</details>` : ''}</div>`;
     }
-    // état : 'wait' | 'login' | 'err' (msg) | 'done' (rev)
+    // état : 'wait' | 'login' | 'ask' | 'err' (msg) | 'done' (rev)
     function sumHTML(st, rev, site, msg) {
       const head = t => `<div class="row"><span class="pill ai">Vérification IA</span><b>${t}</b></div>`;
       let body;
       if (st === 'wait') body = head('L\'IA relit ta copie…') + '<p class="sub" style="margin-top:6px">Elle vérifie la correction du site et prépare l\'explication de tes erreurs (environ 20 secondes).</p>';
       else if (st === 'login') body = head('Vérification par l\'IA') + '<p class="sub" style="margin-top:6px">Connecte-toi sur <a href="../#compte">l\'accueil du site</a> pour que l\'IA vérifie ta copie et t\'explique tes erreurs.</p>';
+      else if (st === 'ask') body = head('Vérification par l\'IA') + '<p class="sub" style="margin-top:6px">Cette copie n\'a pas encore été relue par l\'IA : elle peut vérifier la correction du site et t\'expliquer tes erreurs.</p><div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="aiRevRetry">La faire vérifier</button></div>';
       else if (st === 'err') body = head('Vérification par l\'IA impossible') + `<p class="sub" style="margin-top:6px">${esc(msg || '')}</p><div class="row" style="margin-top:8px"><button type="button" class="btn" data-act="aiRevRetry">Réessayer</button></div>`;
       else {
         const dis = rev.parts.filter(p => p.agree === false).length, errs = rev.parts.filter(p => p.explain || p.hint).length;
@@ -401,7 +402,7 @@
     const real = r => (window.SiteSubjects && SiteSubjects.realCopy ? SiteSubjects.realCopy(r) : true);
     const ls = {
       get(k, d) { try { const v = localStorage.getItem(k); const x = v == null ? d : JSON.parse(v); return k === cfg.id + '.hist.v1' && Array.isArray(x) ? x.filter(real) : x; } catch (e) { return d; } },
-      set(k, v) { if (k === cfg.id + '.hist.v1' && Array.isArray(v)) v = v.filter(real); if (k === cfg.id + '.exam.v1' || k === cfg.id + '.hist.v1') logExam(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } if (window.SiteAccount) SiteAccount.touch(k); }
+      set(k, v) { if (k === cfg.id + '.exam.v1' && keepOld(v)) return; if (k === cfg.id + '.hist.v1' && Array.isArray(v)) v = v.filter(real); if (k === cfg.id + '.exam.v1' || k === cfg.id + '.hist.v1') logExam(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } if (window.SiteAccount) SiteAccount.touch(k); }
     };
     // sujet blanc commencé (nouvelle graine dans <id>.exam.v1) et copie rendue (nouvelle entrée de <id>.hist.v1)
     function logExam(k, v) {
@@ -411,6 +412,24 @@
         const seen = new Set((Array.isArray(old) ? old : []).map(r => String(r.id)));
         (Array.isArray(v) ? v : []).filter(r => r && !seen.has(String(r.id))).forEach(r => SiteLog.add(cfg.id, { e: 'copie', s: r.id, note: r.note, dur: r.dur, cc: r.cc, sk: r.sk }));
       } catch (e) { /* le journal ne doit jamais bloquer la page */ }
+    }
+    /* « Mes copies » : chaque copie rendue garde son sujet et ses réponses (r.ex) et se rouvre telle quelle.
+       Une copie rouverte (cfg.EXAM.archive = ts de la copie) n'écrit jamais dans <id>.exam.v1 (le sujet en cours,
+       synchronisé entre appareils) : ce que la page y enregistre (cases cochées après coup) va dans la copie.
+       Les copies d'avant le 06/12/2026 n'ont pas r.ex : la dernière rendue (encore dans <id>.exam.v1) est gardée
+       dès qu'on la rouvre, qu'on ouvre la page ou qu'un nouveau sujet la remplace. */
+    function snap(E) { const { exs, running, closed, archive, ai, ...x } = E || {}; return x; }
+    function keepCopy(E, ts) {
+      const K = cfg.id + '.hist.v1', H = ls.get(K, []);
+      const r = ts ? H.find(x => x.ts === ts) : H.filter(x => String(x.id) === String(E.seed)).pop();
+      if (!r || (!ts && r.ex)) return;
+      r.ex = snap(E); ls.set(K, H);
+    }
+    function keepOld(v) {
+      if (v && v.archive) { keepCopy(v, v.archive); return true; }
+      const old = ls.get(cfg.id + '.exam.v1', null);
+      if (old && old.done && (!v || String(old.seed) !== String(v.seed))) keepCopy(old);
+      return false;
     }
     let toastT = 0;
     function toast(t, ms = 3500) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms); }
@@ -734,7 +753,7 @@
        elle est validée (comme un test d'entrée réussi) ; ratée (moins de 3/4 des points) alors qu'elle était validée, elle revient tout de suite
        en révision (maîtrise sous 60 %). Renvoie les noms des compétences validées et remises en révision. */
     function examToPath(sk) {
-      const P = pst(), now = Date.now(), out = { val: [], rev: [] };
+      const P = pst(), now = Date.now(), out = { val: [], rev: [], pth: {} };
       Object.keys(sk).forEach(k => {
         const K = skById(k), [pts, n, lv] = sk[k]; if (!K || !n) return;
         const s = skS(P, k), r = Math.max(0, Math.min(1, pts / n)), was = isVal(s);
@@ -743,8 +762,10 @@
         // réussie en entier au niveau 3 (celui du CC) : validée d'office, comme un test d'entrée réussi
         if (!was && r === 1 && F.d >= M.TOP) { s.m = Math.max(s.m || 0, VAL); s.ever = true; s.S = 1; s.last = now; }
         else M.apply(s, F);
-        if (was && r < .75) { s.m = Math.min(s.m, M.REV - 5); out.rev.push(K.name); }
-        else if (!was && isVal(s)) out.val.push(K.name);
+        let f = was ? 'was' : '';
+        if (was && r < .75) { s.m = Math.min(s.m, M.REV - 5); out.rev.push(K.name); f = 'rev'; }
+        else if (!was && isVal(s)) { out.val.push(K.name); f = 'val'; }
+        out.pth[k] = [Math.round(F.base), Math.round(s.m), f];
       });
       ls.set(PK, P);
       return out;
@@ -757,7 +778,7 @@
       if (!a && !(cfg.EXAM && cfg.EXAM.ann && annPaper(cfg.EXAM.ann))) { toast("Copie vide : elle n'est pas enregistrée."); return { sk, vide: true }; }
       const sync = examToPath(sk);
       if (sync.val.length || sync.rev.length) toast([sync.val.length ? 'Parcours : validée' + (sync.val.length > 1 ? 's' : '') + ' grâce à ce sujet : ' + sync.val.join(', ') + '.' : '', sync.rev.length ? 'À revoir dans le parcours : ' + sync.rev.join(', ') + '.' : ''].filter(Boolean).join(' '), 9000);
-      return Object.assign(cfg.EXAM && cfg.EXAM.target ? { sk, cible: true } : { sk }, { a });
+      return Object.assign(cfg.EXAM && cfg.EXAM.target ? { sk, cible: true } : { sk }, { a, pth: sync.pth, ex: snap(cfg.EXAM) });
     }
     const examPlan = def => (cfg.EXAM && cfg.EXAM.target) || def;
 
@@ -809,7 +830,7 @@
       if (cfg.typeset) cfg.typeset(app);
       if (S) Object.entries(S.fb).forEach(([iid, h]) => { const fb = $(`.it[data-id="${iid}"] .fb`, app); if (fb) fb.innerHTML = h; });
       startTick();
-      if (E.done) { if (E.ai) aiDecorate(); else aiReview(); }
+      if (E.done) { doneExtras(); if (E.ai) aiDecorate(); else aiReview(); }
     }
     function annSubmit(auto) {
       const E = cfg.EXAM; if (!E || E.done || !E.ann) return;
@@ -884,6 +905,7 @@
     // et le corrigé s'ouvre. La page fournit cfg.examItems (questions du sujet), cfg.check, cfg.valOf (et cfg.fbHTML).
     const barText = n => `${n} corrigé${n > 1 ? 's' : ''} masqué${n > 1 ? 's' : ''} : les parties avec une réponse fausse ou vide. Corrige tes réponses et clique sur « Vérifier mon essai », ou ouvre « Voir le corrigé ».`;
     function hideCorr() {
+      doneExtras();
       if (cfg.EXAM && cfg.EXAM.ai) { aiDecorate(); return; }   // copie corrigée par une IA : ses remarques à côté du corrigé, rien de masqué
       const hidden = $$('details.corr', app).filter(det => $$('.fb .pill', det.closest('.ex') || det.parentElement).some(p => !p.classList.contains('ok')));
       hidden.forEach(det => {
@@ -1019,7 +1041,7 @@
       c.parts.forEach((p, i) => skillsOf(exs[i]).forEach(k => { const t = sk[k] || (sk[k] = [0, 0]); t[0] += p.pts / p.max; t[1]++; }));
       Object.keys(sk).forEach(k => { rr[k] = sk[k][0] / sk[k][1]; sk[k] = [Math.round(sk[k][0] * 100) / 100, sk[k][1]]; });
       const H = ls.get(HK, []);
-      H.push(Object.assign({ id: String(E.seed), ts: now, note, dur: Math.min(E.dur || cfg.DUR, Math.round((now - E.t0) / 1000)), sk, ai: { general: c.general, parts: c.parts } }, E.target ? { cible: true } : {}, E.ann ? { ann: E.ann } : {}));
+      H.push(Object.assign({ id: String(E.seed), ts: now, note, dur: Math.min(E.dur || cfg.DUR, Math.round((now - E.t0) / 1000)), sk, ai: { general: c.general, parts: c.parts }, ex: snap(E) }, E.target ? { cible: true } : {}, E.ann ? { ann: E.ann } : {}));
       ls.set(HK, H);
       const P = pst();
       // la copie compte comme une révision de chaque compétence du sujet (sans-faute si au moins 99 %)
@@ -1038,26 +1060,74 @@
       cards.forEach((card, i) => { const p = ai.parts[i]; if (!p) return; $$('.fb', card).forEach(f => { f.innerHTML = ''; }); const h = $('h2', card); if (h) h.insertAdjacentHTML('afterend', aiPartHTML(p)); });
       if (app.firstElementChild) app.firstElementChild.insertAdjacentHTML('afterend', `<section class="card ai-sum"><div class="row"><span class="pill ai">Corrigé IA</span><b>${fmtP(cfg.EXAM.note)}/20</b><span class="fine">Note donnée par l'IA sur ta copie papier, avec le corrigé du site comme référence. Les réponses tapées à l'écran ne comptent pas.</span></div>${ai.general ? `<p class="sub" style="margin-top:8px">${esc(ai.general)}</p>` : ''}</section>`);
     }
-    // étiquette d'une copie dans « Mes copies »
-    const copyTag = r => (r.ann ? ' · ' + esc((annOf(r.ann) || {}).title || 'vrai CC') : '') + (r.cible ? ' · ciblé' : '') + (r.ai ? ` <span class="pill ai">Corrigé IA</span> <button type="button" class="linkbtn" data-aicopy="${esc(r.id)}">voir</button>`
-      : r.rev ? ` <span class="pill ai">Vérifié IA</span> <button type="button" class="linkbtn" data-aicopy="${esc(r.id)}">voir</button>` : '');
-    function aiReport(rid, btn) {
-      const r = ls.get(HK, []).filter(x => String(x.id) === String(rid) && (x.ai || x.rev)).pop(); if (!r) return;
-      if (!r.ai) return revReport(r, btn);
-      const old = $('#aiReport'); if (old) old.remove();
-      const host = btn.closest('section') || app.lastElementChild;
-      host.insertAdjacentHTML('afterend', `<section class="card" id="aiReport"><div class="row"><h2>Copie du ${new Date(r.ts).toLocaleDateString('fr-FR')} · ${fmtP(r.note)}/20</h2><span class="pill ai">Corrigé IA</span><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiReportClose">Fermer</button></div>
-        ${r.ai.general ? `<p class="sub">${esc(r.ai.general)}</p>` : ''}${r.ai.parts.map(p => `<h3 style="font:600 17px/1.3 var(--serif);margin-top:14px">${esc(p.t || 'Partie ' + (p.idx + 1))}</h3>${aiPartHTML(p)}`).join('')}</section>`);
-      $('#aiReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // étiquette d'une copie dans « Mes copies » : chaque copie se rouvre (« revoir »)
+    const copyTag = r => (r.ann ? ' · ' + esc((annOf(r.ann) || {}).title || 'vrai CC') : '') + (r.cible ? ' · ciblé' : '')
+      + (r.ai ? ' <span class="pill ai">Corrigé IA</span>' : r.rev ? ' <span class="pill ai">Vérifié IA</span>' : '')
+      + ` <button type="button" class="linkbtn" data-copy="${r.ts}">revoir</button>`;
+    const dateOf = r => new Date(r.ts).toLocaleDateString('fr-FR');
+    // réponses d'une copie : gardées dans la copie, sinon le dernier sujet rendu (<id>.exam.v1)
+    function copyOf(r) {
+      if (r.ex) return r.ex;
+      const E = ls.get(EK, null);
+      if (E && E.done && String(E.seed) === String(r.id)) { keepCopy(E); return E; }
+      return null;
     }
-    function revReport(r, btn) {
+    function openCopy(ts, btn) {
+      const r = ls.get(HK, []).find(x => String(x.ts) === String(ts)); if (!r) return;
+      if (cfg.EXAM && !cfg.EXAM.done) { toast('Un sujet blanc est en cours : rends-le avant de revoir une copie.'); return; }
+      const E = copyOf(r); if (!E) return copyReport(r, btn);
+      stopTick();
+      cfg.EXAM = Object.assign(snap(E), { done: true, running: false, closed: true, archive: r.ts, note: r.note }, r.ai ? { ai: r.ai } : {});
+      cfg.renderExam(); window.scrollTo(0, 0);
+    }
+    // ce que la copie a donné au parcours, compétence par compétence (r.sk, r.pth)
+    function skHTML(r, tag = 'h2') {
+      const ks = Object.keys(r.sk || {}).filter(k => skById(k) && r.sk[k][1]); if (!ks.length) return '';
+      const pct = x => Math.round(x) + ' %';
+      // copies rendues avant le 28/11/2026 : les sujets blancs ne comptaient pas encore dans le parcours
+      const linked = !!r.pth || r.ts >= Date.UTC(2026, 10, 28, 0, 32);
+      const line = k => {
+        const [pts, n, lv] = r.sk[k], q = pts / n, P = r.pth && r.pth[k], top = lv == null || lv >= M.TOP;
+        const res = r.ai ? pct(100 * q) + ' des points' : `réussite ${fmtP(pts)}/${n}`;
+        const why = P && P[2] === 'val' ? '<b>validée grâce à ce sujet</b>'
+          : P && P[2] === 'rev' ? 'ratée alors qu\'elle était validée : elle revient en révision'
+          : P && P[2] === 'was' ? 'déjà validée'
+          : !linked ? (q >= 1 ? 'tout juste' : 'pas tout juste')
+          : r.ai ? 'compte comme une révision (copie corrigée par l\'IA)'
+          : q >= 1 && !top ? `tout juste, mais l'exercice était de niveau ${lv + 1} : pour la valider, réussis-la au niveau 3 dans le parcours`
+          : q >= 1 ? 'tout juste au niveau 3'
+          : 'pas validée';
+        return `<li><b>${esc(skById(k).name)}</b> <span class="fine">${res}${P ? ` · maîtrise ${pct(P[0])} → ${pct(P[1])}` : ''}</span><br><span class="sub">${why}</span></li>`;
+      };
+      return `<${tag}>Compétences de ce sujet</${tag}><p class="sub">${linked ? '' : 'Cette copie date d\'avant le 28 novembre 2026 : elle n\'a pas compté dans le parcours. '}Dans un sujet blanc, chaque compétence compte comme un exercice du parcours. Elle se valide seulement si toute sa partie est juste, à un exercice de niveau 3 (celui du CC) ; sinon sa maîtrise monte un peu (au moins la moitié juste) ou baisse (moins de la moitié).</p>
+        <ul class="sk-res" style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px">${ks.map(line).join('')}</ul>`;
+    }
+    // copie rendue (ou rouverte) : bandeau de la copie rouverte en haut, compétences sous la note
+    function doneExtras() {
+      const E = cfg.EXAM; if (!E || !E.done) return;
+      const H = ls.get(HK, []), r = E.archive ? H.find(x => x.ts === E.archive) : H.filter(x => String(x.id) === String(E.seed)).pop();
+      if (E.archive && r && app.firstElementChild && !$('#copyBar')) app.firstElementChild.insertAdjacentHTML('beforeend', `<div class="row" id="copyBar" style="margin-top:12px"><span class="sub" style="margin:0">Copie du ${dateOf(r)}, rendue en ${Math.max(1, Math.round(r.dur / 60))} min.</span><span class="sp"></span><button type="button" class="btn" data-act="copyClose">Retour à mes copies</button></div>`);
+      const sc = $('.score', app), host = sc && sc.closest('section'), h = r && skHTML(r);
+      if (host && h && !$('#skCard')) host.insertAdjacentHTML('afterend', `<section class="card" id="skCard">${h}</section>`);
+    }
+    // copie d'avant le 06/12/2026 dont les réponses n'ont pas été gardées : sa note, ses compétences, l'avis de l'IA
+    function copyReport(r, btn) {
       const R = window.SiteAIReview, old = $('#aiReport'); if (old) old.remove();
-      const host = btn.closest('section') || app.lastElementChild, ps = r.rev.parts.filter(R.hasNote);
-      host.insertAdjacentHTML('afterend', `<section class="card" id="aiReport"><div class="row"><h2>Copie du ${new Date(r.ts).toLocaleDateString('fr-FR')} · ${fmtP(r.note)}/20</h2><span class="pill ai">Vérifié IA</span><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiReportClose">Fermer</button></div>
-        ${R.sumHTML('done', r.rev, r.note).replace(/^<section[^>]*>|<\/section>$/g, '').replace(/<p class="fine"[^>]*>Ses explications[\s\S]*?<\/p>/, '')}
-        ${ps.length ? ps.map(p => `<h3 style="font:600 17px/1.3 var(--serif);margin-top:14px">${esc(p.t || 'Partie ' + (p.idx + 1))}</h3>${R.partHTML(p, false)}`).join('') : '<p class="sub">Aucune erreur relevée par l\'IA.</p>'}</section>`);
+      const host = btn.closest('section') || app.lastElementChild, H3 = t => `<h3 style="font:600 17px/1.3 var(--serif);margin-top:14px">${esc(t)}</h3>`;
+      const ps = r.ai ? r.ai.parts : r.rev && R ? r.rev.parts.filter(R.hasNote) : [];
+      host.insertAdjacentHTML('afterend', `<section class="card" id="aiReport"><div class="row"><h2>Copie du ${dateOf(r)} · ${fmtP(r.note)}/20</h2>${r.ai ? '<span class="pill ai">Corrigé IA</span>' : r.rev ? '<span class="pill ai">Vérifié IA</span>' : ''}<span class="sp"></span><button type="button" class="btn btn-ghost" data-act="aiReportClose">Fermer</button></div>
+        <p class="sub">Les réponses de cette copie n'ont pas été gardées : seules les copies rendues depuis le 6 décembre 2026 se rouvrent en entier.</p>
+        ${r.ai && r.ai.general ? `<p class="sub">${esc(r.ai.general)}</p>` : ''}${r.rev && R ? R.sumHTML('done', r.rev, r.note).replace(/^<section[^>]*>|<\/section>$/g, '').replace(/<p class="fine"[^>]*>Ses explications[\s\S]*?<\/p>/, '') : ''}
+        ${skHTML(r, 'h3')}
+        ${ps.map(p => H3(p.t || 'Partie ' + (p.idx + 1)) + (r.ai ? aiPartHTML(p) : R.partHTML(p, false))).join('')}</section>`);
       $('#aiReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-copy], [data-act="copyClose"]'); if (!b) return;
+      if (b.dataset.copy) { openCopy(b.dataset.copy, b); return; }
+      cfg.EXAM = null; stopTick(); cfg.views.blanc();
+      const h = $$('section.card h2', app).find(x => /Mes copies/.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' });
+    });
     /* ---------- Copie rendue : vérification par l'IA du site, par défaut ----------
        À chaque sujet blanc (ou vrai CC) rendu avec les réponses tapées, l'IA relit la copie (SiteAIReview, mode
        'review') : elle vérifie les verdicts du site (forme équivalente refusée, réponse fausse acceptée) et explique
@@ -1101,6 +1171,7 @@
       if (!E || !E.done || E.ai || !cfg.exam || !R) return;
       const rec = revRec(E); if (!rec || rec.vide || rec.a === 0) return;   // copie vide (ou tout sur papier) : rien à vérifier
       if (rec.rev && !force) { revDecorate(rec.rev); return; }
+      if (E.archive && !force) { revSum(R.sumHTML('ask')); return; }   // copie rouverte : l'IA seulement sur demande
       const key = String(E.seed);
       revSum(R.sumHTML('wait'));
       if (!REV[key]) {
@@ -1237,9 +1308,8 @@
       const m = $('#aiModal'); if (m) m.remove();
     }
     document.addEventListener('click', e => {
-      const b = e.target.closest('[data-act^="ai"], [data-aicopy]'); if (!b) return;
+      const b = e.target.closest('[data-act^="ai"]'); if (!b) return;
       const act = b.dataset.act;
-      if (b.dataset.aicopy) { aiReport(b.dataset.aicopy, b); return; }
       if (act === 'aiOpen') { if (cfg.EXAM && !cfg.EXAM.done) aiOpen(); }
       else if (act === 'aiClose') aiClose();
       else if (act === 'aiReportClose') { const r = $('#aiReport'); if (r) r.remove(); }
@@ -1293,9 +1363,10 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
     }
 
+    { const E0 = ls.get(EK, null); if (E0 && E0.done) keepCopy(E0); }
     return { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
       startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, examSynced, start,
-      tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakSkills, weakPlan, weakButton, hideCorr, copyTag, aiPrompt, aiParse,
+      tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakSkills, weakPlan, weakButton, hideCorr, doneExtras, copyTag, aiPrompt, aiParse,
       credit, decorateEx, lessonGate, learnBtn, lessonList, learned, lessonItem };
   };
 })();

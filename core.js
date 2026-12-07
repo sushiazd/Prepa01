@@ -495,11 +495,16 @@
     // compétences « intro » (les bases, pour qui part de zéro) : sautées par le parcours dès qu'on a déjà travaillé
     // une vraie compétence (ceux qui avaient commencé avant leur ajout ne sont pas renvoyés en arrière) ; ouvrables dans la carte
     const started = P => cfg.SK.some(k => !k.intro && P.sk[k.id] && (P.sk[k.id].n > 0 || isVal(P.sk[k.id])));
-    const frontier = P => { const st = started(P); return cfg.SK.find(k => !(k.intro && st) && !isVal(skS(P, k.id))) || null; };
+    /* Compétences retirées du parcours par l'élève (menu « ⋯ » de la barre du haut) : P.off = { ids, t }. Elles ne sont
+       plus ni l'étape suivante ni proposées en révision, ni comptées dans le compte des validées ; toujours ouvrables
+       à la main dans la carte. t : date du dernier changement, pour la fusion entre appareils (account.js). */
+    const offIds = P => new Set((P && P.off && Array.isArray(P.off.ids)) ? P.off.ids : []);
+    const onSK = P => { const o = offIds(P); return cfg.SK.filter(k => !o.has(k.id)); };
+    const frontier = P => { const st = started(P); return onSK(P).find(k => !(k.intro && st) && !isVal(skS(P, k.id))) || null; };
     // révision : une compétence validée dont la maîtrise est passée sous 60 % revient en priorité ; sinon, de temps
     // en temps, celle qui a le plus baissé
     function pickNext(P) {
-      const f = frontier(P), pool = cfg.SK.filter(k => k !== f && isVal(skS(P, k.id))), sp = sprint() != null && f;
+      const f = frontier(P), pool = onSK(P).filter(k => k !== f && isVal(skS(P, k.id))), sp = sprint() != null && f;
       const due = pool.filter(k => M.due(skS(P, k.id)));
       const rev = pool.length && (due.length && P.since >= (sp ? 2 : 1) || P.since >= 6 || (!sp && pool.length >= 2 && P.since >= 3 && Math.random() < 0.35));
       if (f && !rev) return { k: f, review: false };
@@ -691,16 +696,17 @@
     /* ---------- Parcours ---------- */
     function renderPathTop() {
       const el = $('#pathTop'); if (!el) return;
-      const SK = cfg.SK, CUR = cfg.CUR, P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, f = frontier(P);
-      el.innerHTML = `<section class="card"><div class="row"><div class="count"><b>${done}/${SK.length}</b><span>compétences validées</span></div><span class="sp"></span>
+      const CUR = cfg.CUR, P = pst(), SK = onSK(P), nOff = cfg.SK.length - SK.length, done = SK.filter(k => isVal(skS(P, k.id))).length, f = frontier(P);
+      el.innerHTML = `<section class="card"><div class="row"><div class="count"><b>${done}/${SK.length}</b><span>compétences validées${nOff ? ` · <button type="button" class="linkish" data-act="pathOff">${nOff} retirée${nOff > 1 ? 's' : ''}</button>` : ''}</span></div><span class="sp"></span>
         ${CUR && CUR.mode === 'path' && !CUR.done ? '<button type="button" class="btn btn-ghost" data-act="skip">Changer d\'exercice</button>' : `<button type="button" class="btn btn-primary btn-lg" data-act="next">${P.n ? 'Continuer' : 'Commencer'}</button>`}</div>
-        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="bar ${done / Math.max(1, SK.length) >= .75 ? '' : done / Math.max(1, SK.length) >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / Math.max(1, SK.length))}%"></i></div>
         <p class="sub" style="margin-top:8px">${f ? `Prochaine étape : <b>${esc(f.name)}</b>` : 'Tout est validé : fais un sujet blanc.'}${(() => { const d = SK.filter(k => M.due(skS(P, k.id))).length; return d ? ` · <b>${d} compétence${d > 1 ? 's' : ''} à revoir</b> : ta maîtrise y a baissé depuis ta dernière séance.` : ''; })()}</p>
-        ${sprintHTML(scope().filter(k => !isVal(skS(P, k.id)) && !(k.intro && started(P))).length)}
+        ${sprintHTML(scope().filter(k => !offIds(P).has(k.id) && !isVal(skS(P, k.id)) && !(k.intro && started(P))).length)}
         <details style="margin-top:8px"><summary class="fine" style="cursor:pointer">Comment marche la maîtrise ?</summary><ul class="fine" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px">
           <li>Un sans-faute fait monter le niveau de 25 (35 si le précédent était aussi parfait), un exercice à moitié juste de 10, un raté le fait baisser de 15. La compétence est validée à 75 % : 3 sans-faute, un à chaque niveau, dont le dernier au niveau 3 (celui du CC), et la suivante se débloque.</li>
           <li><b>La maîtrise baisse chaque jour sans pratique</b>, comme la mémoire. Au début, elle tient environ 2 jours ; chaque révision réussie après une pause la fait tenir plus longtemps (une semaine, puis un mois…). Refaire le même exercice dix fois le même jour ne l'allonge presque pas.</li>
           <li>Dès qu'une compétence validée passe sous 60 %, elle revient en révision dans le parcours, en priorité celle qui a le plus baissé.</li>
+          <li>Le bouton ⋯ en haut de la page retire des compétences du parcours : il ne les propose plus, ni comme étape suivante ni en révision. Tu peux toujours les ouvrir dans la carte.</li>
           <li>Dans les 10 jours avant le CC (sprint), le premier exercice d'une compétence est un test d'entrée au niveau 3 : sans faute et sans indice, elle est validée d'office.</li></ul></details></section>`;
     }
     // bandeau du sprint : jours restants, rythme pour finir la veille, sujet blanc à J−2 (left : compétences à valider)
@@ -712,18 +718,18 @@
     }
     function renderMap() {
       const el = $('#pathMap'); if (!el) return;
-      const CUR = cfg.CUR, P = pst(), f = frontier(P);
+      const CUR = cfg.CUR, P = pst(), f = frontier(P), off = offIds(P);
       // toutes les compétences s'ouvrent dans n'importe quel ordre (« Commencer » : leçon puis test d'entrée) ;
       // celles pas encore atteintes restent pâles. Chapitres sans compétence (hors du CC préparé, voir SiteSubjects.scope) : pas affichés
       el.innerHTML = cfg.CH.map((c, ci) => cfg.SK.some(k => k.ch === ci) ? `<div class="pch"><h3>${ci + 1}. ${esc(c)}</h3>${cfg.SK.filter(k => k.ch === ci).map(k => {
-        const s = skS(P, k.id), due = M.due(s), val = isVal(s) && !due, open = isVal(s) || k === f || s.n > 0, pct = Math.min(100, Math.round(eff(s)));
-        return `<div class="psk ${val ? 'val' : due ? 'rev' : k === f ? 'cur' : open ? 'cur' : 'lock'}"><span class="ic">${val ? '✓' : due ? '!' : k === f ? '▶' : ''}</span><span class="nm">${esc(k.name)}${s.last ? `<small>${pct} %${isVal(s) ? ' · ' + M.when(s) : ''}</small>` : ''}</span>
+        const s = skS(P, k.id), no = off.has(k.id), due = !no && M.due(s), val = isVal(s) && !due, open = isVal(s) || k === f || s.n > 0, pct = Math.min(100, Math.round(eff(s)));
+        return `<div class="psk ${no ? 'off' : val ? 'val' : due ? 'rev' : k === f ? 'cur' : open ? 'cur' : 'lock'}"><span class="ic">${no ? '–' : val ? '✓' : due ? '!' : k === f ? '▶' : ''}</span><span class="nm">${esc(k.name)}${no ? '<small>retirée du parcours</small>' : s.last ? `<small>${pct} %${isVal(s) ? ' · ' + M.when(s) : ''}</small>` : ''}</span>
           <div class="bar ${pct >= 100 ? '' : pct >= 40 ? 'mid' : 'low'}"><i style="width:${pct}%"></i></div><button type="button" class="btn" data-go="${k.id}">${CUR && CUR.mode === 'path' && !CUR.done && CUR.k === k ? 'Reprendre' : k === f ? 'Continuer' : open ? 'S\'entraîner' : 'Commencer'}</button></div>`;
       }).join('')}</div>` : '').join('');
     }
     function nextPath(o = {}) {
       const P = pst();
-      if (!o.fresh && P.cur && skById(P.cur.id)) { startEx(skById(P.cur.id), { resume: P.cur }); renderPathTop(); renderMap(); return; }
+      if (!o.fresh && P.cur && skById(P.cur.id) && !offIds(P).has(P.cur.id)) { startEx(skById(P.cur.id), { resume: P.cur }); renderPathTop(); renderMap(); return; }
       const n = pickNext(P); if (!n) return;
       startEx(n.k, { review: n.review, user: o.user }); renderPathTop(); renderMap();
     }
@@ -952,7 +958,7 @@
     function weakSkills(n = 5) {
       const P = pst(), rate = {}, f = frontier(P), fi = f ? cfg.SK.indexOf(f) : cfg.SK.length - 1;
       ls.get(HK, []).slice(-8).forEach(r => Object.keys(r.sk || {}).forEach(k => { const t = rate[k] || (rate[k] = [0, 0]); t[0] += r.sk[k][0]; t[1] += r.sk[k][1]; }));
-      const SC = scope();
+      const off = offIds(P), SC = scope().filter(k => !off.has(k.id));
       let pool = SC.filter(k => { const i = cfg.SK.indexOf(k); return i <= fi || skS(P, k.id).n > 0 || rate[k.id]; });
       if (pool.length < n) pool = pool.concat(SC.filter(k => !pool.includes(k)).slice(0, n - pool.length));
       return pool.map(k => {
@@ -1470,6 +1476,50 @@
       btn.addEventListener('click', () => { const nx = ({ auto: 'light', light: 'dark', dark: 'auto' })[btn.dataset.mode]; try { localStorage.setItem(KEY, nx); } catch (e) { /* ignore */ } apply(nx); });
     })();
     if (window.SiteAccount) wireAccount(); else window.addEventListener('siteaccount', wireAccount, { once: true });
+
+    /* ---------- Menu « ⋯ » : retirer des compétences du parcours ---------- */
+    (function () {
+      const theme = $('#themeBtn'); if (!theme || $('#pathMenuBtn')) return;
+      theme.insertAdjacentHTML('beforebegin', '<button type="button" class="icon-btn" id="pathMenuBtn" data-act="pathOff" aria-label="Compétences du parcours" title="Compétences du parcours">⋯</button>');
+    })();
+    function offOpen() {
+      const old = $('#offModal'); if (old) old.remove();
+      const P = pst(), off = offIds(P), SC = new Set(scope().map(k => k.id));
+      const row = k => { const s = skS(P, k.id); return `<label class="offrow"><input type="checkbox" data-off="${k.id}"${off.has(k.id) ? '' : ' checked'}><span>${esc(k.name)}</span><small>${isVal(s) ? (M.due(s) ? 'à revoir' : 'validée') : s.n ? Math.round(eff(s)) + ' %' : ''}</small></label>`; };
+      const chs = cfg.CH.map((c, ci) => { const L = cfg.SK.filter(k => k.ch === ci); return L.length ? `<div class="offch"><div class="row"><h3>${ci + 1}. ${esc(c)}</h3><span class="sp"></span><button type="button" class="linkish" data-offch="${ci}">tout ${L.every(k => off.has(k.id)) ? 'remettre' : 'retirer'}</button></div>${L.map(row).join('')}</div>` : ''; }).join('');
+      const out = cfg.SK.filter(k => !SC.has(k.id)).length;
+      document.body.insertAdjacentHTML('beforeend', `<div class="ai-modal" id="offModal" role="dialog" aria-modal="true" aria-labelledby="offTitle"><div class="ai-box">
+        <div class="row"><h2 id="offTitle">Compétences du parcours</h2><span class="sp"></span><button type="button" class="btn btn-ghost" data-act="offClose" aria-label="Fermer">✕</button></div>
+        <p class="sub">Décoche ce que tu ne veux plus travailler : le parcours ne le propose plus, ni comme étape suivante ni en révision. Tu peux toujours l'ouvrir à la main dans la carte. Ta maîtrise est gardée, et tu peux tout remettre quand tu veux.</p>
+        <div class="row"><button type="button" class="btn" data-act="offAll">Tout remettre</button>${out ? '<button type="button" class="btn" data-act="offScope">Garder seulement le prochain CC</button>' : ''}</div>
+        ${chs}</div></div>`);
+    }
+    function offSet(ids) {
+      const P = pst(); P.off = { ids: [...new Set(ids)].filter(i => skById(i)), t: Date.now() };
+      const CUR = cfg.CUR;
+      // exercice du parcours en cours sur une compétence retirée : abandonné, le parcours passe à la suite
+      if (P.cur && P.off.ids.includes(P.cur.id)) { P.cur = null; P.curT = Date.now(); }
+      if (CUR && CUR.mode === 'path' && !CUR.done && P.off.ids.includes(CUR.k.id)) cfg.CUR = null;
+      ls.set(PK, P);
+      if (cfg.VIEW === 'path') vPath(); else if (cfg.VIEW === 'home') cfg.views.home();
+    }
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-act="pathOff"],[data-act="offClose"],[data-act="offAll"],[data-act="offScope"],[data-offch]');
+      if (!a) { const m = $('#offModal'); if (m && e.target === m) m.remove(); return; }
+      const act = a.dataset.act;
+      if (act === 'pathOff') return offOpen();
+      if (act === 'offClose') { $('#offModal').remove(); return; }
+      if (act === 'offAll') offSet([]);
+      else if (act === 'offScope') { const SC = new Set(scope().map(k => k.id)); offSet(cfg.SK.filter(k => !SC.has(k.id)).map(k => k.id)); }
+      else { const ci = +a.dataset.offch, L = cfg.SK.filter(k => k.ch === ci).map(k => k.id), o = offIds(pst()); offSet(L.every(i => o.has(i)) ? [...o].filter(i => !L.includes(i)) : [...o, ...L]); }
+      offOpen();
+    });
+    document.addEventListener('change', e => {
+      const id = e.target.dataset && e.target.dataset.off; if (!id) return;
+      const o = offIds(pst()); if (e.target.checked) o.delete(id); else o.add(id);
+      offSet([...o]); offOpen();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#offModal')) $('#offModal').remove(); });
 
     // à appeler à la fin du script de la page : ouvre l'onglet de l'adresse (#path, #blanc…)
     function start() {

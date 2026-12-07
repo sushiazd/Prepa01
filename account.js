@@ -47,7 +47,9 @@
       });
       // exercice en cours : celui touché le plus récemment par l'élève (curT)
       const c = (L.curT || 0) >= (R.curT || 0) ? L : R;
-      return Object.assign({}, top, { sk, n: Math.max(L.n || 0, R.n || 0), cur: c.cur || null, curT: c.curT || 0 });
+      // compétences retirées du parcours (menu « ⋯ ») : le réglage changé le plus récemment
+      const off = ((L.off && L.off.t) || 0) >= ((R.off && R.off.t) || 0) ? L.off : R.off;
+      return Object.assign({}, top, { sk, n: Math.max(L.n || 0, R.n || 0), cur: c.cur || null, curT: c.curT || 0 }, off ? { off } : {});
     },
     // compteurs : on garde le plus avancé (additionner compterait deux fois les mêmes réponses)
     'elec.stats.v1': (L, R) => {

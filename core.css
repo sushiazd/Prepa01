@@ -134,6 +134,16 @@ details.corr>summary{cursor:pointer;font:600 14px/1 var(--sans);color:var(--pen)
 .psk.cur .ic{background:var(--accent);color:#fff;border-color:transparent}
 .psk.rev .ic{background:var(--warn-soft);color:var(--warn);border-color:transparent}
 .psk.lock{opacity:.5}
+.psk.off{opacity:.45}
+.psk.off .nm{text-decoration:line-through;text-decoration-color:var(--muted)}
+#pathMenuBtn{font:700 20px/1 var(--sans);letter-spacing:1px}
+.linkish{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.offch{border-top:1px solid var(--rule);padding-top:6px;margin-top:4px}
+.offch h3{margin-top:6px!important}
+.offrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+.offrow input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.offrow small{color:var(--muted);font-size:12.5px}
+.offrow:has(input:not(:checked)) span{color:var(--muted);text-decoration:line-through}
 .psk .nm small{display:block;color:var(--muted);font-size:12.5px}
 .pch h3{font:600 17px/1.3 var(--serif);margin:16px 0 4px}
 .fiche>summary::before{content:"▸";color:var(--muted);transition:transform .15s}

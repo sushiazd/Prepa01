@@ -408,6 +408,22 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .pwhy .btn{max-width:100%;height:auto;min-height:36px;white-space:normal;text-align:left}
 .pwhy .btn.on{color:var(--pen);background:var(--pen-soft);border-color:color-mix(in srgb,var(--pen) 35%,transparent)}
 .pwhy .sub{flex-basis:100%;margin:2px 0 0}
+/* menu « ⋯ » : compétences retirées du parcours */
+.psk.off{opacity:.45}
+.psk.off .nm{text-decoration:line-through;text-decoration-color:var(--muted)}
+#pathMenuBtn{font:700 20px/1 var(--sans);letter-spacing:1px}
+body[data-view="exam"] #pathMenuBtn{display:none}
+.linkish{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.off-modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:start center;overflow-y:auto;padding:24px 16px}
+.off-box{width:min(720px,100%);background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;display:grid;gap:8px}
+.off-box h2{font:600 21px/1.25 var(--serif)}
+.off-box h3{font:600 16px/1.3 var(--sans);margin-top:6px}
+.off-box>.row:first-child{flex-wrap:nowrap;align-items:flex-start}
+.offch{border-top:1px solid var(--rule);padding-top:6px;margin-top:4px}
+.offrow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
+.offrow input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.offrow small{color:var(--muted);font-size:12.5px}
+.offrow:has(input:not(:checked)) span{color:var(--muted);text-decoration:line-through}
 </style>
 </head>
 <body data-view="home">
@@ -432,6 +448,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   </div>
   <div class="top-actions">
     <button type="button" class="btn" id="pauseBtn" hidden title="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span class="long">Pause</span></button>
+    <button type="button" class="btn icon-btn" id="pathMenuBtn" data-act="pathOff" aria-label="Compétences du parcours" title="Compétences du parcours">⋯</button>
     <button type="button" class="btn icon-btn" id="themeBtn" aria-label="Thème"></button>
     <button type="button" class="btn btn-primary" id="submitBtn" hidden><span class="long">Rendre la copie</span><span class="short">Rendre</span></button>
   </div>
@@ -2331,13 +2348,17 @@ const levelOf = s => MS.level(s);   // niveau 1, 2, 3 selon la maîtrise ; valid
    test d'entrée au niveau 3 pour une compétence jamais travaillée (sans faute = validée d'office), révisions
    espacées (une toutes les 3 nouvelles compétences) et sans les briques qu'un exercice complet à venir refera. */
 const sprint = () => SiteSubjects.sprint ? SiteSubjects.sprint('elec') : null;
-function frontier(P) { const sp = sprint() != null; return SK.find(k => !isVal(skS(P, k.id)) && !(sp && k.sprintSkip)) || SK.find(k => !isVal(skS(P, k.id))) || null; }
-function coreDone(P) { const core = SK.filter(k => !k.bonus); return { n: core.filter(k => isVal(skS(P, k.id))).length, tot: core.length }; }
+/* Compétences retirées du parcours par l'élève (menu « ⋯ » de la barre du haut, comme dans core.js) : P.off = { ids, t }.
+   Plus proposées ni comme étape suivante ni en révision, pas comptées dans les validées ; toujours ouvrables dans la carte. */
+const offIds = P => new Set((P && P.off && Array.isArray(P.off.ids)) ? P.off.ids : []);
+const onSK = P => { const o = offIds(P); return SK.filter(k => !o.has(k.id)); };
+function frontier(P) { const sp = sprint() != null, L = onSK(P); return L.find(k => !isVal(skS(P, k.id)) && !(sp && k.sprintSkip)) || L.find(k => !isVal(skS(P, k.id))) || null; }
+function coreDone(P) { const core = onSK(P).filter(k => !k.bonus); return { n: core.filter(k => isVal(skS(P, k.id))).length, tot: core.length }; }
 function pickNext(P) {
   const f = frontier(P), sp = sprint() != null && f;
   // pendant le sprint, pas de révision séparée d'une brique qu'un exercice pas encore validé refera en entier
   const ahead = sp ? new Set([].concat(...SK.filter(k => !isVal(skS(P, k.id))).map(k => k.covers || []))) : new Set();
-  const pool = SK.filter(k => k !== f && isVal(skS(P, k.id)) && !ahead.has(k.id));
+  const pool = onSK(P).filter(k => k !== f && isVal(skS(P, k.id)) && !ahead.has(k.id));
   const due = pool.filter(k => MS.due(skS(P, k.id)));
   const wantRev = pool.length && (due.length && P.since >= (sp ? 2 : 1) || P.since >= 6 || (!sp && pool.length >= 2 && P.since >= 3 && Math.random() < .35));
   if (f && (!wantRev || !pool.length)) return { k: f, review: false };
@@ -2370,7 +2391,7 @@ function nextPath(o = {}) {
   const P = pst();
   // exercice laissé de côté depuis plus de 2 jours sans aucune réponse vérifiée : on en tire un neuf
   if (P.cur && !Object.keys(P.cur.first || {}).length && Date.now() - (P.curT || 0) > 2 * 864e5) { P.cur = null; ls.set(PK, P); }
-  if (!o.fresh && P.cur && skById(P.cur.id)) { startPathEx(skById(P.cur.id), { resume: P.cur }); renderPathTop(); renderPathMap(); return; }
+  if (!o.fresh && P.cur && skById(P.cur.id) && !offIds(P).has(P.cur.id)) { startPathEx(skById(P.cur.id), { resume: P.cur }); renderPathTop(); renderPathMap(); return; }
   if (P.place != null && P.place < PROBES.length) { const pr = PROBES[P.place]; startPathEx(skById(pr.id), { d: pr.d, place: true }); renderPathTop(); renderPathMap(); return; }
   const n = pickNext(P);
   if (!n) { toast('Tout est validé. Passe aux sujets blancs !'); return; }
@@ -2603,12 +2624,12 @@ document.addEventListener('click', e => {
   renderPathTop(); renderPathMap();
 });
 function renderPathTop() {
-  const P = pst(), { n, tot } = coreDone(P), f = frontier(P), pct = Math.round(100 * n / tot), fresh = !P.n && !CUR;
+  const P = pst(), { n, tot } = coreDone(P), f = frontier(P), pct = Math.round(100 * n / Math.max(1, tot)), fresh = !P.n && !CUR, nOff = SK.length - onSK(P).length;
   const btns = fresh ? `<button type="button" class="btn btn-primary btn-lg" data-pact="next">Commencer depuis le début</button><button type="button" class="btn btn-lg" data-pact="place">J'ai des bases : test rapide</button>`
     : CUR && !CUR.done ? `<button type="button" class="btn btn-ghost" data-pact="skip">Changer d'exercice</button><button type="button" class="btn btn-primary btn-lg" data-pact="resume">Reprendre l'exercice</button>`
     : `<button type="button" class="btn btn-primary btn-lg" data-pact="next">${P.place != null ? 'Reprendre le test' : 'Continuer'}</button>`;
   $('#pathTop').innerHTML = `<section class="card ptop">
-    <div class="row" style="align-items:flex-end"><div class="pprog"><b>${n}/${tot}</b><span>compétences validées</span></div><span class="spacer"></span>${btns}</div>
+    <div class="row" style="align-items:flex-end"><div class="pprog"><b>${n}/${tot}</b><span>compétences validées${nOff ? ` · <button type="button" class="linkish" data-act="pathOff">${nOff} retirée${nOff > 1 ? 's' : ''}</button>` : ''}</span></div><span class="spacer"></span>${btns}</div>
     <div class="bar ${pct >= 75 ? '' : pct >= 35 ? 'mid' : 'low'}"><i style="width:${pct}%"></i></div>
     <p class="sub">${fresh ? 'Le test rapide (5 questions) saute les chapitres que tu maîtrises déjà. Il s\'arrête à la première erreur.' : f ? `Prochaine étape : <b>${esc(f.name)}</b> · chapitre ${f.ch + 1}, ${esc(PCH[f.ch])}` : 'Tout est validé, bonus compris.'}</p>
     ${sprintHTML(P, tot - n)}
@@ -2620,6 +2641,7 @@ function renderPathTop() {
         <li>À 75 %, la compétence est validée et la suivante se débloque : il faut <b>3 sans-faute</b>, un par niveau, dont le dernier au <b>niveau 3</b> (celui du CC).</li>
         <li><b>La maîtrise baisse chaque jour sans pratique</b>, comme la mémoire. Au début elle tient environ 2 jours ; chaque révision réussie après une pause la fait tenir plus longtemps (une semaine, puis un mois…). Refaire dix fois le même exercice le même jour ne l'allonge presque pas.</li>
         <li>Dès qu'une compétence validée passe sous 60 %, elle revient en <b>révision</b> au niveau 3, en priorité celle qui a le plus baissé.</li>
+        <li>Le bouton ⋯ en haut de la page retire des compétences du parcours : il ne les propose plus, ni comme étape suivante ni en révision. Tu peux toujours les ouvrir dans la carte.</li>
         <li>La difficulté (niveaux 1 à 3) suit ta maîtrise et redescend quand tu rates. Après deux ratés, le parcours te conseille la fiche du cours.</li>
       </ul></div></details>
   </section>`;
@@ -2627,23 +2649,58 @@ function renderPathTop() {
 // bandeau du sprint : jours restants, rythme pour finir la veille, sujet blanc dès les exercices du CC validés ou à J−2
 function sprintHTML(P, left) {
   const d = sprint(); if (d == null) return '';
-  const todo = SK.filter(k => !k.bonus && !k.sprintSkip && !isVal(skS(P, k.id))).length, per = Math.ceil(todo / Math.max(1, d - 1));
+  const todo = onSK(P).filter(k => !k.bonus && !k.sprintSkip && !isVal(skS(P, k.id))).length, per = Math.ceil(todo / Math.max(1, d - 1));
   const exDone = ['x3a', 'x4'].every(id => isVal(skS(P, id))), H = ls.get(K.hist, []), blanc = d <= 2 || exDone || !todo;
   return `<div class="banner" style="flex-wrap:wrap"><p><b>Sprint avant le CC · ${d ? 'J−' + d : 'jour J'}.</b> ${todo ? `${todo} compétence${todo > 1 ? 's' : ''} utile${todo > 1 ? 's' : ''} au CC à valider : environ <b>${per} par jour</b> pour finir la veille.` : 'Tout ce qui sert au CC est validé.'} Une compétence jamais travaillée commence par un test d'entrée : sans faute, elle est validée d'office. Les révisions s'espacent, et un Ex 3 ou un Ex 4 réussi révise aussi Kirchhoff, Millman et les ponts diviseurs.${left > todo ? ' « Ex 2 costaud » (plus dur que le CC) attend la fin du sprint.' : ''}
     ${blanc ? `<b>${H.length ? 'Refais un sujet blanc' : 'Fais ton premier sujet blanc'} en conditions réelles (1 h, sans calculatrice).</b>` : 'Sujet blanc complet dès que l\'Ex 3 et l\'Ex 4 sont validés, au plus tard à J−2.'}</p>${blanc ? '<span class="spacer"></span><button type="button" class="btn btn-primary" data-go="blanc">Sujet blanc</button>' : ''}</div>`;
 }
 function renderPathMap() {
-  const P = pst(), f = frontier(P);
+  const P = pst(), f = frontier(P), off = offIds(P);
   $('#pathMap').innerHTML = '<div class="pmap">' + PCH.map((c, ci) => `<div class="pch"><div class="pch-head"><h3>${ci + 1}. ${esc(c)}</h3><span class="fine">sert pour : ${esc(PCH_FOR[ci])}</span></div>`
     + SK.filter(k => k.ch === ci).map(k => {
-      const s = skS(P, k.id), due = MS.due(s), val = isVal(s) && !due, open = isVal(s) || k === f || s.n > 0, pct = Math.min(100, Math.round(eff(s)));
-      const cls = val ? 'val' : due ? 'rev' : k === f ? 'cur' : open ? 'cur' : 'lock';
-      return `<div class="psk ${cls}"><span class="ic">${val ? '✓' : due ? '!' : k === f ? '▶' : ''}</span><span class="nm">${esc(k.name)}<small>${esc(k.desc)}${s.last ? ` · ${pct} %${isVal(s) ? ' · ' + MS.when(s) : ''}` : ''}</small></span>
+      const s = skS(P, k.id), no = off.has(k.id), due = !no && MS.due(s), val = isVal(s) && !due, open = isVal(s) || k === f || s.n > 0, pct = Math.min(100, Math.round(eff(s)));
+      const cls = no ? 'off' : val ? 'val' : due ? 'rev' : k === f ? 'cur' : open ? 'cur' : 'lock';
+      return `<div class="psk ${cls}"><span class="ic">${no ? '–' : val ? '✓' : due ? '!' : k === f ? '▶' : ''}</span><span class="nm">${esc(k.name)}<small>${no ? 'retirée du parcours' : esc(k.desc) + (s.last ? ` · ${pct} %${isVal(s) ? ' · ' + MS.when(s) : ''}` : '')}</small></span>
         <div class="bar ${pct >= 100 ? '' : pct >= 40 ? 'mid' : 'low'}"><i style="width:${pct}%"></i></div>
         <button type="button" class="btn btn-sm" data-pgo="${k.id}">${CUR && !CUR.done && CUR.k === k ? 'Reprendre' : k === f ? 'Continuer' : open ? 'S\'entraîner' : 'Commencer'}</button></div>`;
     }).join('') + '</div>').join('') + '</div>'
     + (P.n ? '<div class="row" style="margin-top:20px"><span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm" data-pact="reset">Recommencer le parcours à zéro</button></div>' : '');
 }
+/* ---------- Menu « ⋯ » : retirer des compétences du parcours ---------- */
+function offOpen() {
+  const old = $('#offModal'); if (old) old.remove();
+  const P = pst(), off = offIds(P);
+  const row = k => { const s = skS(P, k.id); return `<label class="offrow"><input type="checkbox" data-off="${k.id}"${off.has(k.id) ? '' : ' checked'}><span>${esc(k.name)}</span><small>${isVal(s) ? (MS.due(s) ? 'à revoir' : 'validée') : s.n ? Math.round(eff(s)) + ' %' : ''}</small></label>`; };
+  const chs = PCH.map((c, ci) => { const L = SK.filter(k => k.ch === ci); return L.length ? `<div class="offch"><div class="row"><h3>${ci + 1}. ${esc(c)}</h3><span class="spacer"></span><button type="button" class="linkish" data-offch="${ci}">tout ${L.every(k => off.has(k.id)) ? 'remettre' : 'retirer'}</button></div>${L.map(row).join('')}</div>` : ''; }).join('');
+  document.body.insertAdjacentHTML('beforeend', `<div class="off-modal" id="offModal" role="dialog" aria-modal="true" aria-labelledby="offTitle"><div class="off-box">
+    <div class="row"><h2 id="offTitle">Compétences du parcours</h2><span class="spacer"></span><button type="button" class="btn btn-ghost" data-act="offClose" aria-label="Fermer">✕</button></div>
+    <p class="sub">Décoche ce que tu ne veux plus travailler : le parcours ne le propose plus, ni comme étape suivante ni en révision. Tu peux toujours l'ouvrir à la main dans la carte. Ta maîtrise est gardée, et tu peux tout remettre quand tu veux.</p>
+    <div class="row"><button type="button" class="btn" data-act="offAll">Tout remettre</button></div>
+    ${chs}</div></div>`);
+}
+function offSet(ids) {
+  const P = pst(); P.off = { ids: [...new Set(ids)].filter(i => skById(i)), t: Date.now() };
+  if (P.cur && P.off.ids.includes(P.cur.id)) { P.cur = null; P.curT = Date.now(); }
+  if (CUR && !CUR.done && P.off.ids.includes(CUR.k.id)) CUR = null;
+  ls.set(PK, P);
+  if (!$('#v-path').hidden) renderPath(); else if (!$('#v-home').hidden) renderHome();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act="pathOff"],[data-act="offClose"],[data-act="offAll"],[data-offch]');
+  if (!a) { const m = $('#offModal'); if (m && e.target === m) m.remove(); return; }
+  const act = a.dataset.act;
+  if (act === 'pathOff') return offOpen();
+  if (act === 'offClose') { $('#offModal').remove(); return; }
+  if (act === 'offAll') offSet([]);
+  else { const ci = +a.dataset.offch, L = SK.filter(k => k.ch === ci).map(k => k.id), o = offIds(pst()); offSet(L.every(i => o.has(i)) ? [...o].filter(i => !L.includes(i)) : [...o, ...L]); }
+  offOpen();
+});
+document.addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.off; if (!id) return;
+  const o = offIds(pst()); if (e.target.checked) o.delete(id); else o.add(id);
+  offSet([...o]); offOpen();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#offModal')) $('#offModal').remove(); });
 function renderPath() {
   renderPathTop(); renderPathMap();
   const P = pst();

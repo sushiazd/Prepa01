@@ -706,7 +706,7 @@
           <li>Un sans-faute fait monter le niveau de 25 (35 si le précédent était aussi parfait), un exercice à moitié juste de 10, un raté le fait baisser de 15. La compétence est validée à 75 % : 3 sans-faute, un à chaque niveau, dont le dernier au niveau 3 (celui du CC), et la suivante se débloque.</li>
           <li><b>La maîtrise baisse chaque jour sans pratique</b>, comme la mémoire. Au début, elle tient environ 2 jours ; chaque révision réussie après une pause la fait tenir plus longtemps (une semaine, puis un mois…). Refaire le même exercice dix fois le même jour ne l'allonge presque pas.</li>
           <li>Dès qu'une compétence validée passe sous 60 %, elle revient en révision dans le parcours, en priorité celle qui a le plus baissé.</li>
-          <li>Le bouton ⋯ en haut de la page retire des compétences du parcours : il ne les propose plus, ni comme étape suivante ni en révision. Tu peux toujours les ouvrir dans la carte.</li>
+          <li>Le bouton ⋯ en haut à droite de la carte retire des compétences du parcours : il ne les propose plus, ni comme étape suivante ni en révision. Tu peux toujours les ouvrir dans la carte.</li>
           <li>Dans les 10 jours avant le CC (sprint), le premier exercice d'une compétence est un test d'entrée au niveau 3 : sans faute et sans indice, elle est validée d'office.</li></ul></details></section>`;
     }
     // bandeau du sprint : jours restants, rythme pour finir la veille, sujet blanc à J−2 (left : compétences à valider)
@@ -734,7 +734,7 @@
       startEx(n.k, { review: n.review, user: o.user }); renderPathTop(); renderMap();
     }
     function vPath() {
-      app.innerHTML = `<div><p class="eyebrow">Parcours guidé</p><h1>Le parcours</h1></div><div id="pathTop"></div><div id="exHost" style="display:grid;gap:16px"></div><section class="card"><h2>La carte</h2><div id="pathMap"></div></section>`;
+      app.innerHTML = `<div><p class="eyebrow">Parcours guidé</p><h1>Le parcours</h1></div><div id="pathTop"></div><div id="exHost" style="display:grid;gap:16px"></div><section class="card"><div class="row"><h2>La carte</h2><span class="sp"></span><button type="button" class="icon-btn path-menu" data-act="pathOff" aria-label="Compétences du parcours" title="Compétences du parcours : retirer celles que tu ne veux plus travailler">⋯</button></div><div id="pathMap"></div></section>`;
       renderPathTop(); renderMap();
       if (cfg.CUR && cfg.CUR.mode === 'path') cfg.renderEx(); else if (pst().n || pst().cur) nextPath();
     }
@@ -1477,11 +1477,7 @@
     })();
     if (window.SiteAccount) wireAccount(); else window.addEventListener('siteaccount', wireAccount, { once: true });
 
-    /* ---------- Menu « ⋯ » : retirer des compétences du parcours ---------- */
-    (function () {
-      const theme = $('#themeBtn'); if (!theme || $('#pathMenuBtn')) return;
-      theme.insertAdjacentHTML('beforebegin', '<button type="button" class="icon-btn" id="pathMenuBtn" data-act="pathOff" aria-label="Compétences du parcours" title="Compétences du parcours">⋯</button>');
-    })();
+    /* ---------- Menu « ⋯ » (en haut à droite de la carte) : retirer des compétences du parcours ---------- */
     function offOpen() {
       const old = $('#offModal'); if (old) old.remove();
       const P = pst(), off = offIds(P), SC = new Set(scope().map(k => k.id));

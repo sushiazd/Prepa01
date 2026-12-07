@@ -11,7 +11,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="../subjects.js?v=2026120203"></script>
-<script src="../core.js?v=2026120701"></script>
+<script src="../core.js?v=2026120702"></script>
 <script src="learn.js?v=2026103101"></script>
 <script defer src="../account.js" data-lazy></script>
 <script defer src="../gemini.js?v=2026120301"></script>
@@ -411,8 +411,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 /* menu « ⋯ » : compétences retirées du parcours */
 .psk.off{opacity:.45}
 .psk.off .nm{text-decoration:line-through;text-decoration-color:var(--muted)}
-#pathMenuBtn{font:700 20px/1 var(--sans);letter-spacing:1px}
-body[data-view="exam"] #pathMenuBtn{display:none}
+.path-menu{width:34px;height:34px;padding:0;font:700 18px/1 var(--sans);letter-spacing:1px;flex:none;margin-left:auto}
 .linkish{border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .off-modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:grid;place-items:start center;overflow-y:auto;padding:24px 16px}
 .off-box{width:min(720px,100%);background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;display:grid;gap:8px}
@@ -448,7 +447,6 @@ body[data-view="exam"] #pathMenuBtn{display:none}
   </div>
   <div class="top-actions">
     <button type="button" class="btn" id="pauseBtn" hidden title="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span class="long">Pause</span></button>
-    <button type="button" class="btn icon-btn" id="pathMenuBtn" data-act="pathOff" aria-label="Compétences du parcours" title="Compétences du parcours">⋯</button>
     <button type="button" class="btn icon-btn" id="themeBtn" aria-label="Thème"></button>
     <button type="button" class="btn btn-primary" id="submitBtn" hidden><span class="long">Rendre la copie</span><span class="short">Rendre</span></button>
   </div>
@@ -486,7 +484,7 @@ body[data-view="exam"] #pathMenuBtn{display:none}
   <div id="pathTop"></div>
   <div id="pathHost" style="display:grid;gap:16px"></div>
   <section class="card">
-    <div class="card-head"><div><h2>La carte du parcours</h2><p class="sub">Chaque compétence se débloque quand la précédente est validée. Tu peux refaire à tout moment une compétence déjà travaillée.</p></div></div>
+    <div class="card-head"><div><h2>La carte du parcours</h2><p class="sub">Chaque compétence se débloque quand la précédente est validée. Tu peux refaire à tout moment une compétence déjà travaillée.</p></div><button type="button" class="btn icon-btn path-menu" data-act="pathOff" aria-label="Compétences du parcours" title="Compétences du parcours : retirer celles que tu ne veux plus travailler">⋯</button></div>
     <div id="pathMap"></div>
   </section>
 </section>
@@ -2641,7 +2639,7 @@ function renderPathTop() {
         <li>À 75 %, la compétence est validée et la suivante se débloque : il faut <b>3 sans-faute</b>, un par niveau, dont le dernier au <b>niveau 3</b> (celui du CC).</li>
         <li><b>La maîtrise baisse chaque jour sans pratique</b>, comme la mémoire. Au début elle tient environ 2 jours ; chaque révision réussie après une pause la fait tenir plus longtemps (une semaine, puis un mois…). Refaire dix fois le même exercice le même jour ne l'allonge presque pas.</li>
         <li>Dès qu'une compétence validée passe sous 60 %, elle revient en <b>révision</b> au niveau 3, en priorité celle qui a le plus baissé.</li>
-        <li>Le bouton ⋯ en haut de la page retire des compétences du parcours : il ne les propose plus, ni comme étape suivante ni en révision. Tu peux toujours les ouvrir dans la carte.</li>
+        <li>Le bouton ⋯ en haut à droite de la carte retire des compétences du parcours : il ne les propose plus, ni comme étape suivante ni en révision. Tu peux toujours les ouvrir dans la carte.</li>
         <li>La difficulté (niveaux 1 à 3) suit ta maîtrise et redescend quand tu rates. Après deux ratés, le parcours te conseille la fiche du cours.</li>
       </ul></div></details>
   </section>`;

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Élec num. S3 · Traitement d'images</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="../subjects.js?v=2026120901"></script>
+<script src="../core.js?v=2026120702"></script>
+<script src="learn.js?v=2026120901"></script>
+<script defer src="../account.js" data-lazy></script>
+<script defer src="../gemini.js?v=2026120301"></script>
+<link rel="stylesheet" href="../core.css?v=2026120702">
+<style>
+:root{
+  --accent:var(--phys); --accent-soft:var(--phys-soft);
+  --phys:#7e22ce; --phys-soft:#f3e8fd;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --phys:#c084fc; --phys-soft:#2d1840;
+  }
+}
+:root[data-theme="dark"]{
+  --phys:#c084fc; --phys-soft:#2d1840;
+}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1px 5px;border-radius:5px;border:1px solid var(--rule)}
+.katex{font-size:1.05em}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:italic 700 17px/1 var(--serif)}
+.lede{font:italic 18px/1.5 var(--serif);color:var(--ink-2);margin-top:10px;max-width:720px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-width:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--warn-soft);color:var(--warn)}
+.bar.mid>i{background:var(--warn)} .bar.low>i{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
+.count span{color:var(--ink-2)}
+/* exercices */
+.ex .q{font:17px/1.6 var(--serif);margin-top:8px}
+.ex .q p+p{margin-top:8px}
+.it{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 12px;align-items:center}
+.it-lab{text-align:right;font:16px/1.3 var(--serif);overflow-wrap:anywhere}
+.it-lab.w{font:15px/1.4 var(--sans);text-align:left}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.it.full .fb,.it.full .pv,.it.full .vh{grid-column:1}
+.it-in input[type=text]{flex:1;min-width:0;width:100%;max-width:340px;font:15px/1.3 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:9px;padding:9px 12px;min-height:42px}
+.it.ex-expr .it-in input[type=text]{max-width:none}
+.unit{font:15px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pv,.vh{grid-column:2;min-width:0;overflow-x:auto;overflow-y:hidden}
+.pv{padding:3px 0}
+.pv{font-size:15px;color:var(--ink-2);min-height:0}
+.pv:empty{display:none}
+.vh{font-size:12.5px;color:var(--muted)}
+.fb{grid-column:2;font-size:14px;color:var(--ink-2);min-width:0;overflow-x:auto;overflow-y:hidden}
+.fb:empty{display:none}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);cursor:pointer;font-size:14.5px}
+.ch:has(input:checked){border-color:var(--pen);background:var(--pen-soft)}
+.expl{margin-top:8px;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);font:16px/1.6 var(--serif);overflow-x:auto}
+.expl p+p,.expl ul{margin-top:8px}
+.expl ul{padding-left:20px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)} .lvl i.on{background:var(--phys)}
+.res{border-color:color-mix(in srgb,var(--pen) 40%,transparent)}
+/* cours */
+.fiche{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fiche>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px;cursor:pointer;list-style:none;font:600 18px/1.3 var(--serif)}
+.fiche>summary::-webkit-details-marker{display:none}
+.fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
+.fiche .body ul,.fiche .body ol{padding-left:22px}
+table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
+table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+.fig{display:block;width:100%;max-width:440px;height:auto;margin:14px auto 0}
+.fig .st{stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .cab{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .thin{stroke:var(--muted);stroke-width:1.1;fill:none}
+.fig .thin2{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .dash{stroke-dasharray:5 4}
+.fig .fo{stroke:var(--bad);stroke-width:2.6;fill:none}
+.fig .mkf{fill:var(--bad)} .fig .mkk{fill:var(--muted)}
+.fig .dm{stroke:var(--muted);stroke-width:1}
+.fig .ax{stroke:var(--ink-2);stroke-width:1.4}
+.fig .ang{stroke:var(--pen);stroke-width:1.5;fill:none}
+.fig .sup{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.fig .beam{fill:var(--sheet-2);stroke:var(--ink);stroke-width:2.4}
+.fig .pt{fill:var(--ink)}
+.fig text{fill:var(--ink);font:600 14px/1 var(--sans)}
+.fig text.fl{fill:var(--bad);font-weight:700}
+.fig text.dt{fill:var(--muted);font-weight:500;font-size:13px}
+.fig text.at{fill:var(--pen)}
+@media (max-width:760px){
+  .card{padding:18px}
+  .it{grid-template-columns:1fr}
+  .it-lab{text-align:left}
+  .fb,.pv,.vh{grid-column:1}
+  .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
+  .fiche .body{padding:4px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">px</span><div><strong>Traitement numérique des images</strong><small>L2 · CC de J. Bézy</small></div></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" class="tab" data-tab="home">Accueil</button>
+    <button type="button" class="tab" data-tab="path">Parcours</button>
+    <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab" data-tab="exos">Exos</button>
+    <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+  </nav>
+  <span class="clock" id="clock" hidden></span>
+  <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+// Moteur commun (core.js) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc
+const E = SiteCore({ get ANN() { return ANN; }, id: 'eln3', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
+  get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
+  get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
+  exam: () => examExos(EXAM.seed, EXAM.plan),
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
+  startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakButton, hideCorr, copyTag } = E;
+function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+
+/* ---------- nombres et unités ---------- */
+function nfmt(x, s = 3, tex = false) {
+  if (!isFinite(x)) return '?';
+  if (Math.abs(x) < 1e-12) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  if (e >= 6 || e <= -3) {
+    let m = +(x / Math.pow(10, e)).toPrecision(s), ee = e; if (Math.abs(m) >= 10) { m /= 10; ee++; }
+    const ms = String(+m.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+    return tex ? `${ms} \\times 10^{${ee}}` : `${ms} × 10^${ee}`;
+  }
+  return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+}
+const tN = (x, s = 3) => nfmt(x, s, true);
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
+const UN = {
+  'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
+  's': { s: 1, ms: 1e-3, 'µs': 1e-6, 'μs': 1e-6, us: 1e-6, min: 60, mn: 60, h: 3600, j: 86400, jour: 86400, jours: 86400 },
+  'm/s': { 'm/s': 1, 'm.s-1': 1, 'ms-1': 1, 'km/h': 1 / 3.6, 'km.h-1': 1 / 3.6, 'km/s': 1e3, 'km.s-1': 1e3, 'cm/s': .01, 'µm/s': 1e-6, 'μm/s': 1e-6, 'um/s': 1e-6 },
+  'm/s²': { 'm/s2': 1, 'm.s-2': 1, 'ms-2': 1 },
+  'N': { N: 1, kN: 1e3, daN: 10, mN: 1e-3 },
+  'J': { J: 1, kJ: 1e3, mJ: 1e-3, MJ: 1e6, GJ: 1e9 },
+  'W': { W: 1, kW: 1e3 },
+  'rad/s': { 'rad/s': 1, 'rad.s-1': 1, 's-1': 1, '/s': 1, '1/s': 1 },
+  's⁻¹': { 's-1': 1, '/s': 1, '1/s': 1, 'rad/s': 1 },
+  'kg': { kg: 1, g: 1e-3, mg: 1e-6, t: 1e3 },
+  '°': { '°': 1, deg: 1, 'degrés': 1, degres: 1 },
+  'kg·m²/s': { 'kg.m2/s': 1, 'kg.m2.s-1': 1, 'J.s': 1, Js: 1, 'kgm2/s': 1 },
+  'N·m': { 'N.m': 1, Nm: 1, 'm.N': 1, 'kN.m': 1e3, kNm: 1e3 },
+  'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
+  '': {}
+};
+function parseNum(raw, unit) {
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  if (!s) return { err: '' };
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
+  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
+  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+  if (!u) return { v };
+  const f = (UN[unit] || {})[u];
+  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
+  return { v: v * f };
+}
+
+/* ---------- formules littérales ---------- */
+// nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
+const VD = { r: ['r', 0, 255], L: ['L', 64, 256], c: ['c', .5, 3], g: ['\\gamma', .3, 3, ['γ', 'gamma']] };
+const FUNCS = { sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
+const FTEX = { sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function parseF(src, vars, std) {
+  let s = String(src);
+  if (s.includes('=')) s = s.split('=').pop();
+  s = s.replace(/\\(left|right)/g, '').replace(/\\[,;:! ]/g, '').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\\(cdot|times)/g, '*');
+  for (let k = 0; k < 6 && /[{}]/.test(s); k++) s = s.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/_\{([^{}]*)\}/g, '$1').replace(/\^\{([^{}]*)\}/g, '^($1)');
+  s = s.replace(/\\/g, '')
+    .replace(/[{\[]/g, '(').replace(/[}\]]/g, ')').replace(/_/g, '').replace(/\s+/g, '');
+  if (!s) return { err: '' };
+  const cands = [];
+  vars.forEach(v => { cands.push([v, 'var', v]); (VD[v][3] || []).filter(a => !vars.includes(a)).forEach(a => cands.push([a, 'var', v])); });
+  Object.keys(FUNCS).forEach(f => cands.push([f, 'fn', f === '√' ? 'sqrt' : f]));
+  cands.push(['pi', 'pi'], ['π', 'pi']);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
+    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
+    if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
+    toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: 'pi' });
+    i += c[0].length;
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const start = k => k && (k.t === 'num' || k.t === 'var' || k.t === '(' || k.t === 'fn' || k.t === 'pi');
+  function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
+  function term() {
+    let a = jux();
+    for (;;) {
+      if (peek() && (peek().t === '*' || peek().t === '/')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: jux() }; }
+      else if (std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() };
+      else return a;
+    }
+  }
+  function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
+  function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
+  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function atom() {
+    const k = toks[p++]; if (!k) throw 'formule incomplète';
+    if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
+    if (k.t === 'var') return { t: 'var', n: k.n };
+    if (k.t === 'pi') return { t: 'pi' };
+    if (k.t === 'fn') { let e = null; if (peek() && peek().t === '^') { p++; e = atom(); } let a; if (peek() && peek().t === '(') { p++; a = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; } else a = std ? power() : jux(); const f = { t: 'fn', f: k.f, a }; return e ? { t: 'bin', op: '^', a: f, b: e } : f; }
+    if (k.t === '(') { const e = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; return e; }
+    throw 'symbole « ' + k.t + ' » mal placé';
+  }
+  try { const ast = expr(); if (p < toks.length) throw 'symbole « ' + toks[p].t + ' » mal placé'; return { ast }; }
+  catch (e) { return { err: String(e) }; }
+}
+function evF(n, v) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return v[n.n];
+    case 'pi': return Math.PI;
+    case 'neg': return -evF(n.a, v);
+    case 'fn': return FUNCS[n.f](evF(n.a, v));
+    default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+  }
+}
+function texF(n) {
+  const isSum = x => x.t === 'neg' || (x.t === 'bin' && (x.op === '+' || x.op === '-'));
+  const wrap = x => isSum(x) ? '\\left(' + texF(x) + '\\right)' : texF(x);
+  switch (n.t) {
+    case 'num': return n.s.replace('.', '{,}');
+    case 'var': return VD[n.n][0];
+    case 'pi': return '\\pi';
+    case 'neg': return '-' + wrap(n.a);
+    case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
+    default:
+      if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
+      if (n.op === '+') return texF(n.a) + ' + ' + texF(n.b);
+      if (n.op === '-') return texF(n.a) + ' - ' + wrap(n.b);
+      if (n.op === '^') return '{' + (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '}^{' + texF(n.b) + '}';
+      { const A = n.a.t === 'neg' ? texF(n.a) : wrap(n.a), B = wrap(n.b); return A + (/^[0-9]/.test(B) ? ' \\times ' : '\\,') + B; }
+  }
+}
+function checkExpr1(P, it) {
+  if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
+  let ok = true, opp = true;
+  for (let t = 0; t < 8; t++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[1] + Math.random() * (d[2] - d[1]); });
+    const r = it.ref(v), u = evF(P.ast, v);
+    if (!isFinite(r)) { t--; continue; }
+    if (!isFinite(u)) { ok = opp = false; break; }
+    const tol = 1e-6 * Math.max(1, Math.abs(r));
+    if (Math.abs(u - r) > tol) ok = false;
+    if (Math.abs(u + r) > tol || Math.abs(r) < 1e-9) opp = false;
+  }
+  return { st: ok ? 'ok' : opp ? 'sign' : 'bad' };
+}
+function checkExpr(raw, it) {
+  const a = checkExpr1(parseF(raw, it.vars, false), it);
+  if (a.st === 'ok' || a.st === 'empty' || a.st === 'err') return a;
+  const b = checkExpr1(parseF(raw, it.vars, true), it);   // autre lecture de « v0^2/2g »
+  return b.st === 'ok' ? b : a;
+}
+const varsHint = vs => 'avec ' + vs.map(v => { const al = (VD[v][3] || [])[0]; return '<code>' + esc(v) + '</code>' + (al && al.length === 1 && /[^a-zA-Z]/.test(al) ? ' ou ' + esc(al) : ''); }).join(', ');
+
+/* =====================================================================
+   SCHÉMAS (SVG générés : repère écran, y vers le bas)
+   ===================================================================== */
+const fx1 = x => Math.round(x * 10) / 10;
+const FIG_DEFS = '<defs><marker id="mkF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="mkf"/></marker><marker id="mkK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkk"/></marker></defs>';
+const fig = (body, h = 230) => `<svg class="fig" viewBox="0 0 400 ${h}" role="img" aria-label="Schéma de l'exercice">${FIG_DEFS}${body}</svg>`;
+const sv = {
+  line: (x1, y1, x2, y2, c = 'st') => `<line class="${c}" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}"/>`,
+  poly: (pts, c = 'st') => `<polyline class="${c}" points="${pts.map(p => fx1(p[0]) + ',' + fx1(p[1])).join(' ')}"/>`,
+  text: (x, y, s, a = 'middle', c = '') => `<text x="${fx1(x)}" y="${fx1(y)}" text-anchor="${a}" class="${c}">${s}</text>`,
+  // force : flèche de (x1,y1) vers (x2,y2), étiquette près de la pointe
+  force(x1, y1, x2, y2, lab, dx = 10, dy = -6) { return `<line class="fo" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}" marker-end="url(#mkF)"/>` + (lab ? sv.text(x2 + dx, y2 + dy, lab, dx < 0 ? 'end' : 'start', 'fl') : ''); },
+  // force d'angle phi (degrés, sens trigo) qui ARRIVE au point (x,y) ou en PART (from = true)
+  forceAt(x, y, phi, len, lab, from) { const ux = Math.cos(phi * Math.PI / 180), uy = -Math.sin(phi * Math.PI / 180); return from ? sv.force(x, y, x + ux * len, y + uy * len, lab, ux < -0.3 ? -10 : 10, uy > 0.3 ? 14 : -6) : sv.force(x - ux * len, y - uy * len, x, y, '') + (lab ? sv.text(x - ux * (len + 14), y - uy * (len + 14) + 5, lab, 'middle', 'fl') : ''); },
+  dot: (x, y) => `<circle cx="${fx1(x)}" cy="${fx1(y)}" r="3.2" class="pt"/>`,
+  wall(x, y, h, side = -1) { let s = sv.line(x, y - h / 2, x, y + h / 2, 'thin2'); for (let i = 0; i <= h; i += 9) s += sv.line(x, y - h / 2 + i, x + side * 8, y - h / 2 + i + 8, 'thin'); return s; },
+  ground(x, y, w) { let s = sv.line(x - w / 2, y, x + w / 2, y, 'thin2'); for (let i = 0; i <= w; i += 9) s += sv.line(x - w / 2 + i, y, x - w / 2 + i - 8, y + 8, 'thin'); return s; },
+  pin: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 18)} L${fx1(x + 11)},${fx1(y + 18)} Z"/><circle class="sup" cx="${fx1(x)}" cy="${fx1(y)}" r="4.5"/>` + sv.ground(x, y + 18, 34),
+  roller: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 14)} L${fx1(x + 11)},${fx1(y + 14)} Z"/><circle class="sup" cx="${fx1(x - 6)}" cy="${fx1(y + 18)}" r="3.5"/><circle class="sup" cx="${fx1(x + 6)}" cy="${fx1(y + 18)}" r="3.5"/>` + sv.ground(x, y + 22, 34),
+  dimH(x1, x2, y, lab) { return `<line class="dm" x1="${fx1(x1)}" y1="${fx1(y)}" x2="${fx1(x2)}" y2="${fx1(y)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text((x1 + x2) / 2, y - 5, lab, 'middle', 'dt'); },
+  dimV(x, y1, y2, lab) { return `<line class="dm" x1="${fx1(x)}" y1="${fx1(y1)}" x2="${fx1(x)}" y2="${fx1(y2)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text(x - 6, (y1 + y2) / 2 + 4, lab, 'end', 'dt'); },
+  arc(cx, cy, r, a1, a2, lab) {   // angles en degrés, sens trigo
+    const P = a => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)], p1 = P(a1), p2 = P(a2), m = (a1 + a2) / 2, q = [cx + (r + 13) * Math.cos(m * Math.PI / 180), cy - (r + 13) * Math.sin(m * Math.PI / 180) + 5];
+    return `<path class="ang" d="M${fx1(p1[0])},${fx1(p1[1])} A${r},${r} 0 0 ${a2 > a1 ? 0 : 1} ${fx1(p2[0])},${fx1(p2[1])}"/>` + (lab ? sv.text(q[0], q[1], lab, 'middle', 'at') : '');
+  },
+  axes(x, y, lx = 'x', ly = 'y') { return `<line class="ax" x1="${x}" y1="${y}" x2="${x + 38}" y2="${y}" marker-end="url(#mkK)"/><line class="ax" x1="${x}" y1="${y}" x2="${x}" y2="${y - 38}" marker-end="url(#mkK)"/>` + sv.text(x + 44, y + 4, lx, 'start', 'dt') + sv.text(x, y - 44, ly, 'middle', 'dt') + `<circle class="thin" cx="${x}" cy="${y}" r="4"/>` + sv.text(x - 8, y + 14, 'z', 'end', 'dt'); }
+};
+
+/* =====================================================================
+   GÉNÉRATEURS D'EXERCICES · traitement numérique des images (ELECn-S3, J. Bézy)
+   petites images à traiter à la main : représentation, intensité, filtrage, morphologie
+   ===================================================================== */
+Object.assign(TU, { 'px': '\\text{pixels}', 'bits': '\\text{bits}', 'o': '\\text{octets}' });
+Object.assign(UN, { 'px': { px: 1, pixels: 1, pixel: 1 }, 'bits': { bits: 1, bit: 1, b: 1, octets: 8, o: 8, ko: 8192, Ko: 8192 }, 'o': { o: 1, octets: 1, octet: 1, ko: 1024, Ko: 1024, Mo: 1048576 } });
+const Nn = (lab, val, unit, o) => Object.assign({ type: 'num', lab, val, unit }, o || {});
+const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
+const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
+const GEN = {};
+const fx = (x, s = 3) => nfmt(x, s, true);
+const EXACT = { tol: 1e-6 };
+/* ---------- affichage d'une petite image ---------- */
+function grid(A, o = {}) {
+  const hl = o.hl || [-1, -1];
+  return `<table style="border-collapse:collapse;margin:10px auto;font-variant-numeric:tabular-nums" aria-label="Image">${A.map((row, i) => `<tr>${row.map((v, j) => {
+    const on = o.bin && v, box = i === hl[0] && j === hl[1];
+    return `<td style="width:${o.bin ? 26 : 38}px;height:${o.bin ? 26 : 32}px;text-align:center;font-size:.9rem;border:1px solid var(--line);${on ? 'background:var(--ink);color:var(--sheet);' : ''}${box ? 'outline:3px solid var(--pen);outline-offset:-3px;font-weight:700;' : ''}">${o.bin ? (v ? '1' : '') : v}</td>`;
+  }).join('')}</tr>`).join('')}</table>`;
+}
+const mask = (M, den) => `\\(${den ? '\\dfrac{1}{' + den + '}' : ''}\\begin{bmatrix}${M.map(r => r.join(' & ')).join(' \\\\ ')}\\end{bmatrix}\\)`;
+const img = (g, h, w, lo = 0, hi = 255) => Array.from({ length: h }, () => Array.from({ length: w }, () => g.int(lo, hi)));
+const corr3 = (A, i, j, M) => { let s = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) s += M[a + 1][b + 1] * A[i + a][j + b]; return s; };
+// image binaire : union de rectangles (+ éventuellement un point isolé ou un trou)
+function binImg(g, n = 8) {
+  const A = Array.from({ length: n }, () => Array(n).fill(0)), R = g.int(2, 3);
+  for (let k = 0; k < R; k++) { const h = g.int(2, 4), w = g.int(2, 4), i0 = g.int(1, n - h - 1), j0 = g.int(1, n - w - 1); for (let i = i0; i < i0 + h; i++) for (let j = j0; j < j0 + w; j++) A[i][j] = 1; }
+  if (g.r() < .6) { const i = g.int(1, n - 2), j = g.int(1, n - 2); A[i][j] = 1 - A[i][j]; }
+  return A;
+}
+const SQ = [[1, 1, 1], [1, 1, 1], [1, 1, 1]], CROSS = [[0, 1, 0], [1, 1, 1], [0, 1, 0]];
+function morph(A, B, ero) {
+  const n = A.length, m = A[0].length, at = (i, j) => (i >= 0 && j >= 0 && i < n && j < m ? A[i][j] : 0);
+  return A.map((row, i) => row.map((_, j) => { let all = 1, any = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (B[a + 1][b + 1]) { const v = at(i + a, j + b); all &= v; any |= v; } return ero ? all : any; }));
+}
+const count = A => A.flat().reduce((s, v) => s + v, 0);
+const seName = B => B === SQ ? 'le carré 3×3' : 'la croix 3×3 (pixel et ses 4 voisins)';
+function components(A, eight) {
+  const n = A.length, m = A[0].length, seen = A.map(r => r.map(() => 0)); let c = 0;
+  const N = eight ? [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (A[i][j] && !seen[i][j]) { c++; const st = [[i, j]]; seen[i][j] = 1; while (st.length) { const [x, y] = st.pop(); for (const [a, b] of N) { const u = x + a, v = y + b; if (u >= 0 && v >= 0 && u < n && v < m && A[u][v] && !seen[u][v]) { seen[u][v] = 1; st.push([u, v]); } } } }
+  return c;
+}
+
+/* ---------- 1. Stockage d'une image ---------- */
+GEN.stock = (d, g) => {
+  if (d === 0) { const M = g.pick([64, 128, 256, 512]), N = g.pick([64, 128, 256, 512]), k = g.pick([1, 4, 8]);
+    return { title: 'Taille mémoire d\'une image', q: `<p>Une image numérique de ${M} × ${N} pixels est codée sur ${k} bit${k > 1 ? 's' : ''} par pixel. Combien de niveaux de gris peut-elle avoir, et quelle place occupe-t-elle (en bits, puis en octets) ?</p>`,
+      items: [Nn('L', Math.pow(2, k), '', EXACT), Nn('b', M * N * k, 'bits'), Nn('\\text{en octets}', M * N * k / 8, 'o')],
+      corr: `<p>Avec k bits : \\(L = 2^k = ${Math.pow(2, k)}\\) niveaux. Taille : \\(b = M \\times N \\times k = ${M * N * k}\\) bits, soit \\(${M * N * k / 8}\\) octets (1 octet = 8 bits).</p>` }; }
+  if (d === 1) { const L = g.pick([2, 16, 64, 256, 1024]), k = Math.log2(L); return { title: 'Bits par pixel', q: `<p>On veut représenter ${L} niveaux de gris. Combien de bits par pixel faut-il ? Quels sont le plus petit et le plus grand niveau ?</p>`,
+    items: [Nn('k', k, '', EXACT), Nn('\\text{niveau max}', L - 1, '', EXACT)], corr: `<p>\\(L = 2^k\\) donc \\(k = \\log_2 ${L} = ${k}\\). Les niveaux vont de 0 à \\(L - 1 = ${L - 1}\\).</p>` }; }
+  const M = g.pick([640, 1024, 1920]), N = M === 1920 ? 1080 : M === 1024 ? 768 : 480, fps = g.pick([25, 30]), s = g.pick([2, 10]), B = M * N * 3 * fps * s;
+  return { title: 'Vidéo non compressée', q: `<p>Une vidéo couleur ${M} × ${N}, 3 composantes (R, V, B) codées sur 8 bits chacune, ${fps} images par seconde, dure ${s} s. Quelle taille occupe-t-elle sans compression ?</p>`,
+    items: [Nn('\\text{octets par image}', M * N * 3, 'o'), Nn('\\text{total}', B, 'o')], corr: `<p>Une image : \\(${M}\\times${N}\\times3 = ${fx(M * N * 3, 6)}\\) octets (24 bits par pixel). Total : \\(\\times ${fps} \\times ${s} = ${fx(B, 4)}\\) octets, d'où l'intérêt de la compression.</p>` };
+};
+
+/* ---------- 2. Voisinages, distances, connexité ---------- */
+GEN.voisin = (d, g) => {
+  if (d === 0) { const x1 = g.int(0, 4), y1 = g.int(0, 4), x2 = g.int(5, 9), y2 = g.int(0, 9), dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1);
+    return { title: 'Distances entre deux pixels', q: `<p>Pixels \\(p = (${x1}, ${y1})\\) et \\(q = (${x2}, ${y2})\\). Calculer la distance euclidienne \\(D_E\\), la distance city-block \\(D_4\\) et la distance échiquier \\(D_8\\).</p>`,
+      items: [Nn('D_E', Math.hypot(dx, dy), ''), Nn('D_4', dx + dy, '', EXACT), Nn('D_8', Math.max(dx, dy), '', EXACT)],
+      corr: `<p>\\(D_E = \\sqrt{(x - s)^2 + (y - t)^2} = \\sqrt{${dx * dx + dy * dy}} = ${fx(Math.hypot(dx, dy))}\\) ; \\(D_4 = |x - s| + |y - t| = ${dx + dy}\\) (déplacements horizontaux et verticaux) ; \\(D_8 = \\max(|x - s|, |y - t|) = ${Math.max(dx, dy)}\\) (diagonales permises).</p>` }; }
+  if (d === 1) { const pos = g.pick([['un pixel intérieur', 4, 8], ['un pixel du bord (hors coin)', 3, 5], ['un pixel d\'un coin', 2, 3]]);
+    return { title: 'Nombre de voisins', q: `<p>Combien ${pos[0]} a-t-il de 4-voisins et de 8-voisins dans l'image ?</p>`, items: [Nn('|N_4(p)|', pos[1], '', EXACT), Nn('|N_8(p)|', pos[2], '', EXACT)],
+      corr: '<p>\\(N_4(p)\\) : les voisins horizontaux et verticaux \\((x \\pm 1, y)\\), \\((x, y \\pm 1)\\) ; \\(N_8(p) = N_4(p) \\cup N_D(p)\\) ajoute les 4 diagonaux. Sur le bord, certains voisins sortent de l\'image.</p>' }; }
+  let A, c4, c8, k = 0; do { A = binImg(g, 7); c4 = components(A, false); c8 = components(A, true); k++; } while (c4 === c8 && k < 30);
+  return { title: 'Composantes connexes', q: `<p>Combien l'objet (pixels à 1) a-t-il de composantes connexes en 4-connexité ? En 8-connexité ?</p>` + grid(A, { bin: true }),
+    items: [Nn('\\text{en 4-connexité}', c4, '', EXACT), Nn('\\text{en 8-connexité}', c8, '', EXACT)],
+    corr: `<p>Deux pixels à 1 sont 4-connexes s'ils sont reliés par un chemin de 4-voisins à 1 ; en 8-connexité, les liaisons diagonales comptent aussi. On trouve ${c4} composante${c4 > 1 ? 's' : ''} en 4-connexité et ${c8} en 8-connexité : la 8-connexité ne peut que fusionner des composantes.</p>` };
+};
+
+/* ---------- 3. Échantillonnage, quantification, résolution ---------- */
+GEN.echant = (d, g) => {
+  if (d === 0) { const w = g.pick([4, 5, 6]), h = g.pick([6, 7, 8]), dpi = g.pick([150, 300, 600]);
+    return { title: 'Résolution spatiale', q: `<p>On numérise une photo de ${w} × ${h} pouces à ${dpi} dpi. Combien de pixels obtient-on ?</p>`, items: [Nn('\\text{largeur}', w * dpi, 'px'), Nn('\\text{nombre de pixels}', w * h * dpi * dpi, 'px')],
+      corr: `<p>dpi = points par pouce : \\(${w}\\times${dpi} = ${w * dpi}\\) par \\(${h}\\times${dpi} = ${h * dpi}\\) pixels, soit \\(${fx(w * h * dpi * dpi, 5)}\\) pixels. L'échantillonnage fixe la résolution spatiale.</p>` }; }
+  if (d === 1) { const k1 = 8, k2 = g.pick([1, 2, 3, 4]), r = g.int(0, 255), q = Math.floor(r / Math.pow(2, k1 - k2));
+    return { title: 'Réduire la quantification', q: `<p>On passe une image de 8 bits à ${k2} bit${k2 > 1 ? 's' : ''} par pixel en gardant les ${k2} bits de poids fort. Combien reste-t-il de niveaux ? Que devient un pixel de niveau ${r} ?</p>`,
+      items: [Nn('L', Math.pow(2, k2), '', EXACT), Nn('\\text{nouveau niveau}', q, '', EXACT), Ch('Défaut visible si k est trop petit :', [['f', 'faux contours (bandes dans les dégradés)'], ['d', 'effet de damier (pixels trop gros)'], ['b', 'flou']], 'f')],
+      corr: `<p>\\(2^{${k2}} = ${Math.pow(2, k2)}\\) niveaux. Garder les bits de poids fort revient à diviser par \\(2^{${8 - k2}}\\) en partie entière : \\(\\lfloor ${r}/${Math.pow(2, 8 - k2)} \\rfloor = ${q}\\). Une quantification grossière crée des faux contours ; un échantillonnage grossier, un effet de damier.</p>` }; }
+  const M = g.pick([512, 1024]), f = g.pick([2, 4]);
+  return { title: 'Sous-échantillonnage', q: `<p>Une image ${M} × ${M} est sous-échantillonnée en ne gardant qu'un pixel sur ${f} dans chaque direction. Quelle est sa nouvelle taille ? Par quel facteur le nombre de pixels est-il divisé ?</p>`,
+    items: [Nn('\\text{côté}', M / f, 'px', EXACT), Nn('\\text{facteur}', f * f, '', EXACT)], corr: `<p>Côté : \\(${M}/${f} = ${M / f}\\). Le nombre de pixels est divisé par \\(${f}^2 = ${f * f}\\). Réafficher l'image à la taille d'origine (réplication de pixels) fait apparaître l'effet de damier.</p>` };
+};
+
+/* ---------- 4. Transformations ponctuelles ---------- */
+GEN.negatif = (d, g) => {
+  const r = g.int(10, 245);
+  if (d === 0) { const L = g.pick([256, 16]), rr = L === 16 ? g.int(0, 15) : r; return { title: 'Négatif d\'une image', q: `<p>Image codée sur ${L} niveaux. Que devient un pixel de niveau ${rr} par la transformation négatif ?</p>`,
+    items: [Nn('s', L - 1 - rr, '', EXACT)], corr: `<p>\\(s = L - 1 - r = ${L - 1} - ${rr} = ${L - 1 - rr}\\) : les zones sombres deviennent claires. Utile pour lire des détails clairs dans des zones sombres (mammographies).</p>` }; }
+  if (d === 1) { const c = 255 / Math.log(256), s = c * Math.log(1 + r); return { title: 'Transformation logarithmique', q: `<p>On applique \\(s = c\\,\\log(1 + r)\\) à une image 8 bits, avec c choisi pour que 255 donne 255. Calculer c (log népérien) et l'image d'un pixel de niveau ${r}.</p>`,
+    items: [Nn('c', c, ''), Nn('s', s, '', { tol: .02 }), Ch('Cette transformation :', [['s', 'éclaircit les sombres, comprime les clairs'], ['c', 'assombrit les sombres'], ['l', 'ne change pas le contraste']], 's')],
+    corr: `<p>\\(c\\ln 256 = 255\\) donc \\(c = ${fx(c)}\\) ; \\(s = ${fx(c)}\\ln(${1 + r}) = ${fx(s)}\\), arrondi à ${Math.round(s)}. Le log étale la dynamique des faibles niveaux (spectres de Fourier).</p>` }; }
+  const gm = g.pick([0.4, 0.5, 2, 2.5]), s = 255 * Math.pow(r / 255, gm);
+  return { title: 'Correction gamma', q: `<p>Transformation de puissance \\(s = 255\\left(\\frac{r}{255}\\right)^\\gamma\\) avec \\(\\gamma = ${String(gm).replace('.', ',')}\\). Image du niveau ${r} ? L'image devient-elle plus claire ou plus sombre ?</p>`,
+    items: [Nn('s', s, '', { tol: .02 }), Ch('L\'image devient :', [['c', 'plus claire'], ['s', 'plus sombre']], gm < 1 ? 'c' : 's')],
+    corr: `<p>\\(s = 255 \\times (${fx(r / 255)})^{${fx(gm)}} = ${fx(s)}\\). Pour \\(\\gamma < 1\\), \\(x^\\gamma > x\\) sur \\(]0, 1[\\) : éclaircissement (comme le log) ; pour \\(\\gamma > 1\\), assombrissement. C'est la correction gamma des écrans.</p>` };
+};
+
+/* ---------- 5. Histogramme ---------- */
+GEN.histo = (d, g) => {
+  if (d === 0) { const A = img(g, 4, 4, 0, 3), v = g.int(0, 3), n = A.flat().filter(x => x === v).length;
+    return { title: 'Histogramme d\'une petite image', q: '<p>Image sur 4 niveaux (0 à 3) :</p>' + grid(A) + `<p>Combien de pixels ont le niveau ${v} ? Quelle est la valeur de l'histogramme normalisé \\(p(${v})\\) ?</p>`,
+      items: [Nn(`h(${v})`, n, '', EXACT), Nn(`p(${v})`, n / 16, '')], corr: `<p>On compte : \\(h(${v}) = ${n}\\) ; normalisé par le nombre de pixels \\(MN = 16\\) : \\(p(${v}) = ${n}/16 = ${fx(n / 16)}\\). La somme des \\(p(r_k)\\) vaut 1.</p>` }; }
+  if (d === 1) { const lo = g.int(40, 90), hi = g.int(150, 200), r = g.int(lo + 5, hi - 5), s = (r - lo) * 255 / (hi - lo);
+    return { title: 'Étirement de contraste', q: `<p>Les niveaux d'une image 8 bits vont de ${lo} à ${hi}. On l'étire linéairement pour exploiter toute la dynamique \\([0, 255]\\). Que devient un pixel de niveau ${r} ?</p>`,
+      items: [Nn('s', s, '', { tol: .02 }), Ch('Effet sur l\'histogramme :', [['e', 'il s\'étale sur [0, 255]'], ['d', 'il se décale sans s\'élargir'], ['r', 'il se resserre']], 'e')],
+      corr: `<p>\\(s = \\frac{r - r_{min}}{r_{max} - r_{min}}(L - 1) = \\frac{${r} - ${lo}}{${hi - lo}}\\times255 = ${fx(s)}\\), arrondi à ${Math.round(s)}. C'est la normalisation : un faible contraste vient souvent d'un éclairage faible ou d'un capteur de faible dynamique.</p>` }; }
+  const A = img(g, 4, 5, 0, 255), T = g.pick([64, 100, 128, 150]), n = A.flat().filter(x => x > T).length;
+  return { title: 'Seuillage', q: '<p>Image 8 bits :</p>' + grid(A) + `<p>On binarise avec le seuil \\(T = ${T}\\) : \\(g = 1\\) si \\(f > T\\), 0 sinon. Combien de pixels valent 1 ?</p>`,
+    items: [Nn('\\text{pixels à 1}', n, '', EXACT), Ch('Un bon seuil se lit sur l\'histogramme :', [['v', 'dans la vallée entre deux modes'], ['p', 'au sommet du pic principal'], ['m', 'toujours à 128']], 'v')],
+    corr: `<p>${n} pixels dépassent ${T}. Quand l'histogramme est bimodal (objet et fond), on place le seuil dans la vallée qui sépare les deux modes.</p>` };
+};
+
+/* ---------- 6. Égalisation d'histogramme ---------- */
+GEN.egal = (d, g) => {
+  const L = 8, A = img(g, 4, 4, d === 0 ? 1 : 0, d === 0 ? 4 : 5), h = Array(L).fill(0); A.flat().forEach(v => h[v]++);
+  const cdf = []; h.reduce((s, v, i) => (cdf[i] = s + v, s + v), 0);
+  const present = h.map((v, i) => i).filter(i => h[i] > 0), r = g.pick(present), s = Math.round((L - 1) * cdf[r] / 16);
+  return { title: 'Égalisation d\'histogramme', q: '<p>Image 3 bits (niveaux 0 à 7) :</p>' + grid(A) + `<p>On l'égalise : \\(s_k = \\mathrm{arrondi}\\left((L - 1)\\sum_{j \\le k} p(r_j)\\right)\\). Calculer la fréquence cumulée du niveau ${r}, puis le niveau qu'il prend.</p>`,
+    items: [Nn(`\\sum_{j \\le ${r}} p(r_j)`, cdf[r] / 16, ''), Nn(`s_{${r}}`, s, '', EXACT)].concat(d === 2 ? [Ch('Après égalisation, l\'histogramme est :', [['p', 'plus étalé (contraste augmenté), pas parfaitement plat'], ['f', 'parfaitement plat'], ['i', 'identique']], 'p')] : []),
+    corr: `<p>Histogramme : ${h.map((v, i) => v ? `\\(h(${i}) = ${v}\\)` : '').filter(Boolean).join(', ')}. Cumul jusqu'à ${r} : \\(${cdf[r]}/16 = ${fx(cdf[r] / 16)}\\). \\(s = \\mathrm{arrondi}(7 \\times ${fx(cdf[r] / 16)}) = \\mathrm{arrondi}(${fx(7 * cdf[r] / 16)}) = ${s}\\). En discret, les niveaux sont regroupés ou écartés : l'histogramme s'étale mais n'est pas parfaitement plat.</p>` };
+};
+
+/* ---------- 7. Filtre moyenneur, corrélation ---------- */
+GEN.moyen = (d, g) => {
+  const A = img(g, 5, 5, 0, 200), i = g.int(1, 3), j = g.int(1, 3);
+  if (d < 2) { const M = d === 0 ? SQ : [[1, 2, 1], [2, 4, 2], [1, 2, 1]], den = d === 0 ? 9 : 16, s = corr3(A, i, j, M) / den;
+    return { title: d ? 'Filtre moyenneur pondéré' : 'Filtre moyenneur 3×3', q: `<p>On applique le masque ${mask(M, den)} au pixel encadré.</p>` + grid(A, { hl: [i, j] }),
+      items: [Nn('g(x, y)', s, '', { tol: .01 }), Ch('Effet d\'un filtre moyenneur :', [['l', 'lissage : réduit le bruit, rend les contours flous'], ['c', 'rehausse les contours'], ['n', 'aucun sur une zone uniforme ni ailleurs']], 'l')],
+      corr: `<p>Corrélation : \\(g(x, y) = \\sum_{s, t} w(s, t)\\,f(x + s, y + t)\\). Somme pondérée du voisinage 3×3 : \\(${corr3(A, i, j, M)}\\), divisée par ${den} : \\(${fx(s)}\\) (arrondi à ${Math.round(s)}). Plus le masque est grand, plus le flou est fort.</p>` }; }
+  const M = [[0, 1, 0], [1, 2, 1], [0, 1, 0]], s = corr3(A, i, j, M) / 6;
+  return { title: 'Corrélation et convolution', q: `<p>Masque symétrique ${mask(M, 6)} appliqué au pixel encadré.</p>` + grid(A, { hl: [i, j] }),
+    items: [Nn('g(x, y)', s, '', { tol: .01 }), Ch('Pour ce masque, corrélation et convolution :', [['e', 'donnent le même résultat (masque symétrique)'], ['d', 'diffèrent']], 'e')],
+    corr: `<p>\\(g = \\frac{${corr3(A, i, j, M)}}{6} = ${fx(s)}\\). La convolution correspond à une corrélation avec le masque tourné de 180° : identique ici car le masque est symétrique (en traitement d'image on dit souvent « convolution » pour la corrélation).</p>` };
+};
+
+/* ---------- 8. Laplacien, rehaussement ---------- */
+GEN.laplacien = (d, g) => {
+  const A = img(g, 5, 5, 20, 220), i = g.int(1, 3), j = g.int(1, 3), M = d === 0 ? [[0, 1, 0], [1, -4, 1], [0, 1, 0]] : [[1, 1, 1], [1, -8, 1], [1, 1, 1]], lap = corr3(A, i, j, M);
+  if (d < 2) return { title: 'Réponse du laplacien', q: `<p>Masque laplacien ${mask(M)} appliqué au pixel encadré. Calculer la réponse, puis la valeur rehaussée \\(g = f - \\nabla^2 f\\).</p>` + grid(A, { hl: [i, j] }),
+    items: [Nn('\\nabla^2 f', lap, '', EXACT), Nn('g = f - \\nabla^2 f', A[i][j] - lap, '', EXACT)],
+    corr: `<p>Somme pondérée : \\(\\nabla^2 f = ${lap}\\). Le coefficient central étant négatif, on rehausse par \\(g = f - \\nabla^2 f = ${A[i][j]} - (${lap}) = ${A[i][j] - lap}\\) (à ramener dans [0, 255] si besoin). Le laplacien (dérivée seconde) est isotrope et répond aux détails fins et aux lignes.</p>` };
+  return { title: 'Réponse sur une zone uniforme', q: '<p>Quelle est la réponse d\'un masque laplacien sur une zone d\'intensité constante ? Et sur une rampe linéaire \\(f(x, y) = ax + b\\) ?</p>',
+    items: [Nn('\\text{zone constante}', 0, '', EXACT), Nn('\\text{rampe}', 0, '', EXACT), Ch('La somme des coefficients d\'un masque dérivateur vaut :', [['0', '0'], ['1', '1'], ['9', '9']], '0')],
+    corr: '<p>Un masque dérivateur a des coefficients de somme nulle : réponse nulle sur une zone constante. Le laplacien est une dérivée seconde : nulle aussi sur une rampe ; il ne réagit qu\'aux changements de pente (début et fin de rampe, lignes fines). Le gradient, dérivée première, répond à la rampe.</p>' };
+};
+
+/* ---------- 9. Gradient de Sobel, contours ---------- */
+const SX = [[-1, -2, -1], [0, 0, 0], [1, 2, 1]], SY = [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]];
+GEN.sobel = (d, g) => {
+  const A = img(g, 5, 5, 0, 255), i = g.int(1, 3), j = g.int(1, 3), gx = corr3(A, i, j, SX), gy = corr3(A, i, j, SY);
+  if (d === 0) { const vert = g.r() < .5, B = Array.from({ length: 5 }, (_, a) => Array.from({ length: 5 }, (_, b) => (vert ? b : a) < 2 ? 20 : 200));
+    return { title: 'Quel masque détecte ce contour ?', q: '<p>Masques de Sobel \\(G_x = ' + mask(SX).slice(2, -2) + '\\) et \\(G_y = ' + mask(SY).slice(2, -2) + '\\). Sur l\'image ci-dessous, calculer les deux réponses au pixel encadré.</p>' + grid(B, { hl: [2, 2] }),
+      items: [Nn('G_x', corr3(B, 2, 2, SX), '', EXACT), Nn('G_y', corr3(B, 2, 2, SY), '', EXACT)],
+      corr: `<p>\\(G_x\\) compare la ligne du dessous à celle du dessus : il répond aux contours horizontaux. \\(G_y\\) compare les colonnes : contours verticaux. Ici le contour est ${vert ? 'vertical : \\(G_x = 0\\), \\(G_y\\) grand' : 'horizontal : \\(G_y = 0\\), \\(G_x\\) grand'}.</p>` }; }
+  return { title: 'Gradient de Sobel', q: '<p>Masques de Sobel \\(G_x = ' + mask(SX).slice(2, -2) + '\\), \\(G_y = ' + mask(SY).slice(2, -2) + '\\). Calculer \\(G_x\\), \\(G_y\\) au pixel encadré' + (d === 2 ? ', puis l\'approximation \\(M \\approx |G_x| + |G_y|\\) du module du gradient' : '') + '.</p>' + grid(A, { hl: [i, j] }),
+    items: [Nn('G_x', gx, '', EXACT), Nn('G_y', gy, '', EXACT)].concat(d === 2 ? [Nn('M', Math.abs(gx) + Math.abs(gy), '', EXACT)] : []),
+    corr: `<p>\\(G_x = (z_7 + 2z_8 + z_9) - (z_1 + 2z_2 + z_3) = ${gx}\\), \\(G_y = (z_3 + 2z_6 + z_9) - (z_1 + 2z_4 + z_7) = ${gy}\\)${d === 2 ? `, \\(M \\approx ${Math.abs(gx) + Math.abs(gy)}\\) (le vrai module est \\(\\sqrt{G_x^2 + G_y^2} = ${fx(Math.hypot(gx, gy))}\\))` : ''}. On détecte un contour en seuillant le module du gradient ; un lissage préalable limite l'effet du bruit.</p>` };
+};
+
+/* ---------- 10. Érosion ---------- */
+GEN.erosion = (d, g) => {
+  const A = binImg(g), B = d === 1 ? CROSS : SQ, E = morph(A, B, true);
+  if (d < 2) return { title: 'Érosion binaire', q: `<p>On érode l'image binaire par ${seName(B)}, d'origine au centre (hors de l'image : 0). Combien de pixels restent à 1 ?</p>` + grid(A, { bin: true }),
+    items: [Nn('|A \\ominus B|', count(E), '', EXACT), Ch('L\'érosion :', [['r', 'rétrécit les objets et supprime ceux plus petits que B'], ['g', 'grossit les objets'], ['t', 'bouche les trous']], 'r')],
+    corr: `<p>Un pixel reste à 1 si l'élément structurant centré sur lui est <b>entièrement inclus</b> dans l'objet (test d'inclusion). Résultat : ${count(E)} pixels sur ${count(A)}.</p>` + grid(E, { bin: true }) };
+  return { title: 'Érosion : propriétés', q: '<p>Propriétés de l\'érosion binaire \\(A \\ominus B\\) (B contient son origine) :</p>',
+    items: [Ch('Comparée à A :', [['i', '\\(A \\ominus B \\subseteq A\\)'], ['s', '\\(A \\subseteq A \\ominus B\\)'], ['n', 'aucune inclusion']], 'i'), Ch('L\'érosion du complémentaire est :', [['d', 'le complémentaire de la dilatation (dualité)'], ['e', 'l\'érosion du complémentaire de A'], ['r', 'A lui-même']], 'd'), Ch('Extraction de frontière :', [['f', '\\(\\beta(A) = A - (A \\ominus B)\\)'], ['g', '\\(A \\oplus B\\)'], ['o', '\\(A \\circ B\\)']], 'f')],
+    corr: '<p>Si l\'origine est dans B, éroder ne peut que retirer des pixels. Dualité : \\((A \\ominus B)^c = A^c \\oplus \\check B\\). La frontière intérieure est ce que l\'érosion enlève : \\(A - (A \\ominus B)\\).</p>' };
+};
+
+/* ---------- 11. Dilatation ---------- */
+GEN.dilatation = (d, g) => {
+  const A = binImg(g), B = d === 1 ? CROSS : SQ, D = morph(A, B, false);
+  if (d < 2) return { title: 'Dilatation binaire', q: `<p>On dilate l'image binaire par ${seName(B)}, d'origine au centre. Combien de pixels valent 1 ?</p>` + grid(A, { bin: true }),
+    items: [Nn('|A \\oplus B|', count(D), '', EXACT), Ch('La dilatation :', [['g', 'grossit les objets, comble les petits trous et creux'], ['r', 'rétrécit les objets'], ['s', 'supprime le bruit isolé']], 'g')],
+    corr: `<p>Un pixel passe à 1 si l'élément structurant centré sur lui <b>rencontre</b> l'objet (test d'intersection). Résultat : ${count(D)} pixels.</p>` + grid(D, { bin: true }) };
+  const A2 = binImg(g, 7), D2 = morph(A2, SQ, false), front = count(D2) - count(A2);
+  return { title: 'Frontière extérieure', q: '<p>On dilate l\'objet par le carré 3×3, puis on retire l\'objet de départ : \\((A \\oplus B) - A\\). Combien de pixels obtient-on ?</p>' + grid(A2, { bin: true }),
+    items: [Nn('|(A \\oplus B) - A|', front, '', EXACT), Ch('Ce résultat est :', [['e', 'la frontière extérieure de l\'objet'], ['i', 'la frontière intérieure'], ['s', 'le squelette']], 'e')],
+    corr: `<p>La dilatation ajoute une couche de pixels autour de l'objet ; en retirant A, il reste cette couche : ${front} pixels.</p>` };
+};
+
+/* ---------- 12. Ouverture et fermeture ---------- */
+GEN.ouvfer = (d, g) => {
+  if (d === 0) return { title: 'Ouverture ou fermeture ?', q: '<p>Ouverture \\(A \\circ B = (A \\ominus B) \\oplus B\\), fermeture \\(A \\bullet B = (A \\oplus B) \\ominus B\\).</p>',
+    items: [Ch('Pour supprimer de petits points isolés (bruit) sans réduire les gros objets :', [['o', 'ouverture'], ['f', 'fermeture']], 'o'), Ch('Pour boucher de petits trous dans un objet :', [['o', 'ouverture'], ['f', 'fermeture']], 'f'), Ch('Appliquer deux fois la même ouverture :', [['i', 'ne change plus rien (idempotence)'], ['c', 'continue à rétrécir les objets']], 'i')],
+    corr: '<p>L\'ouverture érode (le bruit plus petit que B disparaît) puis dilate (les objets restants retrouvent à peu près leur forme) : elle lisse les contours et casse les isthmes. La fermeture dilate (les trous se comblent) puis érode : elle bouche trous et fissures. Les deux sont idempotentes.</p>' };
+  const A = binImg(g), B = SQ, op = d === 1, R = op ? morph(morph(A, B, true), B, false) : morph(morph(A, B, false), B, true);
+  return { title: op ? 'Calculer une ouverture' : 'Calculer une fermeture', q: `<p>${op ? 'Ouverture' : 'Fermeture'} de l'image par le carré 3×3 : d'abord ${op ? 'une érosion puis une dilatation' : 'une dilatation puis une érosion'} (hors de l'image : 0). Combien de pixels valent 1 ?</p>` + grid(A, { bin: true }),
+    items: [Nn(op ? '|A \\circ B|' : '|A \\bullet B|', count(R), '', EXACT), Ch('Inclusion :', [['o', '\\(A \\circ B \\subseteq A \\subseteq A \\bullet B\\)'], ['x', '\\(A \\bullet B \\subseteq A \\subseteq A \\circ B\\)']], 'o')],
+    corr: `<p>Étape intermédiaire : ${op ? 'érosion' : 'dilatation'} (${count(op ? morph(A, B, true) : morph(A, B, false))} pixels), puis ${op ? 'dilatation' : 'érosion'} : ${count(R)} pixels.</p>` + grid(R, { bin: true }) };
+};
+
+/* =====================================================================
+   VÉRIFICATION
+   ===================================================================== */
+function check(it, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (it.type === 'choice') return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' };
+  if (it.type === 'expr') { const r = checkExpr(raw, it); if (r.st === 'sign') return { st: 'bad', msg: 'au signe près : vérifie l\'orientation.' }; return r; }
+  const q = parseNum(raw, it.unit);
+  if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
+  const tol = Math.max((it.tol || 0.02) * Math.abs(it.val), 1e-9);
+  if (Math.abs(q.v - it.val) <= tol) return { st: 'ok' };
+  if (Math.abs(q.v + it.val) <= tol) return { st: 'bad', msg: 'attention au signe.' };
+  const ratio = q.v / it.val;
+  if (it.val && [1e3, 1e-3, 1e2, 1e-2, 1e6, 1e-6].some(f => Math.abs(ratio / f - 1) < 0.02)) return { st: 'bad', msg: 'bon nombre, mauvaise puissance de 10 : vérifie les unités.' };
+  return { st: 'bad' };
+}
+const fbHTML = r => PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+function itemHTML(it, id, val) {
+  if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
+  const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
+  if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="valeur" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+}
+const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
+function preview(inp) {
+  const pv = $(`[data-pv="${inp.dataset.id}"]`); if (!pv) return;
+  const it = findItem(inp.dataset.id); if (!it) return;
+  if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+  const P = parseF(inp.value, it.vars, false);
+  pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
+}
+const HELP = '<p class="fine" style="margin-top:12px">Valeurs entières ou décimales ; pour une petite image, écris les pixels ligne par ligne séparés par des virgules (<code>0, 255, 12, …</code>), comme dans l\'énoncé.</p>';
+
+
+/* =====================================================================
+   COMPÉTENCES ET PROGRESSION
+   ===================================================================== */
+const CH = ['Représentation numérique', 'Transformations d\'intensité', 'Filtrage spatial', 'Morphologie mathématique'];
+const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, esc }) : {};
+const SK = [
+  { id: 'stock', ch: 0, name: 'Niveaux de gris, taille mémoire', fiche: 0 },
+  { id: 'voisin', ch: 0, name: 'Voisinages, distances, connexité', fiche: 0 },
+  { id: 'echant', ch: 0, name: 'Échantillonnage, quantification', fiche: 0 },
+  { id: 'negatif', ch: 1, name: 'Négatif, log, gamma', fiche: 1 },
+  { id: 'histo', ch: 1, name: 'Histogramme, étirement, seuillage', fiche: 1 },
+  { id: 'egal', ch: 1, name: 'Égalisation d\'histogramme', fiche: 1 },
+  { id: 'moyen', ch: 2, name: 'Filtres moyenneurs, corrélation', fiche: 2 },
+  { id: 'laplacien', ch: 2, name: 'Laplacien, rehaussement', fiche: 2 },
+  { id: 'sobel', ch: 2, name: 'Gradient de Sobel, contours', fiche: 4 },
+  { id: 'erosion', ch: 3, name: 'Érosion', fiche: 3 },
+  { id: 'dilatation', ch: 3, name: 'Dilatation', fiche: 3 },
+  { id: 'ouvfer', ch: 3, name: 'Ouverture, fermeture', fiche: 3 }
+];
+
+let CUR = null, EXAM = null;
+function findItem(id) {
+  if (CUR && CUR.ex) { const it = CUR.ex.items.find(x => x.id === id); if (it) return it; }
+  if (EXAM && EXAM.exs) for (const ex of EXAM.exs) for (const p of ex.parts) { const it = p.items.find(x => x.id === id); if (it) return it; }
+  return null;
+}
+function exHTML(ex) {
+  return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>${ex.fig || ''}
+    <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
+    ${ex.items.some(it => it.type === 'expr') ? HELP : ''}
+    <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
+    <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details></article>`;
+}
+function renderEx() {
+  const host = $('#exHost'); if (!host || !CUR) return;
+  if (E.lessonGate(host)) return;
+  const k = CUR.k, s = skS(pst(), k.id);
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+    + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
+    + exHTML(CUR.ex);
+  mathIn(host);
+  CUR.ex.items.forEach(it => { if (it.id in CUR.first) { const fb = $(`.it[data-id="${it.id}"] .fb`, host); if (fb) fb.innerHTML = fbHTML(check(it, valOf(host, it.id))); } });
+  $$('input[data-expr]', host).forEach(preview);
+  E.decorateEx(host);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function checkCur() {
+  if (!CUR || CUR.done) return;
+  const host = $('#exHost');
+  CUR.ex.items.forEach(it => {
+    const r = check(it, valOf(host, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, host);
+    if (fb) fb.innerHTML = fbHTML(r);
+    if (r.st !== 'empty' && r.st !== 'err' && !(it.id in CUR.first)) CUR.first[it.id] = r.st === 'ok' && !CUR.peek ? E.credit() : 0;
+  });
+  saveCur();
+  if (CUR.ex.items.every(it => it.id in CUR.first)) finish(CUR.ex.items.reduce((a, it) => a + CUR.first[it.id], 0) / CUR.ex.items.length);
+}
+
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+let VIEW = 'home';
+function nextCC() { return SiteSubjects.cc('eln3'); }
+function vHome() {
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, cc = nextCC();
+  const days = cc ? Math.round((new Date(new Date(cc).toDateString()) - new Date(new Date().toDateString())) / 864e5) : null;
+  const when = cc ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc) : 'date à confirmer';
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">ELECn-S3 · Traitement numérique des images · J. Bézy</p><h1>Réussir le CC d'électronique numérique</h1>
+    <p class="lede">Le CC dure <b>1 h</b>. Le cours de Mme Bézy (d'après Gonzalez et Woods) compte cinq chapitres : introduction, <b>représentation numérique</b> d'une image, <b>transformations d'intensité et filtrage spatial</b>, <b>morphologie mathématique</b> et <b>segmentation</b> (contours, seuillage). Ici, tout se calcule à la main sur de petites images.</p></div>
+    <section class="card"><div class="count"><b>${days == null ? 'À confirmer' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC d'électronique numérique : ${esc(when)}</span></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, des niveaux de gris à la morphologie. La progression s'adapte à tes résultats.</p>
+        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
+      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">Trois parties notées sur 20 : représentation et intensité (7 pts), filtrage spatial (6 pts), morphologie (7 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
+    </div>
+    <section class="card"><h2>Pas d'annale</h2><p class="sub">Aucun sujet des années précédentes dans les documents du cours : le sujet blanc suit les chapitres 2 à 5.</p></section>`;
+  mathIn(app);
+}
+let FREE = { id: 'stock', d: 0 };
+function vExos() {
+  app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Les images changent à chaque fois.</p></div>
+    <section class="card"><div class="seg">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div></section>
+    <div id="exHost" style="display:grid;gap:16px"></div>`;
+  startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+}
+const FICHES = [
+  ['1. Représentation numérique d\'une image', 'chap. 2', `<ul><li>Image = fonction \\(f(x, y)\\) échantillonnée (M × N pixels) et quantifiée (\\(L = 2^k\\) niveaux, de 0 à \\(L - 1\\)). Taille : \\(b = M \\times N \\times k\\) bits.</li><li>Résolution spatiale (dpi) : finesse de l'échantillonnage ; trop faible : damier. Quantification trop grossière : faux contours.</li><li>Voisinages : \\(N_4(p)\\) (haut, bas, gauche, droite), \\(N_D(p)\\) (diagonales), \\(N_8 = N_4 \\cup N_D\\). Connexité 4 ou 8.</li><li>Distances : euclidienne, \\(D_4 = |x - s| + |y - t|\\) (city-block), \\(D_8 = \\max(|x - s|, |y - t|)\\) (échiquier).</li></ul>`],
+  ['2. Transformations d\'intensité, histogramme', 'chap. 3.1', `<ul><li>Transformation ponctuelle \\(s = T(r)\\). Négatif : \\(s = L - 1 - r\\). Log : \\(s = c\\log(1 + r)\\). Puissance (gamma) : \\(s = c\\,r^\\gamma\\) ; \\(\\gamma < 1\\) éclaircit, \\(\\gamma > 1\\) assombrit.</li><li>Étirement (normalisation) : \\(s = \\frac{r - r_{min}}{r_{max} - r_{min}}(L - 1)\\).</li><li>Histogramme \\(h(r_k) = n_k\\), normalisé \\(p(r_k) = n_k/MN\\).</li><li>Égalisation : \\(s_k = \\mathrm{arrondi}\\left((L - 1)\\sum_{j \\le k}p(r_j)\\right)\\) ; augmente le contraste.</li><li>Seuillage : \\(g = 1\\) si \\(f > T\\) ; seuil dans la vallée d'un histogramme bimodal.</li></ul>`],
+  ['3. Filtrage spatial', 'chap. 3.2', `<ul><li>Corrélation : \\(g(x, y) = \\sum_s\\sum_t w(s, t)f(x + s, y + t)\\) ; convolution : masque tourné de 180° (identique si le masque est symétrique).</li><li>Lissage : moyenneur \\(\\frac19\\)[1 1 1 ; 1 1 1 ; 1 1 1], pondéré \\(\\frac{1}{16}\\)[1 2 1 ; 2 4 2 ; 1 2 1] : réduit le bruit, floute.</li><li>Laplacien (dérivée seconde, isotrope) : [0 1 0 ; 1 −4 1 ; 0 1 0] ou [1 1 1 ; 1 −8 1 ; 1 1 1]. Rehaussement : \\(g = f - \\nabla^2 f\\) (centre négatif).</li><li>Masque flou (unsharp masking) : image − image lissée = masque ; on l'ajoute à l'image.</li><li>Masques dérivateurs : somme des coefficients nulle.</li></ul>`],
+  ['4. Morphologie mathématique', 'chap. 4', `<ul><li>Élément structurant B : forme, taille, origine.</li><li><b>Érosion</b> \\(A \\ominus B\\) : pixels où B, centré, est <b>inclus</b> dans A. Rétrécit, supprime les petits objets.</li><li><b>Dilatation</b> \\(A \\oplus B\\) : pixels où B <b>rencontre</b> A. Grossit, bouche trous et creux.</li><li><b>Ouverture</b> \\(A \\circ B = (A \\ominus B) \\oplus B\\) : enlève le bruit, lisse, casse les isthmes. <b>Fermeture</b> \\(A \\bullet B = (A \\oplus B) \\ominus B\\) : bouche les trous et fissures. Idempotentes ; \\(A \\circ B \\subseteq A \\subseteq A \\bullet B\\).</li><li>Frontière : \\(A - (A \\ominus B)\\) ; squelettisation.</li></ul>
+    <div class="box warn"><h5>Piège</h5>Bien gérer les bords : hors de l'image, on compte des 0 · ne pas confondre l'ordre des deux opérations dans l'ouverture et la fermeture.</div>`],
+  ['5. Segmentation, contours', 'chap. 5', `<ul><li>Segmentation par discontinuités (points, lignes, contours) ou par similarité (seuillage, régions).</li><li>Points isolés : laplacien + seuillage de la valeur absolue de la réponse.</li><li>Gradient : \\(M = \\sqrt{g_x^2 + g_y^2} \\approx |g_x| + |g_y|\\). Masques de Roberts, Prewitt, Sobel ; Sobel : \\(g_x = (z_7 + 2z_8 + z_9) - (z_1 + 2z_2 + z_3)\\).</li><li>Lisser avant de dériver limite l'effet du bruit.</li></ul>`]
+];
+function vCours(open) {
+  app.innerHTML = `<div><p class="eyebrow">Traitement d'images · CUPGE2</p><h1>Le cours utile</h1><p class="lede">Le cours de Mme Bézy condensé en 5 fiches.</p></div>
+    ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
+    ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
+  mathIn(app);
+  if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+const DUR = 3600;
+const EXAM_PLAN = [['Partie 1 · Représentation et intensité', [['stock', 1], ['negatif', 1], ['histo', 1]], 7], ['Partie 2 · Filtrage spatial', [['moyen', 1], ['sobel', 1]], 6], ['Partie 3 · Morphologie', [['erosion', 1], ['ouvfer', 1]], 7]];
+const ANN = [];
+
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function vBlanc() {
+  const E = ls.get(EK, null);
+  if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
+  if (EXAM) return renderExam();
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Le CC dure 1 h : représentation d'une image, transformations d'intensité et histogramme, filtrage spatial, morphologie et contours, calculés à la main sur de petites images.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h)</button>${weakButton()}<span class="fine">Au CC, aucun document : garde l'onglet Cours fermé.</span></div></section>
+    ${annCard()}
+    <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+}
+function renderExam() {
+  if (EXAM.ann) return annRender();   // vrai CC retapé (core.js)
+  EXAM.exs = examExos(EXAM.seed);
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : ''}Sujet blanc de traitement d'images</p><h1>CC · 1 h</h1></div>`
+    + EXAM.exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3><div class="q">${p.q}</div>${p.fig || ''}<div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}${p.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+    + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
+      : `<section class="card">${HELP}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
+  mathIn(app);
+  $$('input[data-expr]', app).forEach(preview);
+  if (EXAM.done && EXAM.fb) Object.entries(EXAM.fb).forEach(([id, h]) => { const fb = $(`.it[data-id="${id}"] .fb`, app); if (fb) fb.innerHTML = h; });
+  if (EXAM.done) hideCorr();   // corrigés des parties ratées masqués
+  startTick();
+}
+const saveExam = () => { const { exs, ...rest } = EXAM; ls.set(EK, rest); };
+function submitExam(auto) {
+  if (EXAM && EXAM.ann) return annSubmit(auto);
+  if (!EXAM || EXAM.done) return;
+  if (!auto && !confirm('Rendre la copie ?')) return;
+  stopTick();
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  for (const ex of exs) {
+    const its = [].concat(...ex.parts.map(p => p.items)); let got = 0;
+    for (const it of its) { const r = check(it, EXAM.ans[it.id] || ''); fb[it.id] = fbHTML(r); got += tally(it, r.st === 'ok' ? 1 : 0); }
+    note += ex.pts * got / its.length;
+  }
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), ...examRecord() }); ls.set(HK, H);
+  EXAM.closed = true; saveExam();   // gardé « rendu » : les autres appareils le retirent
+  if (auto) toast('Temps écoulé : copie rendue.');
+  renderExam(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+let saveT = 0;
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
+  const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
+  const fd = e.target.closest('[data-fd]'); if (fd) { FREE.d = +fd.dataset.fd; vExos(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'check') checkCur();
+  else if (act === 'next') nextPath();
+  else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
+  else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false }; saveExam(); renderExam(); }
+  else if (act === 'submit') submitExam(false);
+  else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input')) return;
+  const id = t.dataset.id || t.name; if (!id) return;
+  if (t.dataset.expr) preview(t);
+  if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }
+  else if (CUR && !CUR.done && VIEW !== 'blanc') { CUR.ans[id] = t.value; clearTimeout(saveT); saveT = setTimeout(saveCur, 400); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
+
+window.__ELN3 = { GEN, build, check, parseF, evF, texF, parseNum, SK, VD, FICHES, ANN, LEARN };   // tests
+E.start();
+})();
+</script>
+</body>
+</html>

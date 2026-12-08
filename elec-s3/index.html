@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Élec S3 · Filtrage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="../subjects.js?v=2026120901"></script>
+<script src="../core.js?v=2026120702"></script>
+<script src="learn.js?v=2026120901"></script>
+<script defer src="../account.js" data-lazy></script>
+<script defer src="../gemini.js?v=2026120301"></script>
+<link rel="stylesheet" href="../core.css?v=2026120702">
+<style>
+:root{
+  --accent:var(--phys); --accent-soft:var(--phys-soft);
+  --phys:#4338ca; --phys-soft:#e8e9fb;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --phys:#818cf8; --phys-soft:#1e1f45;
+  }
+}
+:root[data-theme="dark"]{
+  --phys:#818cf8; --phys-soft:#1e1f45;
+}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1px 5px;border-radius:5px;border:1px solid var(--rule)}
+.katex{font-size:1.05em}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:italic 700 17px/1 var(--serif)}
+.lede{font:italic 18px/1.5 var(--serif);color:var(--ink-2);margin-top:10px;max-width:720px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-width:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--warn-soft);color:var(--warn)}
+.bar.mid>i{background:var(--warn)} .bar.low>i{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
+.count span{color:var(--ink-2)}
+/* exercices */
+.ex .q{font:17px/1.6 var(--serif);margin-top:8px}
+.ex .q p+p{margin-top:8px}
+.it{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 12px;align-items:center}
+.it-lab{text-align:right;font:16px/1.3 var(--serif);overflow-wrap:anywhere}
+.it-lab.w{font:15px/1.4 var(--sans);text-align:left}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.it.full .fb,.it.full .pv,.it.full .vh{grid-column:1}
+.it-in input[type=text]{flex:1;min-width:0;width:100%;max-width:340px;font:15px/1.3 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:9px;padding:9px 12px;min-height:42px}
+.it.ex-expr .it-in input[type=text]{max-width:none}
+.unit{font:15px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pv,.vh{grid-column:2;min-width:0;overflow-x:auto;overflow-y:hidden}
+.pv{padding:3px 0}
+.pv{font-size:15px;color:var(--ink-2);min-height:0}
+.pv:empty{display:none}
+.vh{font-size:12.5px;color:var(--muted)}
+.fb{grid-column:2;font-size:14px;color:var(--ink-2);min-width:0;overflow-x:auto;overflow-y:hidden}
+.fb:empty{display:none}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);cursor:pointer;font-size:14.5px}
+.ch:has(input:checked){border-color:var(--pen);background:var(--pen-soft)}
+.expl{margin-top:8px;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);font:16px/1.6 var(--serif);overflow-x:auto}
+.expl p+p,.expl ul{margin-top:8px}
+.expl ul{padding-left:20px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)} .lvl i.on{background:var(--phys)}
+.res{border-color:color-mix(in srgb,var(--pen) 40%,transparent)}
+/* cours */
+.fiche{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fiche>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px;cursor:pointer;list-style:none;font:600 18px/1.3 var(--serif)}
+.fiche>summary::-webkit-details-marker{display:none}
+.fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
+.fiche .body ul,.fiche .body ol{padding-left:22px}
+table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
+table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+.fig{display:block;width:100%;max-width:440px;height:auto;margin:14px auto 0}
+.fig .st{stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .cab{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .thin{stroke:var(--muted);stroke-width:1.1;fill:none}
+.fig .thin2{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .dash{stroke-dasharray:5 4}
+.fig .fo{stroke:var(--bad);stroke-width:2.6;fill:none}
+.fig .mkf{fill:var(--bad)} .fig .mkk{fill:var(--muted)}
+.fig .dm{stroke:var(--muted);stroke-width:1}
+.fig .ax{stroke:var(--ink-2);stroke-width:1.4}
+.fig .ang{stroke:var(--pen);stroke-width:1.5;fill:none}
+.fig .sup{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.fig .beam{fill:var(--sheet-2);stroke:var(--ink);stroke-width:2.4}
+.fig .pt{fill:var(--ink)}
+.fig text{fill:var(--ink);font:600 14px/1 var(--sans)}
+.fig text.fl{fill:var(--bad);font-weight:700}
+.fig text.dt{fill:var(--muted);font-weight:500;font-size:13px}
+.fig text.at{fill:var(--pen)}
+@media (max-width:760px){
+  .card{padding:18px}
+  .it{grid-template-columns:1fr}
+  .it-lab{text-align:left}
+  .fb,.pv,.vh{grid-column:1}
+  .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
+  .fiche .body{padding:4px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">Ω</span><div><strong>Élec S3 : régime sinusoïdal et filtres</strong><small>L2 · CC de E. Pottier, F. Colombel</small></div></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" class="tab" data-tab="home">Accueil</button>
+    <button type="button" class="tab" data-tab="path">Parcours</button>
+    <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab" data-tab="exos">Exos</button>
+    <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+  </nav>
+  <span class="clock" id="clock" hidden></span>
+  <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+// Moteur commun (core.js) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc
+const E = SiteCore({ get ANN() { return ANN; }, id: 'el3', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
+  get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
+  get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
+  exam: () => examExos(EXAM.seed, EXAM.plan),
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
+  startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakButton, hideCorr, copyTag } = E;
+function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+
+/* ---------- nombres et unités ---------- */
+function nfmt(x, s = 3, tex = false) {
+  if (!isFinite(x)) return '?';
+  if (Math.abs(x) < 1e-12) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  if (e >= 6 || e <= -3) {
+    let m = +(x / Math.pow(10, e)).toPrecision(s), ee = e; if (Math.abs(m) >= 10) { m /= 10; ee++; }
+    const ms = String(+m.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+    return tex ? `${ms} \\times 10^{${ee}}` : `${ms} × 10^${ee}`;
+  }
+  return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+}
+const tN = (x, s = 3) => nfmt(x, s, true);
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
+const UN = {
+  'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
+  's': { s: 1, ms: 1e-3, 'µs': 1e-6, 'μs': 1e-6, us: 1e-6, min: 60, mn: 60, h: 3600, j: 86400, jour: 86400, jours: 86400 },
+  'm/s': { 'm/s': 1, 'm.s-1': 1, 'ms-1': 1, 'km/h': 1 / 3.6, 'km.h-1': 1 / 3.6, 'km/s': 1e3, 'km.s-1': 1e3, 'cm/s': .01, 'µm/s': 1e-6, 'μm/s': 1e-6, 'um/s': 1e-6 },
+  'm/s²': { 'm/s2': 1, 'm.s-2': 1, 'ms-2': 1 },
+  'N': { N: 1, kN: 1e3, daN: 10, mN: 1e-3 },
+  'J': { J: 1, kJ: 1e3, mJ: 1e-3, MJ: 1e6, GJ: 1e9 },
+  'W': { W: 1, kW: 1e3 },
+  'rad/s': { 'rad/s': 1, 'rad.s-1': 1, 's-1': 1, '/s': 1, '1/s': 1 },
+  's⁻¹': { 's-1': 1, '/s': 1, '1/s': 1, 'rad/s': 1 },
+  'kg': { kg: 1, g: 1e-3, mg: 1e-6, t: 1e3 },
+  '°': { '°': 1, deg: 1, 'degrés': 1, degres: 1 },
+  'kg·m²/s': { 'kg.m2/s': 1, 'kg.m2.s-1': 1, 'J.s': 1, Js: 1, 'kgm2/s': 1 },
+  'N·m': { 'N.m': 1, Nm: 1, 'm.N': 1, 'kN.m': 1e3, kNm: 1e3 },
+  'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
+  '': {}
+};
+function parseNum(raw, unit) {
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  if (!s) return { err: '' };
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
+  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
+  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+  if (!u) return { v };
+  const f = (UN[unit] || {})[u];
+  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
+  return { v: v * f };
+}
+
+/* ---------- formules littérales ---------- */
+// nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
+const VD = { R: ['R', 100, 10000], R1: ['R_1', 100, 10000], R2: ['R_2', 100, 10000], C: ['C', 1e-8, 1e-6], C1: ['C_1', 1e-8, 1e-6], C2: ['C_2', 1e-8, 1e-6], L: ['L', 1e-3, 1e-1], w: ['\\omega', 100, 10000, ['ω', 'omega']], w0: ['\\omega_0', 100, 10000, ['ω0', 'omega0']], H0: ['H_0', 1, 10], m: ['m', .1, 1.5], Q: ['Q', .3, 5], f: ['f', 10, 5000] };
+const FUNCS = { sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
+const FTEX = { sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function parseF(src, vars, std) {
+  let s = String(src);
+  if (s.includes('=')) s = s.split('=').pop();
+  s = s.replace(/\\(left|right)/g, '').replace(/\\[,;:! ]/g, '').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\\(cdot|times)/g, '*');
+  for (let k = 0; k < 6 && /[{}]/.test(s); k++) s = s.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/_\{([^{}]*)\}/g, '$1').replace(/\^\{([^{}]*)\}/g, '^($1)');
+  s = s.replace(/\\/g, '')
+    .replace(/[{\[]/g, '(').replace(/[}\]]/g, ')').replace(/_/g, '').replace(/\s+/g, '');
+  if (!s) return { err: '' };
+  const cands = [];
+  vars.forEach(v => { cands.push([v, 'var', v]); (VD[v][3] || []).filter(a => !vars.includes(a)).forEach(a => cands.push([a, 'var', v])); });
+  Object.keys(FUNCS).forEach(f => cands.push([f, 'fn', f === '√' ? 'sqrt' : f]));
+  cands.push(['pi', 'pi'], ['π', 'pi']);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
+    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
+    if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
+    toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: 'pi' });
+    i += c[0].length;
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const start = k => k && (k.t === 'num' || k.t === 'var' || k.t === '(' || k.t === 'fn' || k.t === 'pi');
+  function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
+  function term() {
+    let a = jux();
+    for (;;) {
+      if (peek() && (peek().t === '*' || peek().t === '/')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: jux() }; }
+      else if (std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() };
+      else return a;
+    }
+  }
+  function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
+  function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
+  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function atom() {
+    const k = toks[p++]; if (!k) throw 'formule incomplète';
+    if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
+    if (k.t === 'var') return { t: 'var', n: k.n };
+    if (k.t === 'pi') return { t: 'pi' };
+    if (k.t === 'fn') { let e = null; if (peek() && peek().t === '^') { p++; e = atom(); } let a; if (peek() && peek().t === '(') { p++; a = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; } else a = std ? power() : jux(); const f = { t: 'fn', f: k.f, a }; return e ? { t: 'bin', op: '^', a: f, b: e } : f; }
+    if (k.t === '(') { const e = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; return e; }
+    throw 'symbole « ' + k.t + ' » mal placé';
+  }
+  try { const ast = expr(); if (p < toks.length) throw 'symbole « ' + toks[p].t + ' » mal placé'; return { ast }; }
+  catch (e) { return { err: String(e) }; }
+}
+function evF(n, v) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return v[n.n];
+    case 'pi': return Math.PI;
+    case 'neg': return -evF(n.a, v);
+    case 'fn': return FUNCS[n.f](evF(n.a, v));
+    default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+  }
+}
+function texF(n) {
+  const isSum = x => x.t === 'neg' || (x.t === 'bin' && (x.op === '+' || x.op === '-'));
+  const wrap = x => isSum(x) ? '\\left(' + texF(x) + '\\right)' : texF(x);
+  switch (n.t) {
+    case 'num': return n.s.replace('.', '{,}');
+    case 'var': return VD[n.n][0];
+    case 'pi': return '\\pi';
+    case 'neg': return '-' + wrap(n.a);
+    case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
+    default:
+      if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
+      if (n.op === '+') return texF(n.a) + ' + ' + texF(n.b);
+      if (n.op === '-') return texF(n.a) + ' - ' + wrap(n.b);
+      if (n.op === '^') return '{' + (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '}^{' + texF(n.b) + '}';
+      { const A = n.a.t === 'neg' ? texF(n.a) : wrap(n.a), B = wrap(n.b); return A + (/^[0-9]/.test(B) ? ' \\times ' : '\\,') + B; }
+  }
+}
+function checkExpr1(P, it) {
+  if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
+  let ok = true, opp = true;
+  for (let t = 0; t < 8; t++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[1] + Math.random() * (d[2] - d[1]); });
+    const r = it.ref(v), u = evF(P.ast, v);
+    if (!isFinite(r)) { t--; continue; }
+    if (!isFinite(u)) { ok = opp = false; break; }
+    const tol = 1e-6 * Math.max(1, Math.abs(r));
+    if (Math.abs(u - r) > tol) ok = false;
+    if (Math.abs(u + r) > tol || Math.abs(r) < 1e-9) opp = false;
+  }
+  return { st: ok ? 'ok' : opp ? 'sign' : 'bad' };
+}
+function checkExpr(raw, it) {
+  const a = checkExpr1(parseF(raw, it.vars, false), it);
+  if (a.st === 'ok' || a.st === 'empty' || a.st === 'err') return a;
+  const b = checkExpr1(parseF(raw, it.vars, true), it);   // autre lecture de « v0^2/2g »
+  return b.st === 'ok' ? b : a;
+}
+const varsHint = vs => 'avec ' + vs.map(v => { const al = (VD[v][3] || [])[0]; return '<code>' + esc(v) + '</code>' + (al && al.length === 1 && /[^a-zA-Z]/.test(al) ? ' ou ' + esc(al) : ''); }).join(', ');
+
+/* =====================================================================
+   SCHÉMAS (SVG générés : repère écran, y vers le bas)
+   ===================================================================== */
+const fx1 = x => Math.round(x * 10) / 10;
+const FIG_DEFS = '<defs><marker id="mkF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="mkf"/></marker><marker id="mkK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkk"/></marker></defs>';
+const fig = (body, h = 230) => `<svg class="fig" viewBox="0 0 400 ${h}" role="img" aria-label="Schéma de l'exercice">${FIG_DEFS}${body}</svg>`;
+const sv = {
+  line: (x1, y1, x2, y2, c = 'st') => `<line class="${c}" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}"/>`,
+  poly: (pts, c = 'st') => `<polyline class="${c}" points="${pts.map(p => fx1(p[0]) + ',' + fx1(p[1])).join(' ')}"/>`,
+  text: (x, y, s, a = 'middle', c = '') => `<text x="${fx1(x)}" y="${fx1(y)}" text-anchor="${a}" class="${c}">${s}</text>`,
+  // force : flèche de (x1,y1) vers (x2,y2), étiquette près de la pointe
+  force(x1, y1, x2, y2, lab, dx = 10, dy = -6) { return `<line class="fo" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}" marker-end="url(#mkF)"/>` + (lab ? sv.text(x2 + dx, y2 + dy, lab, dx < 0 ? 'end' : 'start', 'fl') : ''); },
+  // force d'angle phi (degrés, sens trigo) qui ARRIVE au point (x,y) ou en PART (from = true)
+  forceAt(x, y, phi, len, lab, from) { const ux = Math.cos(phi * Math.PI / 180), uy = -Math.sin(phi * Math.PI / 180); return from ? sv.force(x, y, x + ux * len, y + uy * len, lab, ux < -0.3 ? -10 : 10, uy > 0.3 ? 14 : -6) : sv.force(x - ux * len, y - uy * len, x, y, '') + (lab ? sv.text(x - ux * (len + 14), y - uy * (len + 14) + 5, lab, 'middle', 'fl') : ''); },
+  dot: (x, y) => `<circle cx="${fx1(x)}" cy="${fx1(y)}" r="3.2" class="pt"/>`,
+  wall(x, y, h, side = -1) { let s = sv.line(x, y - h / 2, x, y + h / 2, 'thin2'); for (let i = 0; i <= h; i += 9) s += sv.line(x, y - h / 2 + i, x + side * 8, y - h / 2 + i + 8, 'thin'); return s; },
+  ground(x, y, w) { let s = sv.line(x - w / 2, y, x + w / 2, y, 'thin2'); for (let i = 0; i <= w; i += 9) s += sv.line(x - w / 2 + i, y, x - w / 2 + i - 8, y + 8, 'thin'); return s; },
+  pin: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 18)} L${fx1(x + 11)},${fx1(y + 18)} Z"/><circle class="sup" cx="${fx1(x)}" cy="${fx1(y)}" r="4.5"/>` + sv.ground(x, y + 18, 34),
+  roller: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 14)} L${fx1(x + 11)},${fx1(y + 14)} Z"/><circle class="sup" cx="${fx1(x - 6)}" cy="${fx1(y + 18)}" r="3.5"/><circle class="sup" cx="${fx1(x + 6)}" cy="${fx1(y + 18)}" r="3.5"/>` + sv.ground(x, y + 22, 34),
+  dimH(x1, x2, y, lab) { return `<line class="dm" x1="${fx1(x1)}" y1="${fx1(y)}" x2="${fx1(x2)}" y2="${fx1(y)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text((x1 + x2) / 2, y - 5, lab, 'middle', 'dt'); },
+  dimV(x, y1, y2, lab) { return `<line class="dm" x1="${fx1(x)}" y1="${fx1(y1)}" x2="${fx1(x)}" y2="${fx1(y2)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text(x - 6, (y1 + y2) / 2 + 4, lab, 'end', 'dt'); },
+  arc(cx, cy, r, a1, a2, lab) {   // angles en degrés, sens trigo
+    const P = a => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)], p1 = P(a1), p2 = P(a2), m = (a1 + a2) / 2, q = [cx + (r + 13) * Math.cos(m * Math.PI / 180), cy - (r + 13) * Math.sin(m * Math.PI / 180) + 5];
+    return `<path class="ang" d="M${fx1(p1[0])},${fx1(p1[1])} A${r},${r} 0 0 ${a2 > a1 ? 0 : 1} ${fx1(p2[0])},${fx1(p2[1])}"/>` + (lab ? sv.text(q[0], q[1], lab, 'middle', 'at') : '');
+  },
+  axes(x, y, lx = 'x', ly = 'y') { return `<line class="ax" x1="${x}" y1="${y}" x2="${x + 38}" y2="${y}" marker-end="url(#mkK)"/><line class="ax" x1="${x}" y1="${y}" x2="${x}" y2="${y - 38}" marker-end="url(#mkK)"/>` + sv.text(x + 44, y + 4, lx, 'start', 'dt') + sv.text(x, y - 44, ly, 'middle', 'dt') + `<circle class="thin" cx="${x}" cy="${y}" r="4"/>` + sv.text(x - 8, y + 14, 'z', 'end', 'dt'); }
+};
+
+/* =====================================================================
+   GÉNÉRATEURS D'EXERCICES · électronique analogique S3 (E. Pottier, F. Colombel)
+   régime sinusoïdal, Bode, 1er et 2nd ordre, filtres actifs, synthèse
+   ===================================================================== */
+Object.assign(TU, { 'Hz': '\\mathrm{Hz}', 'Ω': '\\Omega', 'F': '\\mathrm F', 'dB': '\\mathrm{dB}', 'V': '\\mathrm V', 'déc': '\\text{décades}' });
+Object.assign(UN, {
+  'Hz': { Hz: 1, kHz: 1e3, MHz: 1e6 }, 'Ω': { 'Ω': 1, ohm: 1, ohms: 1, 'kΩ': 1e3, kohm: 1e3, k: 1e3, 'MΩ': 1e6 },
+  'F': { F: 1, 'µF': 1e-6, 'μF': 1e-6, uF: 1e-6, nF: 1e-9, pF: 1e-12, mF: 1e-3 }, 'dB': { dB: 1 }, 'V': { V: 1, mV: 1e-3 }, 'déc': { 'déc': 1, dec: 1, 'décades': 1, decades: 1 }
+});
+const Nn = (lab, val, unit, o) => Object.assign({ type: 'num', lab, val, unit }, o || {});
+const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
+const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
+const GEN = {};
+const PI2 = 2 * Math.PI, DEG = 180 / Math.PI;
+const fx = (x, s = 3) => nfmt(x, s, true);
+function eng(x, u) {   // 4700 Ω → 4,7 kΩ
+  const P = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, '\\mu '], [1e-9, 'n'], [1e-12, 'p']];
+  const [f, p] = P.find(([f]) => Math.abs(x) >= f * 0.9999) || P[P.length - 1];
+  return String(+(x / f).toPrecision(3)).replace('.', '{,}') + '\\ \\mathrm{' + p + (u === 'Ω' ? '\\Omega' : u) + '}';
+}
+const RV = [1e3, 2.2e3, 3.3e3, 4.7e3, 10e3, 22e3, 47e3], CV = [10e-9, 22e-9, 47e-9, 100e-9, 220e-9, 470e-9], LV = [10e-3, 22e-3, 47e-3, 100e-3];
+const dB = x => 20 * Math.log10(Math.abs(x));
+
+/* ---------- schémas de circuits ---------- */
+const W = (x1, y1, x2, y2) => sv.line(x1, y1, x2, y2, 'cab');
+function compH(t, x1, x2, y, lab) {   // dipôle horizontal entre x1 et x2
+  const m = (x1 + x2) / 2;
+  if (t === 'R') return W(x1, y, m - 18, y) + `<rect class="sup" x="${m - 18}" y="${y - 7}" width="36" height="14"/>` + W(m + 18, y, x2, y) + sv.text(m, y - 13, lab, 'middle', 'dt');
+  if (t === 'C') return W(x1, y, m - 4, y) + sv.line(m - 4, y - 13, m - 4, y + 13, 'st') + sv.line(m + 4, y - 13, m + 4, y + 13, 'st') + W(m + 4, y, x2, y) + sv.text(m, y - 18, lab, 'middle', 'dt');
+  if (t === 'L') return W(x1, y, m - 20, y) + `<path class="thin2" d="M${m - 20},${y} a5,5 0 0 1 10,0 a5,5 0 0 1 10,0 a5,5 0 0 1 10,0 a5,5 0 0 1 10,0"/>` + W(m + 20, y, x2, y) + sv.text(m, y - 12, lab, 'middle', 'dt');
+  return W(x1, y, m - 18, y) + `<rect class="sup" x="${m - 18}" y="${y - 9}" width="36" height="18" rx="3"/>` + sv.text(m, y + 4, lab, 'middle', 'dt') + W(m + 18, y, x2, y);
+}
+function compV(t, x, y1, y2, lab) {   // dipôle vertical entre y1 et y2
+  const m = (y1 + y2) / 2;
+  if (t === 'R') return W(x, y1, x, m - 18) + `<rect class="sup" x="${x - 7}" y="${m - 18}" width="14" height="36"/>` + W(x, m + 18, x, y2) + sv.text(x + 14, m + 4, lab, 'start', 'dt');
+  if (t === 'C') return W(x, y1, x, m - 4) + sv.line(x - 13, m - 4, x + 13, m - 4, 'st') + sv.line(x - 13, m + 4, x + 13, m + 4, 'st') + W(x, m + 4, x, y2) + sv.text(x + 18, m + 4, lab, 'start', 'dt');
+  if (t === 'L') return W(x, y1, x, m - 20) + `<path class="thin2" d="M${x},${m - 20} a5,5 0 0 1 0,10 a5,5 0 0 1 0,10 a5,5 0 0 1 0,10 a5,5 0 0 1 0,10"/>` + W(x, m + 20, x, y2) + sv.text(x + 12, m + 4, lab, 'start', 'dt');
+  return '';
+}
+const term = (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" class="sup"/>`;
+const varrow = (x, y1, y2, lab, side = -1) => `<line class="ax" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" marker-end="url(#mkK)"/>` + sv.text(x + side * 6, (y1 + y2) / 2 + 4, lab, side < 0 ? 'end' : 'start', 'dt');
+// quadripôle passif : dipôles en série sur la ligne du haut, un dipôle en parallèle sur la sortie
+function figPass(series, shunt) {
+  const y1 = 50, y2 = 170; let s = '', x = 40, w = 200 / series.length;
+  series.forEach(([t, l], i) => { s += compH(t, x, x + w, y1, l); x += w; });
+  s += W(x, y1, 360, y1) + compV(shunt[0], 290, y1, y2, shunt[1]) + W(40, y2, 360, y2) + `<circle cx="290" cy="${y1}" r="3" class="pt"/><circle cx="290" cy="${y2}" r="3" class="pt"/>`;
+  s += term(40, y1) + term(40, y2) + term(360, y1) + term(360, y2) + varrow(26, y2 - 4, y1 + 4, 'vₑ') + varrow(374, y2 - 4, y1 + 4, 'vₛ', 1);
+  return fig(s, 200);
+}
+// montage inverseur : Z1 en entrée, Z2 en contre-réaction (z2c : condensateur en parallèle sur R2)
+function figInv(z1, z2, z2c) {
+  let s = term(30, 130) + (Array.isArray(z1[0]) ? compH(z1[0][0], 30, 95, 130, z1[0][1]) + compH(z1[1][0], 95, 160, 130, z1[1][1]) : compH(z1[0], 30, 160, 130, z1[1]));
+  s += W(160, 130, 215, 130) + `<circle cx="180" cy="130" r="3" class="pt"/>` + W(180, 130, 180, 70) + compH(z2[0], 180, 330, 70, z2[1]) + W(330, 70, 330, 150);
+  if (z2c) s += W(195, 70, 195, 30) + compH('C', 195, 315, 30, z2c) + W(315, 30, 315, 70) + `<circle cx="195" cy="70" r="3" class="pt"/><circle cx="315" cy="70" r="3" class="pt"/>`;
+  s += `<path class="sup" d="M215,105 L215,175 L285,140 Z"/>` + sv.text(224, 135, '−', 'start', 'dt') + sv.text(224, 165, '+', 'start', 'dt');
+  s += W(215, 160, 200, 160) + W(200, 160, 200, 195) + sv.line(188, 195, 212, 195, 'thin2') + sv.line(193, 200, 207, 200, 'thin2') + W(285, 150, 360, 150) + `<circle cx="330" cy="150" r="3" class="pt"/>` + term(360, 150);
+  s += sv.line(20, 210, 370, 210, 'thin dash') + varrow(30, 205, 136, 'vₑ', 1) + varrow(360, 205, 156, 'vₛ', -1);
+  return fig(s, 220);
+}
+// Sallen-Key passe-bas à gain unité : R, R en série, C1 vers la sortie, C2 vers la masse, suiveur
+function figSK() {
+  let s = term(20, 130) + compH('R', 20, 100, 130, 'R') + compH('R', 100, 180, 130, 'R') + `<circle cx="100" cy="130" r="3" class="pt"/><circle cx="180" cy="130" r="3" class="pt"/>`;
+  s += W(100, 130, 100, 60) + compH('C', 100, 330, 60, 'C₁') + W(330, 60, 330, 145) + compV('C', 180, 130, 200, 'C₂') + W(180, 130, 220, 130);
+  s += `<path class="sup" d="M220,105 L220,185 L290,145 Z"/>` + sv.text(228, 135, '+', 'start', 'dt') + sv.text(228, 173, '−', 'start', 'dt') + W(220, 168, 205, 168) + W(205, 168, 205, 205) + W(205, 205, 310, 205) + W(310, 205, 310, 145);
+  s += W(290, 145, 370, 145) + `<circle cx="310" cy="145" r="3" class="pt"/><circle cx="330" cy="145" r="3" class="pt"/>` + term(370, 145) + sv.line(160, 212, 200, 212, 'thin2');
+  return fig(s, 225);
+}
+const fig1 = { pb: () => figPass([['R', 'R']], ['C', 'C']), ph: () => figPass([['C', 'C']], ['R', 'R']), rlc: () => figPass([['R', 'R'], ['L', 'L']], ['C', 'C']), bp: () => figPass([['L', 'L'], ['C', 'C']], ['R', 'R']) };
+// gabarit d'un passe-bas (affaiblissement A en dB)
+function figGab(Amax, Amin, fc, fa) {
+  const X = f => 60 + Math.log10(f / (fc / 4)) / Math.log10(fa * 4 / (fc / 4)) * 310, Y = a => 30 + a / (Amin * 1.3) * 160;
+  let s = sv.line(60, 190, 380, 190, 'thin2') + sv.line(60, 20, 60, 190, 'thin2') + sv.text(384, 194, 'f', 'start', 'dt') + sv.text(56, 18, 'A (dB)', 'end', 'dt');
+  s += `<rect x="60" y="${Y(Amax)}" width="${X(fc) - 60}" height="${190 - Y(Amax)}" fill="var(--bad-soft)" opacity=".55"/><rect x="${X(fa)}" y="30" width="${380 - X(fa)}" height="${Y(Amin) - 30}" fill="var(--bad-soft)" opacity=".55"/>`;
+  s += sv.line(60, Y(Amax), X(fc), Y(Amax), 'thin2') + sv.line(X(fc), Y(Amax), X(fc), 190, 'thin dash') + sv.line(X(fa), Y(Amin), 380, Y(Amin), 'thin2') + sv.line(X(fa), 30, X(fa), 190, 'thin dash');
+  s += sv.text(56, Y(Amax) + 4, String(Amax).replace('.', ','), 'end', 'fine') + sv.text(56, Y(Amin) + 4, String(Amin), 'end', 'fine') + sv.text(X(fc), 204, 'fc', 'middle', 'dt') + sv.text(X(fa), 204, 'fa', 'middle', 'dt');
+  return fig(s, 210);
+}
+
+/* ---------- 1. Nombres complexes ---------- */
+GEN.cplx = (d, g) => {
+  const nz = () => g.pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+  if (d === 0) { const a = nz(), b = nz(); return { title: 'Module et argument', q: `<p>Donner le module et l'argument (en degrés, dans \\(]-180°, 180°]\\)) de \\(\\underline z = ${a} ${b < 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}j\\).</p>`,
+    items: [Nn('|\\underline z|', Math.hypot(a, b), ''), Nn('\\arg\\underline z', Math.atan2(b, a) * DEG, '°', { tol: .01 })],
+    corr: `<p>\\(|\\underline z| = \\sqrt{a^2 + b^2} = \\sqrt{${a * a + b * b}} = ${fx(Math.hypot(a, b))}\\). L'argument se lit sur le plan d'Argand : \\(\\tan\\theta = b/a\\)${a < 0 ? ', et comme \\(a < 0\\) on ajoute ou retranche 180° à \\(\\arctan(b/a)\\)' : ''} : \\(\\theta = ${fx(Math.atan2(b, a) * DEG)}°\\).</p>` }; }
+  if (d === 1) { const a = nz(), b = nz(), c = g.pick([1, 2, 3]), e = nz(); let ar = (Math.atan2(b, a) - Math.atan2(e, c)) * DEG; if (ar > 180) ar -= 360; if (ar <= -180) ar += 360;
+    return { title: 'Quotient de complexes', q: `<p>\\(\\underline z = \\dfrac{${a} ${b < 0 ? '-' : '+'} ${Math.abs(b)}j}{${c} ${e < 0 ? '-' : '+'} ${Math.abs(e)}j}\\). Donner \\(|\\underline z|\\) et \\(\\arg\\underline z\\) en degrés.</p>`,
+      items: [Nn('|\\underline z|', Math.hypot(a, b) / Math.hypot(c, e), ''), Nn('\\arg\\underline z', ar, '°', { tol: .01 })],
+      corr: `<p>Le module d'un quotient est le quotient des modules : \\(\\frac{\\sqrt{${a * a + b * b}}}{\\sqrt{${c * c + e * e}}} = ${fx(Math.hypot(a, b) / Math.hypot(c, e))}\\) ; l'argument est la différence des arguments : \\(${fx(Math.atan2(b, a) * DEG)}° - (${fx(Math.atan2(e, c) * DEG)}°) = ${fx(ar)}°\\) (ramené dans \\(]-180°, 180°]\\)). Inutile de multiplier par le conjugué.</p>` }; }
+  const K = g.pick([1, 2, 5, 10]), x = g.pick([0.5, 1, 2, 3, 10]);
+  return { title: 'Transmittance en un point', q: `<p>\\(\\underline H = \\dfrac{${K}}{1 + j\\,${String(x).replace('.', ',')}}\\). Donner \\(|\\underline H|\\), son gain en décibels et son argument en degrés.</p>`,
+    items: [Nn('|\\underline H|', K / Math.sqrt(1 + x * x), ''), Nn('G_{dB}', dB(K / Math.sqrt(1 + x * x)), 'dB', { tol: .03 }), Nn('\\arg\\underline H', -Math.atan(x) * DEG, '°', { tol: .01 })],
+    corr: `<p>\\(|\\underline H| = \\frac{${K}}{\\sqrt{1 + ${fx(x * x)}}} = ${fx(K / Math.sqrt(1 + x * x))}\\), \\(G_{dB} = 20\\log|\\underline H| = ${fx(dB(K / Math.sqrt(1 + x * x)))}\\ \\mathrm{dB}\\), \\(\\arg\\underline H = \\arg ${K} - \\arg(1 + j${fx(x)}) = -\\arctan(${fx(x)}) = ${fx(-Math.atan(x) * DEG)}°\\).</p>` };
+};
+
+/* ---------- 2. Impédances complexes ---------- */
+GEN.imped = (d, g) => {
+  const f = g.pick([50, 100, 500, 1000, 5000]), w = PI2 * f;
+  if (d === 0) { const isL = g.r() < .5, V = isL ? g.pick(LV) : g.pick(CV), Z = isL ? V * w : 1 / (V * w);
+    return { title: 'Impédance d\'une bobine ou d\'un condensateur', q: `<p>Calculer le module de l'impédance d'${isL ? 'une bobine \\(L = ' + eng(V, 'H') + '\\)' : 'un condensateur \\(C = ' + eng(V, 'F') + '\\)'} à \\(f = ${f}\\ \\mathrm{Hz}\\), et son déphasage tension/courant.</p>`,
+      items: [Nn('|\\underline Z|', Z, 'Ω'), Ch('\\(\\arg\\underline Z\\) :', [['p', '+90° (tension en avance)'], ['m', '−90° (tension en retard)'], ['0', '0°']], isL ? 'p' : 'm')],
+      corr: `<p>${isL ? '\\(\\underline Z_L = jL\\omega\\)' : '\\(\\underline Z_C = \\frac{1}{jC\\omega} = -\\frac{j}{C\\omega}\\)'} avec \\(\\omega = 2\\pi f = ${fx(w)}\\ \\mathrm{rad\\,s^{-1}}\\) : \\(|\\underline Z| = ${fx(Z)}\\ \\Omega\\). ${isL ? 'Imaginaire pur positif : +90°.' : 'Imaginaire pur négatif : −90°.'}</p>` }; }
+  const R = g.pick(RV), C = g.pick(CV);
+  if (d === 1) { const Zc = 1 / (C * w), Z = Math.hypot(R, Zc), ph = -Math.atan(Zc / R) * DEG;
+    return { title: 'Association série R, C', q: `<p>Une résistance \\(R = ${eng(R, 'Ω')}\\) en série avec un condensateur \\(C = ${eng(C, 'F')}\\), à \\(f = ${f}\\ \\mathrm{Hz}\\). Calculer le module et l'argument de l'impédance équivalente.</p>`,
+      items: [Nn('|\\underline Z|', Z, 'Ω'), Nn('\\arg\\underline Z', ph, '°', { tol: .01 })],
+      corr: `<p>En série, les impédances s'ajoutent : \\(\\underline Z = R - \\frac{j}{C\\omega}\\), avec \\(\\frac{1}{C\\omega} = ${fx(Zc)}\\ \\Omega\\). \\(|\\underline Z| = \\sqrt{R^2 + \\frac{1}{(C\\omega)^2}} = ${fx(Z)}\\ \\Omega\\), \\(\\arg\\underline Z = -\\arctan\\frac{1}{RC\\omega} = ${fx(ph)}°\\).</p>` }; }
+  return { title: 'Association parallèle R, C', q: '<p>Une résistance R est en parallèle avec un condensateur C. Exprimer le module de l\'impédance équivalente en fonction de \\(R\\), \\(C\\) et \\(\\omega\\) (<code>w</code>). Que devient-elle à très haute fréquence ?</p>',
+    items: [Ex('|\\underline Z|', ['R', 'C', 'w'], v => v.R / Math.sqrt(1 + (v.R * v.C * v.w) ** 2), '\\dfrac{R}{\\sqrt{1 + (RC\\omega)^2}}'), Ch('Quand \\(\\omega \\to \\infty\\) :', [['0', '\\(\\underline Z \\to 0\\) : C se comporte comme un fil'], ['r', '\\(\\underline Z \\to R\\)'], ['i', '\\(\\underline Z \\to \\infty\\)']], '0')],
+    corr: '<p>En parallèle, les admittances s\'ajoutent : \\(\\underline Y = \\frac1R + jC\\omega\\), d\'où \\(\\underline Z = \\frac{R}{1 + jRC\\omega}\\) et \\(|\\underline Z| = \\frac{R}{\\sqrt{1 + (RC\\omega)^2}}\\). En HF, le condensateur est un court-circuit ; en BF, un circuit ouvert (\\(\\underline Z \\to R\\)).</p>' };
+};
+
+/* ---------- 3. Régime sinusoïdal : signal de sortie ---------- */
+GEN.rps = (d, g) => {
+  const Ve = g.pick([1, 2, 5, 10]);
+  if (d === 0) { const a = g.pick([0.2, 0.5, 0.71, 2, 3]), ph = g.pick([-60, -45, -30, 30, 45, 90]);
+    return { title: 'Sortie d\'un système linéaire', q: `<p>Un système linéaire a, à la pulsation \\(\\omega\\), une transmittance \\(\\underline H(j\\omega) = ${String(a).replace('.', ',')}\\,e^{j\\,${ph}°}\\). L'entrée est \\(v_e(t) = ${Ve}\\cos(\\omega t)\\) (V). Donner l'amplitude et la phase à l'origine de \\(v_s(t)\\).</p>`,
+      items: [Nn('V_{s,max}', a * Ve, 'V'), Nn('\\varphi_s', ph, '°', { tol: .01 })],
+      corr: `<p>En régime permanent sinusoïdal, la sortie a la même pulsation : \\(\\underline V_s = \\underline H\\,\\underline V_e\\), donc amplitude \\(|\\underline H|V_e = ${fx(a * Ve)}\\ \\mathrm V\\) et phase \\(\\arg\\underline H = ${ph}°\\) : \\(v_s(t) = ${fx(a * Ve)}\\cos(\\omega t ${ph < 0 ? '-' : '+'} ${Math.abs(ph)}°)\\).</p>` }; }
+  const R = g.pick(RV), C = g.pick(CV), fc = 1 / (PI2 * R * C), f = fc * g.pick([0.5, 1, 2, 5]), x = f / fc, hp = d === 2;
+  const m = hp ? x / Math.sqrt(1 + x * x) : 1 / Math.sqrt(1 + x * x), ph = (hp ? 90 - Math.atan(x) * DEG : -Math.atan(x) * DEG);
+  return { title: hp ? 'Sortie d\'un filtre CR' : 'Sortie d\'un filtre RC', q: `<p>${hp ? 'Le condensateur est en série et la sortie est prise aux bornes de R.' : 'La sortie est prise aux bornes du condensateur.'} \\(R = ${eng(R, 'Ω')}\\), \\(C = ${eng(C, 'F')}\\), \\(v_e(t) = ${Ve}\\cos(2\\pi f t)\\) avec \\(f = ${fx(f)}\\ \\mathrm{Hz}\\). Donner l'amplitude de \\(v_s\\) et son déphasage par rapport à \\(v_e\\).</p>` + (hp ? fig1.ph() : fig1.pb()),
+    items: [Nn('V_{s,max}', m * Ve, 'V'), Nn('\\varphi', ph, '°', { tol: .01 })],
+    corr: `<p>Diviseur de tension : \\(\\underline H = ${hp ? '\\frac{R}{R + \\frac{1}{jC\\omega}} = \\frac{jRC\\omega}{1 + jRC\\omega}' : '\\frac{\\frac{1}{jC\\omega}}{R + \\frac{1}{jC\\omega}} = \\frac{1}{1 + jRC\\omega}'}\\). Ici \\(RC\\omega = f/f_c = ${fx(x)}\\) (\\(f_c = \\frac{1}{2\\pi RC} = ${fx(fc)}\\ \\mathrm{Hz}\\)) : \\(|\\underline H| = ${fx(m)}\\), amplitude \\(${fx(m * Ve)}\\ \\mathrm V\\) ; déphasage \\(${hp ? '90° - ' : '-'}\\arctan(${fx(x)}) = ${fx(ph)}°\\).</p>` };
+};
+
+/* ---------- 4. Décibels ---------- */
+GEN.db = (d, g) => {
+  if (d === 0) { const h = g.pick([0.5, 2, 10, 0.1, 1 / Math.SQRT2, 100, 0.01, 5]); return { title: 'Gain en décibels', q: `<p>Un filtre a, à une fréquence donnée, \\(|\\underline H| = ${h === 1 / Math.SQRT2 ? '\\frac{1}{\\sqrt2}' : String(h).replace('.', ',')}\\). Calculer son gain en dB.</p>`,
+    items: [Nn('G_{dB}', dB(h), 'dB', { tol: .02 })], corr: `<p>\\(G_{dB} = 20\\log_{10}|\\underline H| = ${fx(dB(h))}\\ \\mathrm{dB}\\). Repères : ×10 → +20 dB, ×2 → +6 dB, \\(\\frac{1}{\\sqrt2}\\) → −3 dB, ×0,1 → −20 dB.</p>` }; }
+  if (d === 1) { const G = g.pick([-40, -20, -6, 6, 20, 26, -3, 40]); return { title: 'Des décibels au rapport d\'amplitudes', q: `<p>Un amplificateur a un gain de \\(${G}\\ \\mathrm{dB}\\). Pour une entrée d'amplitude 0,5 V, quelle est l'amplitude de sortie ?</p>`,
+    items: [Nn('|\\underline H|', Math.pow(10, G / 20), ''), Nn('V_{s,max}', 0.5 * Math.pow(10, G / 20), 'V')], corr: `<p>\\(|\\underline H| = 10^{G_{dB}/20} = 10^{${fx(G / 20)}} = ${fx(Math.pow(10, G / 20))}\\), d'où \\(V_s = ${fx(0.5 * Math.pow(10, G / 20))}\\ \\mathrm V\\).</p>` }; }
+  const n = g.pick([1, 2, 3]), f1 = g.pick([20, 50, 100]), k = g.pick([2, 3]);
+  return { title: 'Pente et décades', q: `<p>Au-delà de sa fréquence de coupure, un filtre passe-bas d'ordre ${n} a une asymptote de pente \\(-${20 * n}\\ \\mathrm{dB/décade}\\). Combien de décades séparent ${f1} Hz et ${fx(f1 * Math.pow(10, k))} Hz ? De combien le gain asymptotique baisse-t-il entre ces deux fréquences ?</p>`,
+    items: [Nn('\\text{nombre de décades}', k, 'déc', { tol: 1e-6 }), Nn('\\Delta G', -20 * n * k, 'dB')],
+    corr: `<p>Une décade = un facteur 10 : \\(\\log_{10}\\frac{f_2}{f_1} = ${k}\\) décades. Baisse : \\(${20 * n} \\times ${k} = ${20 * n * k}\\ \\mathrm{dB}\\). En octaves (×2), une pente de −20 dB/déc vaut −6 dB/octave.</p>` };
+};
+
+/* ---------- 5. Premier ordre ---------- */
+GEN.ordre1 = (d, g) => {
+  const R = g.pick(RV), C = g.pick(CV), fc = 1 / (PI2 * R * C);
+  if (d === 0) return { title: 'Fréquence de coupure d\'un RC', q: `<p>Filtre RC (sortie aux bornes de C), \\(R = ${eng(R, 'Ω')}\\), \\(C = ${eng(C, 'F')}\\). Calculer la fréquence de coupure à −3 dB et nommer le type de filtre.</p>` + fig1.pb(),
+    items: [Nn('f_c', fc, 'Hz'), Ch('Type :', [['pb', 'passe-bas'], ['ph', 'passe-haut'], ['bd', 'passe-bande']], 'pb'), Nn('G_{dB}(f_c)', -10 * Math.log10(2), 'dB', { tol: .02 })],
+    corr: `<p>\\(\\underline H = \\frac{1}{1 + jRC\\omega} = \\frac{1}{1 + j\\omega/\\omega_c}\\), \\(\\omega_c = \\frac{1}{RC}\\), \\(f_c = \\frac{1}{2\\pi RC} = ${fx(fc)}\\ \\mathrm{Hz}\\). BF : \\(|\\underline H| \\to 1\\) ; HF : \\(\\to 0\\) : passe-bas. À \\(f_c\\) : \\(|\\underline H| = 1/\\sqrt2\\), soit −3 dB.</p>` };
+  if (d === 1) { const hp = g.r() < .5; return { title: 'Forme canonique du premier ordre', q: `<p>Filtre ${hp ? 'CR (C en série, sortie aux bornes de R)' : 'RC (sortie aux bornes de C)'}. Exprimer la pulsation de coupure \\(\\omega_c\\) et le module \\(|\\underline H(j\\omega)|\\) (\\(\\omega\\) s'écrit <code>w</code>).</p>` + (hp ? fig1.ph() : fig1.pb()),
+    items: [Ex('\\omega_c', ['R', 'C'], v => 1 / (v.R * v.C), '\\dfrac{1}{RC}'), hp ? Ex('|\\underline H|', ['R', 'C', 'w'], v => v.R * v.C * v.w / Math.sqrt(1 + (v.R * v.C * v.w) ** 2), '\\dfrac{RC\\omega}{\\sqrt{1 + (RC\\omega)^2}}') : Ex('|\\underline H|', ['R', 'C', 'w'], v => 1 / Math.sqrt(1 + (v.R * v.C * v.w) ** 2), '\\dfrac{1}{\\sqrt{1 + (RC\\omega)^2}}')],
+    corr: `<p>Diviseur de tension : \\(\\underline H = ${hp ? '\\frac{jRC\\omega}{1 + jRC\\omega} = \\frac{j\\omega/\\omega_c}{1 + j\\omega/\\omega_c}' : '\\frac{1}{1 + jRC\\omega} = \\frac{1}{1 + j\\omega/\\omega_c}'}\\) avec \\(\\omega_c = 1/(RC)\\). Forme canonique du cours : on identifie \\(\\omega_c\\) en mettant le dénominateur sous la forme \\(1 + j\\omega/\\omega_c\\).</p>` }; }
+  const k = g.pick([0.1, 10, 100, 2]), f = k * fc, G = -10 * Math.log10(1 + k * k), ph = -Math.atan(k) * DEG;
+  return { title: 'Gain et phase d\'un passe-bas', q: `<p>Filtre RC passe-bas, \\(R = ${eng(R, 'Ω')}\\), \\(C = ${eng(C, 'F')}\\). Calculer le gain en dB et la phase à \\(f = ${fx(f)}\\ \\mathrm{Hz}\\), puis comparer au diagramme asymptotique.</p>`,
+    items: [Nn('G_{dB}', G, 'dB', { tol: .02 }), Nn('\\varphi', ph, '°', { tol: .01 }), Nn('G_{dB}\\ \\text{asymptotique}', k > 1 ? -20 * Math.log10(k) : 0, 'dB', { tol: .02 })],
+    corr: `<p>\\(f_c = ${fx(fc)}\\ \\mathrm{Hz}\\), donc \\(x = f/f_c = ${fx(k)}\\). \\(G_{dB} = -10\\log(1 + x^2) = ${fx(G)}\\ \\mathrm{dB}\\), \\(\\varphi = -\\arctan x = ${fx(ph)}°\\). Asymptotes : 0 dB pour \\(f < f_c\\), \\(-20\\log x\\) au-delà (−20 dB/déc). L'écart maximal entre courbe réelle et asymptotes est de 3 dB, à \\(f_c\\).</p>` };
+};
+
+/* ---------- 6. Diagramme asymptotique ---------- */
+const F1 = [
+  ['\\dfrac{j\\omega}{\\omega_0}', 'der', '+20', '+90°', 'dérivateur'], ['1 + \\dfrac{j\\omega}{\\omega_0}', 'avp', '+20', '+90°', 'avance de phase'],
+  ['\\dfrac{1}{1 + \\dfrac{j\\omega}{\\omega_0}}', 'pb', '−20', '−90°', 'passe-bas'], ['\\dfrac{\\dfrac{j\\omega}{\\omega_0}}{1 + \\dfrac{j\\omega}{\\omega_0}}', 'ph', '0', '0°', 'passe-haut']];
+const F2 = [
+  ['\\dfrac{H_0}{1 + 2jm\\dfrac{\\omega}{\\omega_0} - \\dfrac{\\omega^2}{\\omega_0^2}}', 'pb', '−40', '−180°'], ['\\dfrac{-H_0\\dfrac{\\omega^2}{\\omega_0^2}}{1 + 2jm\\dfrac{\\omega}{\\omega_0} - \\dfrac{\\omega^2}{\\omega_0^2}}', 'ph', '0', '0°'],
+  ['\\dfrac{2jmH_0\\dfrac{\\omega}{\\omega_0}}{1 + 2jm\\dfrac{\\omega}{\\omega_0} - \\dfrac{\\omega^2}{\\omega_0^2}}', 'bd', '−20', '−90°']];
+const TYP = [['pb', 'passe-bas'], ['ph', 'passe-haut'], ['bd', 'passe-bande'], ['der', 'dérivateur'], ['avp', 'avance de phase (1 + jω/ω₀)']];
+const SLP = [['−40', '−40 dB/déc'], ['−20', '−20 dB/déc'], ['0', '0 dB/déc (palier)'], ['+20', '+20 dB/déc']];
+const PHS = [['−180°', '−180°'], ['−90°', '−90°'], ['0°', '0°'], ['+90°', '+90°']];
+GEN.asympt = (d, g) => {
+  if (d < 2) { const F = d === 0 ? g.pick(F1) : g.pick(F2), types = d === 0 ? TYP.filter(t => t[0] !== 'bd') : TYP.slice(0, 3);
+    return { title: d ? 'Asymptotes d\'un second ordre' : 'Transmittances élémentaires du premier ordre', q: `<p>\\(\\underline H(j\\omega) = ${F[0]}\\)${d ? ' (\\(H_0 > 0\\))' : ''}. Identifier la nature de la transmittance, la pente de l'asymptote haute fréquence et la phase quand \\(\\omega \\to \\infty\\).</p>`,
+      items: [Ch('Nature :', types, F[1]), Ch('Pente HF :', SLP, F[2]), Ch('Phase HF :', PHS, F[3])],
+      corr: `<p>On garde le terme dominant : en HF, \\(\\omega \\gg \\omega_0\\). ${d ? 'Le dénominateur se comporte comme \\(-\\omega^2/\\omega_0^2\\) (−40 dB/déc, −180°) ; on le divise par le numérateur.' : 'Chaque facteur \\(j\\omega/\\omega_0\\) apporte +20 dB/déc et +90°, au numérateur, et −20 dB/déc, −90° au dénominateur.'} Ici : ${esc(TYP.find(t => t[0] === F[1])[1])}, pente HF ${F[2]} dB/déc, phase HF ${F[3]}.</p>` }; }
+  const H0 = g.pick([2, 5, 10, 20, 50]), f1 = g.pick([10, 20, 50]), f2 = f1 * g.pick([100, 1000]);
+  return { title: 'Bode d\'un passe-bande à deux coupures', q: `<p>\\(\\underline H = H_0\\dfrac{j\\omega/\\omega_1}{(1 + j\\omega/\\omega_1)(1 + j\\omega/\\omega_2)}\\) avec \\(H_0 = ${H0}\\), \\(f_1 = ${f1}\\ \\mathrm{Hz}\\), \\(f_2 = ${fx(f2)}\\ \\mathrm{Hz}\\). Donner le gain du palier (dB), les pentes des asymptotes BF et HF, et la phase au milieu de la bande.</p>`,
+    items: [Nn('G_{palier}', dB(H0), 'dB', { tol: .02 }), Ch('Pente BF :', SLP, '+20'), Ch('Pente HF :', SLP, '−20'), Ch('Phase pour \\(f_1 \\ll f \\ll f_2\\) :', PHS, '0°')],
+    corr: `<p>On ajoute les diagrammes des facteurs (gains en dB et phases s'additionnent). BF : \\(\\underline H \\approx H_0\\,j\\omega/\\omega_1\\) (+20 dB/déc, +90°). Entre \\(f_1\\) et \\(f_2\\) : \\(\\underline H \\approx H_0\\), palier à \\(20\\log ${H0} = ${fx(dB(H0))}\\ \\mathrm{dB}\\), phase 0. HF : \\(\\underline H \\approx H_0\\,\\omega_2/(j\\omega)\\) (−20 dB/déc, −90°).</p>` };
+};
+
+/* ---------- 7. Second ordre : identification ---------- */
+GEN.ordre2 = (d, g) => {
+  if (d === 0) return { title: 'Forme canonique du second ordre (RLC)', q: '<p>Circuit R, L en série, sortie aux bornes de C. Montrer que \\(\\underline H = \\dfrac{1}{1 + jRC\\omega - LC\\omega^2}\\), puis identifier \\(\\omega_0\\) et \\(m\\) dans la forme \\(\\dfrac{1}{1 + 2jm\\frac{\\omega}{\\omega_0} - \\frac{\\omega^2}{\\omega_0^2}}\\).</p>' + fig1.rlc(),
+    items: [Ex('\\omega_0', ['L', 'C'], v => 1 / Math.sqrt(v.L * v.C), '\\dfrac{1}{\\sqrt{LC}}'), Ex('m', ['R', 'L', 'C'], v => v.R / 2 * Math.sqrt(v.C / v.L), '\\dfrac R2\\sqrt{\\dfrac CL}')],
+    corr: '<p>Diviseur de tension : \\(\\underline H = \\frac{1/(jC\\omega)}{R + jL\\omega + 1/(jC\\omega)} = \\frac{1}{1 + jRC\\omega - LC\\omega^2}\\). Identification : \\(\\frac{1}{\\omega_0^2} = LC\\), \\(\\frac{2m}{\\omega_0} = RC\\), d\'où \\(\\omega_0 = \\frac{1}{\\sqrt{LC}}\\) et \\(m = \\frac{RC\\omega_0}{2} = \\frac R2\\sqrt{\\frac CL}\\).</p>' };
+  const L = g.pick(LV), C = g.pick(CV), R = g.pick([20, 50, 100, 220, 470, 1000, 2200]), w0 = 1 / Math.sqrt(L * C), m = R / 2 * Math.sqrt(C / L);
+  if (d === 1) return { title: 'Paramètres d\'un RLC', q: `<p>RLC série, sortie aux bornes de C : \\(R = ${eng(R, 'Ω')}\\), \\(L = ${eng(L, 'H')}\\), \\(C = ${eng(C, 'F')}\\). Calculer \\(f_0\\) et \\(m\\).</p>` + fig1.rlc(),
+    items: [Nn('f_0', w0 / PI2, 'Hz'), Nn('m', m, '')], corr: `<p>\\(f_0 = \\frac{1}{2\\pi\\sqrt{LC}} = ${fx(w0 / PI2)}\\ \\mathrm{Hz}\\), \\(m = \\frac R2\\sqrt{\\frac CL} = ${fx(m)}\\).</p>` };
+  return { title: 'Résonance d\'un RLC', q: `<p>RLC série, sortie aux bornes de C : \\(R = ${eng(R, 'Ω')}\\), \\(L = ${eng(L, 'H')}\\), \\(C = ${eng(C, 'F')}\\). Calculer \\(m\\), le facteur de qualité \\(Q = \\frac{1}{2m}\\), et dire s'il y a résonance.</p>`,
+    items: [Nn('m', m, ''), Nn('Q', 1 / (2 * m), ''), Ch('Résonance (maximum de \\(|\\underline H|\\) pour \\(\\omega > 0\\)) ?', [['o', 'oui, car \\(m < 1/\\sqrt2\\)'], ['n', 'non, car \\(m \\geq 1/\\sqrt2\\)']], m < Math.SQRT1_2 ? 'o' : 'n')],
+    corr: `<p>\\(m = ${fx(m)}\\), \\(Q = ${fx(1 / (2 * m))}\\). \\(|\\underline H|^2 = \\frac{1}{(1 - x^2)^2 + 4m^2x^2}\\) a un maximum pour \\(x \\neq 0\\) si et seulement si \\(m < \\frac{1}{\\sqrt2} \\approx 0{,}707\\).</p>` };
+};
+
+/* ---------- 8. Résonance du passe-bas du second ordre ---------- */
+GEN.reson = (d, g) => {
+  const m = g.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5]);
+  if (d === 0) return { title: 'Gain à la pulsation propre', q: `<p>\\(\\underline H = \\dfrac{1}{1 + 2jm\\frac{\\omega}{\\omega_0} - \\frac{\\omega^2}{\\omega_0^2}}\\) avec \\(m = ${String(m).replace('.', ',')}\\). Calculer \\(|\\underline H(j\\omega_0)|\\), en valeur et en dB, et la phase en \\(\\omega_0\\).</p>`,
+    items: [Nn('|\\underline H(j\\omega_0)|', 1 / (2 * m), ''), Nn('G_{dB}(\\omega_0)', dB(1 / (2 * m)), 'dB', { tol: .02 }), Nn('\\varphi(\\omega_0)', -90, '°')],
+    corr: `<p>En \\(\\omega = \\omega_0\\), le terme réel s'annule : \\(\\underline H = \\frac{1}{2jm}\\), \\(|\\underline H| = \\frac{1}{2m} = Q = ${fx(1 / (2 * m))}\\) (\\(${fx(dB(1 / (2 * m)))}\\ \\mathrm{dB}\\)), phase −90° quel que soit m.</p>` };
+  const wr = Math.sqrt(1 - 2 * m * m), Hm = 1 / (2 * m * Math.sqrt(1 - m * m)), f0 = g.pick([500, 1000, 2000]);
+  if (d === 1) return { title: 'Pulsation de résonance', q: `<p>Même passe-bas, \\(m = ${String(m).replace('.', ',')}\\), \\(f_0 = ${f0}\\ \\mathrm{Hz}\\). Calculer la fréquence de résonance \\(f_r\\) et le gain maximal (en dB).</p>`,
+    items: [Nn('f_r', f0 * wr, 'Hz'), Nn('G_{max}', dB(Hm), 'dB', { tol: .02 })],
+    corr: `<p>On minimise \\(D(x) = (1 - x^2)^2 + 4m^2x^2\\) : \\(D'(x) = 0\\) pour \\(x_r^2 = 1 - 2m^2\\). \\(f_r = f_0\\sqrt{1 - 2m^2} = ${fx(f0 * wr)}\\ \\mathrm{Hz}\\), \\(|\\underline H|_{max} = \\frac{1}{2m\\sqrt{1 - m^2}} = ${fx(Hm)}\\) soit \\(${fx(dB(Hm))}\\ \\mathrm{dB}\\).</p>` };
+  return { title: 'Choisir l\'amortissement', q: '<p>Pour un passe-bas du second ordre \\(\\dfrac{1}{1 + 2jm\\frac{\\omega}{\\omega_0} - \\frac{\\omega^2}{\\omega_0^2}}\\) :</p>',
+    items: [Ch('La réponse la plus plate possible dans la bande passante (Butterworth) correspond à :', [['b', '\\(m = \\frac{1}{\\sqrt2} \\approx 0{,}707\\)'], ['1', '\\(m = 1\\)'], ['h', '\\(m = 0{,}5\\)']], 'b'), Nn('G_{dB}(\\omega_0)\\ \\text{pour } m = 1/\\sqrt2', -10 * Math.log10(2), 'dB', { tol: .02 }), Ch('Si m diminue, le pic de résonance :', [['u', 'augmente'], ['d', 'diminue']], 'u')],
+    corr: '<p>Pour \\(m = 1/\\sqrt2\\) : \\(|\\underline H|^2 = \\frac{1}{1 + x^4}\\), aucune bosse, et −3 dB exactement en \\(\\omega_0\\) : \\(\\omega_0\\) est alors la pulsation de coupure. Plus m est petit, plus le pic \\(\\frac{1}{2m\\sqrt{1 - m^2}}\\) est haut et étroit.</p>' };
+};
+
+/* ---------- 9. Passe-bande ---------- */
+GEN.bande = (d, g) => {
+  if (d === 0) return { title: 'RLC passe-bande', q: '<p>L et C en série, sortie aux bornes de R. Écrire \\(\\underline H\\) sous la forme \\(\\dfrac{1}{1 + jQ\\left(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega}\\right)}\\) et exprimer \\(Q\\) et la bande passante \\(\\Delta\\omega\\).</p>' + fig1.bp(),
+    items: [Ex('Q', ['R', 'L', 'C'], v => Math.sqrt(v.L / v.C) / v.R, '\\dfrac1R\\sqrt{\\dfrac LC}'), Ex('\\Delta\\omega', ['R', 'L'], v => v.R / v.L, '\\dfrac RL')],
+    corr: '<p>\\(\\underline H = \\frac{R}{R + j(L\\omega - \\frac{1}{C\\omega})} = \\frac{1}{1 + j\\frac{L\\omega_0}{R}\\left(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega}\\right)}\\) avec \\(\\omega_0 = \\frac{1}{\\sqrt{LC}}\\) : \\(Q = \\frac{L\\omega_0}{R} = \\frac1R\\sqrt{\\frac LC}\\). Bande passante à −3 dB : \\(\\Delta\\omega = \\frac{\\omega_0}{Q} = \\frac RL\\).</p>' };
+  const L = g.pick(LV), C = g.pick(CV), R = g.pick([10, 22, 47, 100, 220]), w0 = 1 / Math.sqrt(L * C), Q = Math.sqrt(L / C) / R;
+  if (d === 1) return { title: 'Bande passante d\'un RLC', q: `<p>Passe-bande RLC (sortie aux bornes de R) : \\(R = ${eng(R, 'Ω')}\\), \\(L = ${eng(L, 'H')}\\), \\(C = ${eng(C, 'F')}\\). Calculer \\(f_0\\), \\(Q\\) et la bande passante \\(\\Delta f\\).</p>` + fig1.bp(),
+    items: [Nn('f_0', w0 / PI2, 'Hz'), Nn('Q', Q, ''), Nn('\\Delta f', R / (PI2 * L), 'Hz')], corr: `<p>\\(f_0 = ${fx(w0 / PI2)}\\ \\mathrm{Hz}\\), \\(Q = ${fx(Q)}\\), \\(\\Delta f = \\frac{R}{2\\pi L} = \\frac{f_0}{Q} = ${fx(R / (PI2 * L))}\\ \\mathrm{Hz}\\).</p>` };
+  const k = g.pick([2, 0.5, 3]), x = k - 1 / k, H = 1 / Math.sqrt(1 + Q * Q * x * x);
+  return { title: 'Atténuation hors de la bande', q: `<p>Même passe-bande avec \\(Q = ${fx(Q)}\\). Calculer le gain (dB) et la phase à \\(f = ${String(k).replace('.', ',')}\\,f_0\\).</p>`,
+    items: [Nn('G_{dB}', dB(H), 'dB', { tol: .02 }), Nn('\\varphi', -Math.atan(Q * x) * DEG, '°', { tol: .01 })],
+    corr: `<p>\\(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega} = ${fx(x)}\\) : \\(|\\underline H| = \\frac{1}{\\sqrt{1 + Q^2(${fx(x)})^2}} = ${fx(H)}\\) (\\(${fx(dB(H))}\\ \\mathrm{dB}\\)), \\(\\varphi = -\\arctan(Q \\times ${fx(x)}) = ${fx(-Math.atan(Q * x) * DEG)}°\\).</p>` };
+};
+
+/* ---------- 10. Montages à AOP ---------- */
+GEN.aop = (d, g) => {
+  const R1 = g.pick(RV), R2 = g.pick(RV.filter(r => r !== R1)), C = g.pick(CV);
+  if (d === 0) return { title: 'Amplificateur inverseur', q: `<p>AOP idéal en régime linéaire, \\(R_1 = ${eng(R1, 'Ω')}\\) en entrée, \\(R_2 = ${eng(R2, 'Ω')}\\) en contre-réaction. Calculer \\(\\underline H = \\underline V_s/\\underline V_e\\) et son gain en dB.</p>` + figInv(['R', 'R₁'], ['R', 'R₂']),
+    items: [Nn('\\underline H', -R2 / R1, ''), Nn('G_{dB}', dB(R2 / R1), 'dB', { tol: .02 })],
+    corr: `<p>AOP idéal : \\(i_+ = i_- = 0\\), et \\(V_+ = V_-\\) en régime linéaire, donc \\(V_- = 0\\). Millman en \\(V_-\\) : \\(\\frac{V_e/R_1 + V_s/R_2}{1/R_1 + 1/R_2} = 0\\), d'où \\(\\underline H = -\\frac{R_2}{R_1} = ${fx(-R2 / R1)}\\) (\\(${fx(dB(R2 / R1))}\\ \\mathrm{dB}\\)). Plus généralement : \\(\\underline H = -\\underline Z_2/\\underline Z_1\\).</p>` };
+  if (d === 1) { const fc = 1 / (PI2 * R2 * C); return { title: 'Passe-bas actif du premier ordre', q: `<p>Montage inverseur avec \\(\\underline Z_1 = R_1\\) et \\(\\underline Z_2 = R_2 \\parallel C\\) : \\(R_1 = ${eng(R1, 'Ω')}\\), \\(R_2 = ${eng(R2, 'Ω')}\\), \\(C = ${eng(C, 'F')}\\). Donner le gain statique \\(H_0\\) (signe compris), la fréquence de coupure et le type de filtre.</p>` + figInv(['R', 'R₁'], ['R', 'R₂'], 'C'),
+    items: [Nn('H_0', -R2 / R1, ''), Nn('f_c', fc, 'Hz'), Ch('Type :', [['pb', 'passe-bas'], ['ph', 'passe-haut']], 'pb')],
+    corr: `<p>\\(\\underline Z_2 = \\frac{R_2}{1 + jR_2C\\omega}\\), donc \\(\\underline H = -\\frac{\\underline Z_2}{R_1} = \\frac{-R_2/R_1}{1 + jR_2C\\omega}\\) : \\(H_0 = ${fx(-R2 / R1)}\\), \\(f_c = \\frac{1}{2\\pi R_2C} = ${fx(fc)}\\ \\mathrm{Hz}\\). Contrairement au RC passif, la sortie peut être chargée sans changer \\(\\underline H\\) et le gain peut dépasser 1.</p>` }; }
+  return { title: 'Passe-haut actif du premier ordre', q: '<p>Montage inverseur avec \\(\\underline Z_1 = R_1\\) en série avec \\(C_1\\), et \\(\\underline Z_2 = R_2\\). Exprimer la pulsation de coupure et le module du gain en haute fréquence.</p>' + figInv([['R', 'R₁'], ['C', 'C₁']], ['R', 'R₂']),
+    items: [Ex('\\omega_c', ['R1', 'C1'], v => 1 / (v.R1 * v.C1), '\\dfrac{1}{R_1C_1}'), Ex('|\\underline H|_{HF}', ['R1', 'R2'], v => v.R2 / v.R1, '\\dfrac{R_2}{R_1}')],
+    corr: '<p>\\(\\underline Z_1 = R_1 + \\frac{1}{jC_1\\omega} = \\frac{1 + jR_1C_1\\omega}{jC_1\\omega}\\), \\(\\underline H = -\\frac{R_2}{\\underline Z_1} = -\\frac{jR_2C_1\\omega}{1 + jR_1C_1\\omega} = -\\frac{R_2}{R_1}\\cdot\\frac{j\\omega/\\omega_c}{1 + j\\omega/\\omega_c}\\) avec \\(\\omega_c = \\frac{1}{R_1C_1}\\). HF : \\(|\\underline H| \\to R_2/R_1\\).</p>' };
+};
+
+/* ---------- 11. Cellules actives du second ordre ---------- */
+GEN.sallen = (d, g) => {
+  const T = '\\underline H = \\dfrac{1}{1 + 2jRC_2\\omega + (j\\omega)^2R^2C_1C_2}';
+  if (d === 0) return { title: 'Cellule de Sallen-Key', q: `<p>La cellule de Sallen-Key passe-bas à gain unité ci-dessous a pour transmittance \\(${T}\\). Identifier \\(\\omega_0\\) et \\(m\\).</p>` + figSK(),
+    items: [Ex('\\omega_0', ['R', 'C1', 'C2'], v => 1 / (v.R * Math.sqrt(v.C1 * v.C2)), '\\dfrac{1}{R\\sqrt{C_1C_2}}'), Ex('m', ['C1', 'C2'], v => Math.sqrt(v.C2 / v.C1), '\\sqrt{\\dfrac{C_2}{C_1}}')],
+    corr: '<p>Identification avec \\(\\frac{1}{1 + 2jm\\frac{\\omega}{\\omega_0} + \\frac{(j\\omega)^2}{\\omega_0^2}}\\) : \\(\\frac{1}{\\omega_0^2} = R^2C_1C_2\\) et \\(\\frac{2m}{\\omega_0} = 2RC_2\\), d\'où \\(m = RC_2\\omega_0 = \\sqrt{C_2/C_1}\\). \\(C_1\\) (contre-réaction) règle l\'amortissement.</p>' };
+  if (d === 1) { const R = g.pick(RV), C2 = g.pick(CV), C1 = C2 * g.pick([2, 4, 10]), w0 = 1 / (R * Math.sqrt(C1 * C2));
+    return { title: 'Sallen-Key : valeurs numériques', q: `<p>Cellule de Sallen-Key passe-bas, \\(${T}\\), avec \\(R = ${eng(R, 'Ω')}\\), \\(C_1 = ${eng(C1, 'F')}\\), \\(C_2 = ${eng(C2, 'F')}\\). Calculer \\(f_0\\) et \\(m\\).</p>` + figSK(),
+      items: [Nn('f_0', w0 / PI2, 'Hz'), Nn('m', Math.sqrt(C2 / C1), '')], corr: `<p>\\(f_0 = \\frac{1}{2\\pi R\\sqrt{C_1C_2}} = ${fx(w0 / PI2)}\\ \\mathrm{Hz}\\), \\(m = \\sqrt{C_2/C_1} = ${fx(Math.sqrt(C2 / C1))}\\).</p>` }; }
+  const f0 = g.pick([500, 1000, 2000, 3000]), C2 = g.pick([10e-9, 22e-9, 47e-9]), mm = g.pick([Math.SQRT1_2, 0.5]), C1 = C2 / (mm * mm), R = 1 / (PI2 * f0 * Math.sqrt(C1 * C2));
+  return { title: 'Dimensionner une cellule', q: `<p>On veut une cellule de Sallen-Key passe-bas (\\(${T}\\)) de fréquence propre \\(f_0 = ${f0}\\ \\mathrm{Hz}\\) et d'amortissement \\(m = ${mm === 0.5 ? '0{,}5' : '\\frac{1}{\\sqrt2}'}\\), avec \\(C_2 = ${eng(C2, 'F')}\\). Calculer \\(C_1\\) puis \\(R\\).</p>`,
+    items: [Nn('C_1', C1, 'F'), Nn('R', R, 'Ω')], corr: `<p>\\(m = \\sqrt{C_2/C_1}\\) donne \\(C_1 = C_2/m^2 = ${eng(C1, 'F')}\\). Puis \\(R = \\frac{1}{2\\pi f_0\\sqrt{C_1C_2}} = ${eng(R, 'Ω')}\\) ; en pratique on prend la valeur normalisée la plus proche.</p>` };
+};
+
+/* ---------- 12. Gabarit et ordre d'un Butterworth ---------- */
+const nBut = (Amax, Amin, k) => Math.log10((Math.pow(10, Amin / 10) - 1) / (Math.pow(10, Amax / 10) - 1)) / (2 * Math.log10(1 / k));
+GEN.gabarit = (d, g) => {
+  const Amax = g.pick([1, 3]), Amin = g.pick([20, 30, 40]), fc = g.pick([1000, 2000, 5000]), fa = fc * g.pick([1.8, 2, 3, 4]);
+  if (d === 0) return { title: 'Lire un gabarit', q: `<p>Gabarit d'affaiblissement : \\(A \\le ${Amax}\\ \\mathrm{dB}\\) pour \\(f \\le f_c = ${fx(fc)}\\ \\mathrm{Hz}\\), \\(A \\ge ${Amin}\\ \\mathrm{dB}\\) pour \\(f \\ge f_a = ${fx(fa)}\\ \\mathrm{Hz}\\).</p>` + figGab(Amax, Amin, fc, fa),
+    items: [Ch('Type de filtre :', [['pb', 'passe-bas'], ['ph', 'passe-haut'], ['bd', 'passe-bande']], 'pb'), Nn('\\text{sélectivité } k = f_c/f_a', fc / fa, ''), Ch('Plus \\(k\\) est proche de 1 :', [['u', 'plus l\'ordre nécessaire est grand'], ['d', 'plus l\'ordre nécessaire est petit']], 'u')],
+    corr: '<p>Bande passante (affaiblissement faible) aux basses fréquences, bande atténuée au-delà de \\(f_a\\) : passe-bas. La zone de transition entre \\(f_c\\) et \\(f_a\\) est d\'autant plus étroite que \\(k\\) est proche de 1, ce qui demande une pente plus raide, donc un ordre plus élevé.</p>' };
+  const n = nBut(Amax, Amin, fc / fa), N = Math.ceil(n - 1e-9);
+  if (d === 1) return { title: 'Ordre d\'un filtre de Butterworth', q: `<p>Gabarit passe-bas : \\(A_{max} = ${Amax}\\ \\mathrm{dB}\\) jusqu'à \\(f_c = ${fx(fc)}\\ \\mathrm{Hz}\\), \\(A_{min} = ${Amin}\\ \\mathrm{dB}\\) dès \\(f_a = ${fx(fa)}\\ \\mathrm{Hz}\\). Avec une approximation de Butterworth (\\(A(f) = 10\\log\\left[1 + \\varepsilon^2(f/f_c)^{2n}\\right]\\)), quel est l'ordre minimal ?</p>`,
+    items: [Nn('n', N, '', { tol: 1e-6 })], corr: `<p>\\(\\varepsilon^2 = 10^{A_{max}/10} - 1 = ${fx(Math.pow(10, Amax / 10) - 1)}\\). Il faut \\(10\\log\\left[1 + \\varepsilon^2(f_a/f_c)^{2n}\\right] \\ge A_{min}\\), soit \\(n \\ge \\frac{\\log\\frac{10^{A_{min}/10} - 1}{10^{A_{max}/10} - 1}}{2\\log(f_a/f_c)} = ${fx(n)}\\). On prend l'entier supérieur : \\(n = ${N}\\).</p>` };
+  const nn = g.pick([2, 3, 4, 5]), cells = Math.floor(nn / 2), mmin = Math.sin(Math.PI / (2 * nn));
+  return { title: 'Cellules d\'un Butterworth', q: `<p>On réalise un filtre de Butterworth d'ordre ${nn} en cascade de cellules du second ordre${nn % 2 ? ' et d\'une cellule du premier ordre' : ''}. Les amortissements des cellules du second ordre sont \\(m_k = \\sin\\frac{(2k - 1)\\pi}{2n}\\). Combien de cellules du second ordre faut-il, et quel est le plus petit amortissement ?</p>`,
+    items: [Nn('\\text{cellules du 2nd ordre}', cells, '', { tol: 1e-6 }), Nn('m_{min}', mmin, '')],
+    corr: `<p>Ordre ${nn} = ${cells} × 2${nn % 2 ? ' + 1' : ''} : ${cells} cellule${cells > 1 ? 's' : ''} du second ordre. \\(m_1 = \\sin\\frac{\\pi}{${2 * nn}} = ${fx(mmin)}\\)${cells > 1 ? `, \\(m_2 = \\sin\\frac{3\\pi}{${2 * nn}} = ${fx(Math.sin(3 * Math.PI / (2 * nn)))}\\)` : ''}. Toutes les cellules ont la même \\(f_0 = f_c\\) (Butterworth à −3 dB en \\(f_c\\)) ; on place en général la cellule la moins amortie en dernier.</p>` };
+};
+
+/* =====================================================================
+   VÉRIFICATION
+   ===================================================================== */
+function check(it, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (it.type === 'choice') return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' };
+  if (it.type === 'expr') { const r = checkExpr(raw, it); if (r.st === 'sign') return { st: 'bad', msg: 'au signe près : vérifie l\'orientation.' }; return r; }
+  const q = parseNum(raw, it.unit);
+  if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
+  const tol = Math.max((it.tol || 0.02) * Math.abs(it.val), 1e-9);
+  if (Math.abs(q.v - it.val) <= tol) return { st: 'ok' };
+  if (Math.abs(q.v + it.val) <= tol) return { st: 'bad', msg: 'attention au signe.' };
+  const ratio = q.v / it.val;
+  if (it.val && [1e3, 1e-3, 1e2, 1e-2, 1e6, 1e-6].some(f => Math.abs(ratio / f - 1) < 0.02)) return { st: 'bad', msg: 'bon nombre, mauvaise puissance de 10 : vérifie les unités.' };
+  return { st: 'bad' };
+}
+const fbHTML = r => PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+function itemHTML(it, id, val) {
+  if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
+  const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
+  if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="valeur" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+}
+const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
+function preview(inp) {
+  const pv = $(`[data-pv="${inp.dataset.id}"]`); if (!pv) return;
+  const it = findItem(inp.dataset.id); if (!it) return;
+  if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+  const P = parseF(inp.value, it.vars, false);
+  pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
+}
+const HELP = '<p class="fine" style="margin-top:12px">Formules : tape par exemple <code>2*R*C</code>, <code>1/sqrt(1 + (w/w0)^2)</code>. Fonctions <code>sqrt</code>, <code>sin</code>, <code>cos</code>, <code>exp</code>, <code>ln</code>, <code>pi</code>. Valeurs : virgule ou point, puissances de 10 en <code>4,2e-3</code> ; l\'unité est facultative (une autre unité de la même grandeur est acceptée, comme kJ/mol au lieu de J/mol). Variables : \\(\\omega\\) s\'écrit <code>w</code>, \\(\\omega_0\\) <code>w0</code>.</p>';
+
+
+/* =====================================================================
+   COMPÉTENCES ET PROGRESSION
+   ===================================================================== */
+const CH = ['Complexes et régime sinusoïdal', 'Bode et premier ordre', 'Second ordre', 'Filtres actifs et synthèse'];
+const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, esc }) : {};
+const SK = [
+  { id: 'cplx', ch: 0, name: 'Module et argument', fiche: 0 },
+  { id: 'imped', ch: 0, name: 'Impédances complexes', fiche: 0 },
+  { id: 'rps', ch: 0, name: 'Signal de sortie en sinusoïdal', fiche: 1 },
+  { id: 'db', ch: 1, name: 'Décibels et décades', fiche: 1 },
+  { id: 'ordre1', ch: 1, name: 'Filtres du premier ordre', fiche: 2 },
+  { id: 'asympt', ch: 1, name: 'Diagramme asymptotique', fiche: 2 },
+  { id: 'ordre2', ch: 2, name: 'Forme canonique du second ordre', fiche: 3 },
+  { id: 'reson', ch: 2, name: 'Résonance', fiche: 3 },
+  { id: 'bande', ch: 2, name: 'Passe-bande, facteur de qualité', fiche: 3 },
+  { id: 'aop', ch: 3, name: 'Montages à AOP, filtres actifs', fiche: 4 },
+  { id: 'sallen', ch: 3, name: 'Cellules de Sallen-Key', fiche: 4 },
+  { id: 'gabarit', ch: 3, name: 'Gabarit, ordre d\'un Butterworth', fiche: 5 }
+];
+
+let CUR = null, EXAM = null;
+function findItem(id) {
+  if (CUR && CUR.ex) { const it = CUR.ex.items.find(x => x.id === id); if (it) return it; }
+  if (EXAM && EXAM.exs) for (const ex of EXAM.exs) for (const p of ex.parts) { const it = p.items.find(x => x.id === id); if (it) return it; }
+  return null;
+}
+function exHTML(ex) {
+  return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>${ex.fig || ''}
+    <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
+    ${ex.items.some(it => it.type === 'expr') ? HELP : ''}
+    <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
+    <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details></article>`;
+}
+function renderEx() {
+  const host = $('#exHost'); if (!host || !CUR) return;
+  if (E.lessonGate(host)) return;
+  const k = CUR.k, s = skS(pst(), k.id);
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+    + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
+    + exHTML(CUR.ex);
+  mathIn(host);
+  CUR.ex.items.forEach(it => { if (it.id in CUR.first) { const fb = $(`.it[data-id="${it.id}"] .fb`, host); if (fb) fb.innerHTML = fbHTML(check(it, valOf(host, it.id))); } });
+  $$('input[data-expr]', host).forEach(preview);
+  E.decorateEx(host);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function checkCur() {
+  if (!CUR || CUR.done) return;
+  const host = $('#exHost');
+  CUR.ex.items.forEach(it => {
+    const r = check(it, valOf(host, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, host);
+    if (fb) fb.innerHTML = fbHTML(r);
+    if (r.st !== 'empty' && r.st !== 'err' && !(it.id in CUR.first)) CUR.first[it.id] = r.st === 'ok' && !CUR.peek ? E.credit() : 0;
+  });
+  saveCur();
+  if (CUR.ex.items.every(it => it.id in CUR.first)) finish(CUR.ex.items.reduce((a, it) => a + CUR.first[it.id], 0) / CUR.ex.items.length);
+}
+
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+let VIEW = 'home';
+function nextCC() { return SiteSubjects.cc('el3'); }
+function vHome() {
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, cc = nextCC();
+  const days = cc ? Math.round((new Date(new Date(cc).toDateString()) - new Date(new Date().toDateString())) / 864e5) : null;
+  const when = cc ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc) : 'date à confirmer';
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">ELECa-S3 · Analyse des systèmes et filtrage · E. Pottier, F. Colombel</p><h1>Réussir le CC d'électronique</h1>
+    <p class="lede">Le CC dure <b>1 h</b>. Le cours de M. Pottier suit un fil : nombres complexes, régime sinusoïdal, <b>diagrammes de Bode</b>, transmittances du <b>premier</b> et du <b>second ordre</b>, puis l'analyse et la <b>synthèse de filtres actifs</b> (Sallen-Key, Rauch, Butterworth).</p></div>
+    <section class="card"><div class="count"><b>${days == null ? 'À confirmer' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC d'électronique : ${esc(when)}</span></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, avec le schéma de chaque montage. La progression s'adapte à tes résultats.</p>
+        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
+      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">Trois parties notées sur 20 : transmittance et Bode (7 pts), second ordre (6 pts), filtre actif (7 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
+    </div>
+    <section class="card"><h2>Pas d'annale</h2><p class="sub">Aucun sujet des années précédentes dans les documents du cours : le sujet blanc suit le plan du cours et ses deux exemples de réalisation (Butterworth passe-bas à 2 kHz, Sallen-Key).</p></section>`;
+  mathIn(app);
+}
+let FREE = { id: 'cplx', d: 0 };
+function vExos() {
+  app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Les composants changent à chaque fois.</p></div>
+    <section class="card"><div class="seg">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div></section>
+    <div id="exHost" style="display:grid;gap:16px"></div>`;
+  startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+}
+const FICHES = [
+  ['1. Complexes et impédances', 'partie I', `<ul><li>\\(\\underline z = a + jb = \\rho e^{j\\theta}\\), \\(\\rho = \\sqrt{a^2 + b^2}\\), \\(\\tan\\theta = b/a\\) (attention au quadrant si \\(a < 0\\)).</li><li>Produit : modules multipliés, arguments ajoutés. Quotient : modules divisés, arguments soustraits.</li><li>Euler : \\(e^{j\\theta} = \\cos\\theta + j\\sin\\theta\\).</li><li>Impédances : \\(\\underline Z_R = R\\), \\(\\underline Z_L = jL\\omega\\), \\(\\underline Z_C = \\frac{1}{jC\\omega}\\). Série : on additionne les impédances ; parallèle : les admittances.</li><li>BF : C ouvert, L fil. HF : C fil, L ouverte.</li></ul>`],
+  ['2. Régime sinusoïdal et transmittance', 'partie II.1–II.3', `<ul><li>\\(x(t) = A\\cos(\\omega t + \\varphi) = \\Re(\\underline X e^{j\\omega t})\\) ; dériver revient à multiplier par \\(j\\omega\\).</li><li>Transmittance \\(\\underline H(j\\omega) = \\frac{\\underline Y}{\\underline X}\\) : sortie de même pulsation, amplitude \\(|\\underline H|\\) fois celle d'entrée, déphasée de \\(\\arg\\underline H\\).</li><li>Gain : \\(G_{dB} = 20\\log|\\underline H|\\). ×10 : +20 dB ; ×2 : +6 dB ; \\(1/\\sqrt2\\) : −3 dB.</li><li>Bode : gain en dB et phase en fonction de \\(\\log\\omega\\). Une décade = facteur 10.</li><li>Pour un produit de facteurs, gains (dB) et phases s'additionnent.</li></ul>`],
+  ['3. Premier ordre', 'partie II.4', `<ul><li>Quatre formes : \\(\\frac{j\\omega}{\\omega_0}\\) (+20 dB/déc, +90°), \\(1 + \\frac{j\\omega}{\\omega_0}\\), \\(\\frac{1}{1 + j\\omega/\\omega_0}\\) (passe-bas), \\(\\frac{j\\omega/\\omega_0}{1 + j\\omega/\\omega_0}\\) (passe-haut).</li><li>RC (sortie sur C) : passe-bas, \\(\\omega_c = \\frac{1}{RC}\\), \\(f_c = \\frac{1}{2\\pi RC}\\). CR (sortie sur R) : passe-haut.</li><li>Passe-bas : asymptotes 0 dB puis −20 dB/déc, cassure en \\(\\omega_c\\) ; à \\(\\omega_c\\) : −3 dB et −45°.</li></ul>
+    <div class="box warn"><h5>Pièges</h5>\\(f_c\\) et \\(\\omega_c\\) diffèrent d'un facteur \\(2\\pi\\) · un passe-bas RC passif n'a plus la même transmittance si on charge la sortie.</div>`],
+  ['4. Second ordre', 'partie II.5', `<ul><li>Forme canonique : \\(\\underline H = \\frac{H_0}{1 + 2jm\\frac{\\omega}{\\omega_0} - \\frac{\\omega^2}{\\omega_0^2}}\\) ; \\(m\\) amortissement, \\(Q = \\frac{1}{2m}\\).</li><li>RLC série, sortie sur C : \\(\\omega_0 = \\frac{1}{\\sqrt{LC}}\\), \\(m = \\frac R2\\sqrt{\\frac CL}\\).</li><li>Passe-bas : en \\(\\omega_0\\), \\(|\\underline H| = \\frac{H_0}{2m}\\), phase −90°. Résonance si \\(m < \\frac{1}{\\sqrt2}\\) : \\(\\omega_r = \\omega_0\\sqrt{1 - 2m^2}\\), \\(|\\underline H|_{max} = \\frac{H_0}{2m\\sqrt{1 - m^2}}\\). Asymptote HF : −40 dB/déc, phase −180°.</li><li>Passe-bande (RLC, sortie sur R) : \\(\\frac{1}{1 + jQ(\\frac{\\omega}{\\omega_0} - \\frac{\\omega_0}{\\omega})}\\), \\(Q = \\frac1R\\sqrt{\\frac LC}\\), bande passante \\(\\Delta\\omega = \\frac{\\omega_0}{Q} = \\frac RL\\).</li></ul>`],
+  ['5. Filtres actifs', 'partie III.2', `<ul><li>AOP idéal : \\(i_+ = i_- = 0\\) ; en régime linéaire (contre-réaction sur l'entrée −), \\(V_+ = V_-\\).</li><li>Inverseur : \\(\\underline H = -\\frac{\\underline Z_2}{\\underline Z_1}\\). \\(\\underline Z_2 = R_2 \\parallel C\\) : passe-bas \\(\\frac{-R_2/R_1}{1 + jR_2C\\omega}\\). \\(\\underline Z_1 = R_1 + C_1\\) : passe-haut.</li><li>Sallen-Key passe-bas à gain unité (R, R, \\(C_1\\) vers la sortie, \\(C_2\\) vers la masse) : \\(\\omega_0 = \\frac{1}{R\\sqrt{C_1C_2}}\\), \\(m = \\sqrt{C_2/C_1}\\).</li><li>Rauch (structure à contre-réaction multiple) : \\(\\underline H = \\frac{-Y_1Y_3}{Y_5(Y_1 + Y_2 + Y_3 + Y_4) + Y_3Y_4}\\) ; passe-bas avec \\(Y_1, Y_3, Y_4\\) résistances, \\(Y_2, Y_5\\) condensateurs.</li><li>Intérêt de l'actif : gain possible, impédance de sortie nulle (cascade sans interaction), pas de bobine.</li></ul>`],
+  ['6. Synthèse d\'un filtre', 'partie III.3 et IV', `<ul><li>Cahier des charges = <b>gabarit</b> : \\(A_{max}\\) dans la bande passante (jusqu'à \\(f_c\\)), \\(A_{min}\\) dans la bande atténuée (dès \\(f_a\\)). Sélectivité \\(k = f_c/f_a\\) (passe-bas).</li><li>Approximations : <b>Butterworth</b> (réponse plate), Tchebychev (ondulation dans la bande, transition plus raide), Cauer (ondulations des deux côtés).</li><li>Ordre de Butterworth : \\(n \\ge \\frac{\\log\\frac{10^{A_{min}/10} - 1}{10^{A_{max}/10} - 1}}{2\\log(1/k)}\\), arrondi à l'entier supérieur.</li><li>Réalisation : cascade de cellules du second ordre (+ un premier ordre si n impair) ; Butterworth : \\(m_k = \\sin\\frac{(2k - 1)\\pi}{2n}\\).</li><li>Méthode : gabarit → normalisation → ordre → transmittance → cellules → dimensionnement (valeurs normalisées).</li></ul>
+    <div class="box key"><h5>Exemple du cours</h5>\\(A_{max} = 3\\ \\mathrm{dB}\\), \\(A_{min} = 20\\ \\mathrm{dB}\\), \\(f_c = 2\\ \\mathrm{kHz}\\), \\(f_a = 3{,}6\\ \\mathrm{kHz}\\), réponse plate : \\(n = 4\\) (3,91 arrondi), deux cellules de Sallen-Key.</div>`]
+];
+function vCours(open) {
+  app.innerHTML = `<div><p class="eyebrow">Électronique S3 · CUPGE2</p><h1>Le cours utile</h1><p class="lede">Le cours de M. Pottier condensé en 6 fiches, des nombres complexes à la synthèse d'un filtre.</p></div>
+    ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
+    ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
+  mathIn(app);
+  if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+const DUR = 3600;
+const EXAM_PLAN = [['Partie 1 · Transmittance et diagramme de Bode', [['ordre1', 1], ['asympt', 1]], 7], ['Partie 2 · Second ordre', [['ordre2', 1], ['reson', 1]], 6], ['Partie 3 · Filtre actif', [['aop', 1], ['gabarit', 1]], 7]];
+const ANN = [];
+
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function vBlanc() {
+  const E = ls.get(EK, null);
+  if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
+  if (EXAM) return renderExam();
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Le CC dure 1 h : une transmittance à établir, son diagramme de Bode et un filtre actif à dimensionner. Formules et valeurs numériques.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h)</button>${weakButton()}<span class="fine">Au CC, aucun document : garde l'onglet Cours fermé.</span></div></section>
+    ${annCard()}
+    <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+}
+function renderExam() {
+  if (EXAM.ann) return annRender();   // vrai CC retapé (core.js)
+  EXAM.exs = examExos(EXAM.seed);
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : ''}Sujet blanc d'électronique</p><h1>CC · 1 h</h1></div>`
+    + EXAM.exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3><div class="q">${p.q}</div>${p.fig || ''}<div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}${p.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+    + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
+      : `<section class="card">${HELP}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
+  mathIn(app);
+  $$('input[data-expr]', app).forEach(preview);
+  if (EXAM.done && EXAM.fb) Object.entries(EXAM.fb).forEach(([id, h]) => { const fb = $(`.it[data-id="${id}"] .fb`, app); if (fb) fb.innerHTML = h; });
+  if (EXAM.done) hideCorr();   // corrigés des parties ratées masqués
+  startTick();
+}
+const saveExam = () => { const { exs, ...rest } = EXAM; ls.set(EK, rest); };
+function submitExam(auto) {
+  if (EXAM && EXAM.ann) return annSubmit(auto);
+  if (!EXAM || EXAM.done) return;
+  if (!auto && !confirm('Rendre la copie ?')) return;
+  stopTick();
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  for (const ex of exs) {
+    const its = [].concat(...ex.parts.map(p => p.items)); let got = 0;
+    for (const it of its) { const r = check(it, EXAM.ans[it.id] || ''); fb[it.id] = fbHTML(r); got += tally(it, r.st === 'ok' ? 1 : 0); }
+    note += ex.pts * got / its.length;
+  }
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), ...examRecord() }); ls.set(HK, H);
+  EXAM.closed = true; saveExam();   // gardé « rendu » : les autres appareils le retirent
+  if (auto) toast('Temps écoulé : copie rendue.');
+  renderExam(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+let saveT = 0;
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
+  const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
+  const fd = e.target.closest('[data-fd]'); if (fd) { FREE.d = +fd.dataset.fd; vExos(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'check') checkCur();
+  else if (act === 'next') nextPath();
+  else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
+  else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false }; saveExam(); renderExam(); }
+  else if (act === 'submit') submitExam(false);
+  else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input')) return;
+  const id = t.dataset.id || t.name; if (!id) return;
+  if (t.dataset.expr) preview(t);
+  if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }
+  else if (CUR && !CUR.done && VIEW !== 'blanc') { CUR.ans[id] = t.value; clearTimeout(saveT); saveT = setTimeout(saveCur, 400); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
+
+window.__EL3 = { GEN, build, check, parseF, evF, texF, parseNum, SK, VD, FICHES, ANN, LEARN };   // tests
+E.start();
+})();
+</script>
+</body>
+</html>

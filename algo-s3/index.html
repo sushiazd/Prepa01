@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algo S3 · Entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="../subjects.js?v=2026120901"></script>
+<script src="../core.js?v=2026120702"></script>
+<script src="learn.js?v=2026120901"></script>
+<script defer src="../account.js" data-lazy></script>
+<script defer src="../gemini.js?v=2026120301"></script>
+<link rel="stylesheet" href="../core.css?v=2026120702">
+<style>
+:root{
+  --accent:var(--phys); --accent-soft:var(--phys-soft);
+  --phys:#15803d; --phys-soft:#e5f6ea;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --phys:#4ade80; --phys-soft:#13301d;
+  }
+}
+:root[data-theme="dark"]{
+  --phys:#4ade80; --phys-soft:#13301d;
+}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1px 5px;border-radius:5px;border:1px solid var(--rule)}
+.katex{font-size:1.05em}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:italic 700 17px/1 var(--serif)}
+.lede{font:italic 18px/1.5 var(--serif);color:var(--ink-2);margin-top:10px;max-width:720px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-width:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--warn-soft);color:var(--warn)}
+.bar.mid>i{background:var(--warn)} .bar.low>i{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
+.count span{color:var(--ink-2)}
+/* exercices */
+.ex .q{font:17px/1.6 var(--serif);margin-top:8px}
+.ex .q p+p{margin-top:8px}
+.it{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 12px;align-items:center}
+.it-lab{text-align:right;font:16px/1.3 var(--serif);overflow-wrap:anywhere}
+.it-lab.w{font:15px/1.4 var(--sans);text-align:left}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.it.full .fb,.it.full .pv,.it.full .vh{grid-column:1}
+.it-in input[type=text]{flex:1;min-width:0;width:100%;max-width:340px;font:15px/1.3 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:9px;padding:9px 12px;min-height:42px}
+.it.ex-expr .it-in input[type=text]{max-width:none}
+.unit{font:15px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pv,.vh{grid-column:2;min-width:0;overflow-x:auto;overflow-y:hidden}
+.pv{padding:3px 0}
+.pv{font-size:15px;color:var(--ink-2);min-height:0}
+.pv:empty{display:none}
+.vh{font-size:12.5px;color:var(--muted)}
+.fb{grid-column:2;font-size:14px;color:var(--ink-2);min-width:0;overflow-x:auto;overflow-y:hidden}
+.fb:empty{display:none}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);cursor:pointer;font-size:14.5px}
+.ch:has(input:checked){border-color:var(--pen);background:var(--pen-soft)}
+.expl{margin-top:8px;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);font:16px/1.6 var(--serif);overflow-x:auto}
+.expl p+p,.expl ul{margin-top:8px}
+.expl ul{padding-left:20px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)} .lvl i.on{background:var(--phys)}
+.res{border-color:color-mix(in srgb,var(--pen) 40%,transparent)}
+/* cours */
+.fiche{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fiche>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px;cursor:pointer;list-style:none;font:600 18px/1.3 var(--serif)}
+.fiche>summary::-webkit-details-marker{display:none}
+.fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
+.fiche .body ul,.fiche .body ol{padding-left:22px}
+table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
+table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+.fig{display:block;width:100%;max-width:440px;height:auto;margin:14px auto 0}
+.fig .st{stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .cab{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .thin{stroke:var(--muted);stroke-width:1.1;fill:none}
+.fig .thin2{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .dash{stroke-dasharray:5 4}
+.fig .fo{stroke:var(--bad);stroke-width:2.6;fill:none}
+.fig .mkf{fill:var(--bad)} .fig .mkk{fill:var(--muted)}
+.fig .dm{stroke:var(--muted);stroke-width:1}
+.fig .ax{stroke:var(--ink-2);stroke-width:1.4}
+.fig .ang{stroke:var(--pen);stroke-width:1.5;fill:none}
+.fig .sup{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.fig .beam{fill:var(--sheet-2);stroke:var(--ink);stroke-width:2.4}
+.fig .pt{fill:var(--ink)}
+.fig text{fill:var(--ink);font:600 14px/1 var(--sans)}
+.fig text.fl{fill:var(--bad);font-weight:700}
+.fig text.dt{fill:var(--muted);font-weight:500;font-size:13px}
+.fig text.at{fill:var(--pen)}
+@media (max-width:760px){
+  .card{padding:18px}
+  .it{grid-template-columns:1fr}
+  .it-lab{text-align:left}
+  .fb,.pv,.vh{grid-column:1}
+  .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
+  .fiche .body{padding:4px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">{}</span><div><strong>Algorithmique S3 (Java)</strong><small>L2 · CC de P. Rannou</small></div></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" class="tab" data-tab="home">Accueil</button>
+    <button type="button" class="tab" data-tab="path">Parcours</button>
+    <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab" data-tab="exos">Exos</button>
+    <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+  </nav>
+  <span class="clock" id="clock" hidden></span>
+  <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+// Moteur commun (core.js) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc
+const E = SiteCore({ get ANN() { return ANN; }, id: 'alg3', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
+  get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
+  get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
+  exam: () => examExos(EXAM.seed, EXAM.plan),
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
+  startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakButton, hideCorr, copyTag } = E;
+function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+
+/* ---------- nombres et unités ---------- */
+function nfmt(x, s = 3, tex = false) {
+  if (!isFinite(x)) return '?';
+  if (Math.abs(x) < 1e-12) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  if (e >= 6 || e <= -3) {
+    let m = +(x / Math.pow(10, e)).toPrecision(s), ee = e; if (Math.abs(m) >= 10) { m /= 10; ee++; }
+    const ms = String(+m.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+    return tex ? `${ms} \\times 10^{${ee}}` : `${ms} × 10^${ee}`;
+  }
+  return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+}
+const tN = (x, s = 3) => nfmt(x, s, true);
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
+const UN = {
+  'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
+  's': { s: 1, ms: 1e-3, 'µs': 1e-6, 'μs': 1e-6, us: 1e-6, min: 60, mn: 60, h: 3600, j: 86400, jour: 86400, jours: 86400 },
+  'm/s': { 'm/s': 1, 'm.s-1': 1, 'ms-1': 1, 'km/h': 1 / 3.6, 'km.h-1': 1 / 3.6, 'km/s': 1e3, 'km.s-1': 1e3, 'cm/s': .01, 'µm/s': 1e-6, 'μm/s': 1e-6, 'um/s': 1e-6 },
+  'm/s²': { 'm/s2': 1, 'm.s-2': 1, 'ms-2': 1 },
+  'N': { N: 1, kN: 1e3, daN: 10, mN: 1e-3 },
+  'J': { J: 1, kJ: 1e3, mJ: 1e-3, MJ: 1e6, GJ: 1e9 },
+  'W': { W: 1, kW: 1e3 },
+  'rad/s': { 'rad/s': 1, 'rad.s-1': 1, 's-1': 1, '/s': 1, '1/s': 1 },
+  's⁻¹': { 's-1': 1, '/s': 1, '1/s': 1, 'rad/s': 1 },
+  'kg': { kg: 1, g: 1e-3, mg: 1e-6, t: 1e3 },
+  '°': { '°': 1, deg: 1, 'degrés': 1, degres: 1 },
+  'kg·m²/s': { 'kg.m2/s': 1, 'kg.m2.s-1': 1, 'J.s': 1, Js: 1, 'kgm2/s': 1 },
+  'N·m': { 'N.m': 1, Nm: 1, 'm.N': 1, 'kN.m': 1e3, kNm: 1e3 },
+  'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
+  '': {}
+};
+function parseNum(raw, unit) {
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  if (!s) return { err: '' };
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
+  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
+  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+  if (!u) return { v };
+  const f = (UN[unit] || {})[u];
+  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
+  return { v: v * f };
+}
+
+/* ---------- formules littérales ---------- */
+// nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
+const VD = { n: ['n', 2, 50] };
+const FUNCS = { sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
+const FTEX = { sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function parseF(src, vars, std) {
+  let s = String(src);
+  if (s.includes('=')) s = s.split('=').pop();
+  s = s.replace(/\\(left|right)/g, '').replace(/\\[,;:! ]/g, '').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\\(cdot|times)/g, '*');
+  for (let k = 0; k < 6 && /[{}]/.test(s); k++) s = s.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/_\{([^{}]*)\}/g, '$1').replace(/\^\{([^{}]*)\}/g, '^($1)');
+  s = s.replace(/\\/g, '')
+    .replace(/[{\[]/g, '(').replace(/[}\]]/g, ')').replace(/_/g, '').replace(/\s+/g, '');
+  if (!s) return { err: '' };
+  const cands = [];
+  vars.forEach(v => { cands.push([v, 'var', v]); (VD[v][3] || []).filter(a => !vars.includes(a)).forEach(a => cands.push([a, 'var', v])); });
+  Object.keys(FUNCS).forEach(f => cands.push([f, 'fn', f === '√' ? 'sqrt' : f]));
+  cands.push(['pi', 'pi'], ['π', 'pi']);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
+    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
+    if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
+    toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: 'pi' });
+    i += c[0].length;
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const start = k => k && (k.t === 'num' || k.t === 'var' || k.t === '(' || k.t === 'fn' || k.t === 'pi');
+  function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
+  function term() {
+    let a = jux();
+    for (;;) {
+      if (peek() && (peek().t === '*' || peek().t === '/')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: jux() }; }
+      else if (std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() };
+      else return a;
+    }
+  }
+  function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
+  function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
+  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function atom() {
+    const k = toks[p++]; if (!k) throw 'formule incomplète';
+    if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
+    if (k.t === 'var') return { t: 'var', n: k.n };
+    if (k.t === 'pi') return { t: 'pi' };
+    if (k.t === 'fn') { let e = null; if (peek() && peek().t === '^') { p++; e = atom(); } let a; if (peek() && peek().t === '(') { p++; a = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; } else a = std ? power() : jux(); const f = { t: 'fn', f: k.f, a }; return e ? { t: 'bin', op: '^', a: f, b: e } : f; }
+    if (k.t === '(') { const e = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; return e; }
+    throw 'symbole « ' + k.t + ' » mal placé';
+  }
+  try { const ast = expr(); if (p < toks.length) throw 'symbole « ' + toks[p].t + ' » mal placé'; return { ast }; }
+  catch (e) { return { err: String(e) }; }
+}
+function evF(n, v) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return v[n.n];
+    case 'pi': return Math.PI;
+    case 'neg': return -evF(n.a, v);
+    case 'fn': return FUNCS[n.f](evF(n.a, v));
+    default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+  }
+}
+function texF(n) {
+  const isSum = x => x.t === 'neg' || (x.t === 'bin' && (x.op === '+' || x.op === '-'));
+  const wrap = x => isSum(x) ? '\\left(' + texF(x) + '\\right)' : texF(x);
+  switch (n.t) {
+    case 'num': return n.s.replace('.', '{,}');
+    case 'var': return VD[n.n][0];
+    case 'pi': return '\\pi';
+    case 'neg': return '-' + wrap(n.a);
+    case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
+    default:
+      if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
+      if (n.op === '+') return texF(n.a) + ' + ' + texF(n.b);
+      if (n.op === '-') return texF(n.a) + ' - ' + wrap(n.b);
+      if (n.op === '^') return '{' + (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '}^{' + texF(n.b) + '}';
+      { const A = n.a.t === 'neg' ? texF(n.a) : wrap(n.a), B = wrap(n.b); return A + (/^[0-9]/.test(B) ? ' \\times ' : '\\,') + B; }
+  }
+}
+function checkExpr1(P, it) {
+  if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
+  let ok = true, opp = true;
+  for (let t = 0; t < 8; t++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[1] + Math.random() * (d[2] - d[1]); });
+    const r = it.ref(v), u = evF(P.ast, v);
+    if (!isFinite(r)) { t--; continue; }
+    if (!isFinite(u)) { ok = opp = false; break; }
+    const tol = 1e-6 * Math.max(1, Math.abs(r));
+    if (Math.abs(u - r) > tol) ok = false;
+    if (Math.abs(u + r) > tol || Math.abs(r) < 1e-9) opp = false;
+  }
+  return { st: ok ? 'ok' : opp ? 'sign' : 'bad' };
+}
+function checkExpr(raw, it) {
+  const a = checkExpr1(parseF(raw, it.vars, false), it);
+  if (a.st === 'ok' || a.st === 'empty' || a.st === 'err') return a;
+  const b = checkExpr1(parseF(raw, it.vars, true), it);   // autre lecture de « v0^2/2g »
+  return b.st === 'ok' ? b : a;
+}
+const varsHint = vs => 'avec ' + vs.map(v => { const al = (VD[v][3] || [])[0]; return '<code>' + esc(v) + '</code>' + (al && al.length === 1 && /[^a-zA-Z]/.test(al) ? ' ou ' + esc(al) : ''); }).join(', ');
+
+/* =====================================================================
+   SCHÉMAS (SVG générés : repère écran, y vers le bas)
+   ===================================================================== */
+const fx1 = x => Math.round(x * 10) / 10;
+const FIG_DEFS = '<defs><marker id="mkF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="mkf"/></marker><marker id="mkK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkk"/></marker></defs>';
+const fig = (body, h = 230) => `<svg class="fig" viewBox="0 0 400 ${h}" role="img" aria-label="Schéma de l'exercice">${FIG_DEFS}${body}</svg>`;
+const sv = {
+  line: (x1, y1, x2, y2, c = 'st') => `<line class="${c}" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}"/>`,
+  poly: (pts, c = 'st') => `<polyline class="${c}" points="${pts.map(p => fx1(p[0]) + ',' + fx1(p[1])).join(' ')}"/>`,
+  text: (x, y, s, a = 'middle', c = '') => `<text x="${fx1(x)}" y="${fx1(y)}" text-anchor="${a}" class="${c}">${s}</text>`,
+  // force : flèche de (x1,y1) vers (x2,y2), étiquette près de la pointe
+  force(x1, y1, x2, y2, lab, dx = 10, dy = -6) { return `<line class="fo" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}" marker-end="url(#mkF)"/>` + (lab ? sv.text(x2 + dx, y2 + dy, lab, dx < 0 ? 'end' : 'start', 'fl') : ''); },
+  // force d'angle phi (degrés, sens trigo) qui ARRIVE au point (x,y) ou en PART (from = true)
+  forceAt(x, y, phi, len, lab, from) { const ux = Math.cos(phi * Math.PI / 180), uy = -Math.sin(phi * Math.PI / 180); return from ? sv.force(x, y, x + ux * len, y + uy * len, lab, ux < -0.3 ? -10 : 10, uy > 0.3 ? 14 : -6) : sv.force(x - ux * len, y - uy * len, x, y, '') + (lab ? sv.text(x - ux * (len + 14), y - uy * (len + 14) + 5, lab, 'middle', 'fl') : ''); },
+  dot: (x, y) => `<circle cx="${fx1(x)}" cy="${fx1(y)}" r="3.2" class="pt"/>`,
+  wall(x, y, h, side = -1) { let s = sv.line(x, y - h / 2, x, y + h / 2, 'thin2'); for (let i = 0; i <= h; i += 9) s += sv.line(x, y - h / 2 + i, x + side * 8, y - h / 2 + i + 8, 'thin'); return s; },
+  ground(x, y, w) { let s = sv.line(x - w / 2, y, x + w / 2, y, 'thin2'); for (let i = 0; i <= w; i += 9) s += sv.line(x - w / 2 + i, y, x - w / 2 + i - 8, y + 8, 'thin'); return s; },
+  pin: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 18)} L${fx1(x + 11)},${fx1(y + 18)} Z"/><circle class="sup" cx="${fx1(x)}" cy="${fx1(y)}" r="4.5"/>` + sv.ground(x, y + 18, 34),
+  roller: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 14)} L${fx1(x + 11)},${fx1(y + 14)} Z"/><circle class="sup" cx="${fx1(x - 6)}" cy="${fx1(y + 18)}" r="3.5"/><circle class="sup" cx="${fx1(x + 6)}" cy="${fx1(y + 18)}" r="3.5"/>` + sv.ground(x, y + 22, 34),
+  dimH(x1, x2, y, lab) { return `<line class="dm" x1="${fx1(x1)}" y1="${fx1(y)}" x2="${fx1(x2)}" y2="${fx1(y)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text((x1 + x2) / 2, y - 5, lab, 'middle', 'dt'); },
+  dimV(x, y1, y2, lab) { return `<line class="dm" x1="${fx1(x)}" y1="${fx1(y1)}" x2="${fx1(x)}" y2="${fx1(y2)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text(x - 6, (y1 + y2) / 2 + 4, lab, 'end', 'dt'); },
+  arc(cx, cy, r, a1, a2, lab) {   // angles en degrés, sens trigo
+    const P = a => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)], p1 = P(a1), p2 = P(a2), m = (a1 + a2) / 2, q = [cx + (r + 13) * Math.cos(m * Math.PI / 180), cy - (r + 13) * Math.sin(m * Math.PI / 180) + 5];
+    return `<path class="ang" d="M${fx1(p1[0])},${fx1(p1[1])} A${r},${r} 0 0 ${a2 > a1 ? 0 : 1} ${fx1(p2[0])},${fx1(p2[1])}"/>` + (lab ? sv.text(q[0], q[1], lab, 'middle', 'at') : '');
+  },
+  axes(x, y, lx = 'x', ly = 'y') { return `<line class="ax" x1="${x}" y1="${y}" x2="${x + 38}" y2="${y}" marker-end="url(#mkK)"/><line class="ax" x1="${x}" y1="${y}" x2="${x}" y2="${y - 38}" marker-end="url(#mkK)"/>` + sv.text(x + 44, y + 4, lx, 'start', 'dt') + sv.text(x, y - 44, ly, 'middle', 'dt') + `<circle class="thin" cx="${x}" cy="${y}" r="4"/>` + sv.text(x - 8, y + 14, 'z', 'end', 'dt'); }
+};
+
+/* =====================================================================
+   GÉNÉRATEURS D'EXERCICES · algorithmique S3 en Java (P. Rannou)
+   items : num · choice · seq (suite d'entiers séparés par des virgules)
+   ===================================================================== */
+const Nn = (lab, val, unit, o) => Object.assign({ type: 'num', lab, val, unit }, o || {});
+const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
+const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
+const Sq = (lab, val) => ({ type: 'seq', lab, val });
+const GEN = {};
+const EXACT = { tol: 1e-6 };
+const code = s => `<pre style="background:var(--sheet-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;margin:10px 0">${esc(s)}</pre>`;
+const lst = a => a.join(', ');
+const CPX = [['1', '\\(O(1)\\)'], ['log', '\\(O(\\log n)\\)'], ['n', '\\(O(n)\\)'], ['nlog', '\\(O(n\\log n)\\)'], ['n2', '\\(O(n^2)\\)'], ['exp', '\\(O(2^n)\\)']];
+
+/* ---------- arbres binaires ---------- */
+const node = (v, l = null, r = null) => ({ v, l, r });
+function bstInsert(t, v) { if (!t) return node(v); if (v < t.v) t.l = bstInsert(t.l, v); else t.r = bstInsert(t.r, v); return t; }
+const pre = t => t ? [t.v, ...pre(t.l), ...pre(t.r)] : [];
+const ino = t => t ? [...ino(t.l), t.v, ...ino(t.r)] : [];
+const post = t => t ? [...post(t.l), ...post(t.r), t.v] : [];
+const size = t => t ? 1 + size(t.l) + size(t.r) : 0;
+const leaves = t => !t ? 0 : !t.l && !t.r ? 1 : leaves(t.l) + leaves(t.r);
+const depthOf = (t, v, d = 1) => !t ? -1 : t.v === v ? d : depthOf(v < t.v ? t.l : t.r, v, d + 1);
+const levels = t => t ? 1 + Math.max(levels(t.l), levels(t.r)) : 0;
+function randTree(g, n) {   // arbre binaire quelconque à n nœuds, étiquettes distinctes
+  const vals = g.shuffle(Array.from({ length: 30 }, (_, i) => i + 1)).slice(0, n); let root = node(vals[0]);
+  for (let k = 1; k < n; k++) { let t = root; for (;;) { const left = g.r() < .5; const c = left ? t.l : t.r; if (!c) { if (left) t.l = node(vals[k]); else t.r = node(vals[k]); break; } t = c; } }
+  return root;
+}
+function figTree(t) {
+  const L = [], H = levels(t); let k = 0;
+  (function walk(n, d) { if (!n) return; walk(n.l, d + 1); n._x = k++; n._y = d; walk(n.r, d + 1); })(t, 0);
+  const W = Math.max(k, 1), X = n => 30 + (n._x + .5) * 340 / W, Y = n => 28 + n._y * 52;
+  let s = '';
+  (function edges(n) { if (!n) return; for (const c of [n.l, n.r]) if (c) { s += sv.line(X(n), Y(n), X(c), Y(c), 'thin2'); edges(c); } })(t);
+  (function nodes(n) { if (!n) return; s += `<circle cx="${X(n)}" cy="${Y(n)}" r="15" class="sup"/>` + sv.text(X(n), Y(n) + 5, String(n.v), 'middle', 'dt'); nodes(n.l); nodes(n.r); })(t);
+  return fig(s, 28 + (H - 1) * 52 + 30);
+}
+
+/* ---------- 1. Lire un programme ---------- */
+GEN.trace = (d, g) => {
+  if (d === 0) { const a = g.int(0, 5), b = g.int(12, 25), k = g.pick([2, 3, 4, 5]); let s = 0; for (let i = a; i < b; i++) if (i % k === 0) s += i;
+    return { title: 'Que vaut s ?', q: '<p>Qu\'affiche ce programme ?</p>' + code(`int s = 0;\nfor (int i = ${a}; i < ${b}; i++) {\n    if (i % ${k} == 0) {\n        s += i;\n    }\n}\nSystem.out.println(s);`),
+      items: [Nn('\\text{affichage}', s, '', EXACT)], corr: `<p>On additionne les multiples de ${k} de ${a} à ${b - 1} (la borne ${b} est exclue par <code>&lt;</code>) : ${lst(Array.from({ length: b - a }, (_, j) => a + j).filter(i => i % k === 0))}, total ${s}.</p>` }; }
+  if (d === 1) { const N = g.int(1000, 98765); let n = N, c = 0, it = 0; while (n > 0) { c += n % 10; n = Math.floor(n / 10); it++; }
+    return { title: 'Division entière et modulo', q: '<p>Qu\'affiche ce programme, et combien de fois la boucle s\'exécute-t-elle ?</p>' + code(`int n = ${N};\nint c = 0;\nwhile (n > 0) {\n    c += n % 10;\n    n /= 10;\n}\nSystem.out.println(c);`),
+      items: [Nn('\\text{affichage}', c, '', EXACT), Nn('\\text{tours de boucle}', it, '', EXACT)], corr: `<p><code>n % 10</code> donne le dernier chiffre, <code>n /= 10</code> le retire (division entière entre <code>int</code>). On somme les chiffres de ${N} : ${c}, en ${it} tours (un par chiffre).</p>` }; }
+  const n = g.int(4, 9); return { title: 'Boucles imbriquées', q: '<p>Qu\'affiche ce programme ?</p>' + code(`int c = 0;\nfor (int i = 0; i < ${n}; i++) {\n    for (int j = i + 1; j < ${n}; j++) {\n        c++;\n    }\n}\nSystem.out.println(c);`),
+    items: [Nn('\\text{affichage}', n * (n - 1) / 2, '', EXACT), Ch('Complexité en fonction de n :', CPX, 'n2')],
+    corr: `<p>Pour chaque i, j prend \\(n - 1 - i\\) valeurs : \\((n - 1) + (n - 2) + \\dots + 0 = \\frac{n(n - 1)}{2} = ${n * (n - 1) / 2}\\) (nombre de paires). Quadratique : \\(O(n^2)\\).</p>` };
+};
+
+/* ---------- 2. Objets et références ---------- */
+GEN.objets = (d, g) => {
+  const x = g.int(1, 9), y = g.int(1, 9), z = g.int(10, 30);
+  if (d === 0) { const alias = g.r() < .5; return { title: 'Références et copies', q: '<p>La classe <code>Point</code> a deux attributs publics <code>x</code>, <code>y</code> et un constructeur <code>Point(int x, int y)</code>. Qu\'affiche ce code ?</p>' + code(`Point p = new Point(${x}, ${y});\nPoint q = ${alias ? 'p' : 'new Point(p.x, p.y)'};\nq.x = ${z};\nSystem.out.println(p.x);`),
+    items: [Nn('\\text{affichage}', alias ? z : x, '', EXACT)], corr: alias ? `<p><code>q = p</code> copie la <b>référence</b> : p et q désignent le même objet. Modifier <code>q.x</code> modifie <code>p.x</code> : ${z}.</p>` : `<p><code>new</code> crée un second objet : q est une copie indépendante, p.x reste ${x}.</p>` }; }
+  if (d === 1) { const k = g.int(2, 6); return { title: 'Attribut static', q: '<p>Qu\'affiche ce code ?</p>' + code(`public class Compte {\n    static int nb = 0;\n    int id;\n    Compte() { nb++; id = nb; }\n}\n// dans main :\n${Array.from({ length: k }, (_, i) => `Compte c${i + 1} = new Compte();`).join('\n')}\nSystem.out.println(Compte.nb + " " + c1.id);`),
+    items: [Nn('\\text{premier nombre affiché}', k, '', EXACT), Nn('\\text{second nombre affiché}', 1, '', EXACT)], corr: `<p>Un attribut <code>static</code> est partagé par toute la classe : il compte les objets créés, ${k}. <code>id</code> est propre à chaque objet ; c1 a reçu 1 à sa création.</p>` }; }
+  return { title: 'Passage de paramètres', q: '<p>Qu\'affiche ce code ?</p>' + code(`static void f(int[] t, int a) {\n    t[0] = ${z};\n    a = ${z};\n}\n// dans main :\nint[] tab = {${x}, ${y}};\nint b = ${y};\nf(tab, b);\nSystem.out.println(tab[0] + " " + b);`),
+    items: [Nn('\\text{tab[0]}', z, '', EXACT), Nn('\\text{b}', y, '', EXACT)], corr: `<p>Java passe tout par valeur. Pour un tableau, la valeur passée est la référence : la méthode modifie le tableau d'origine (tab[0] = ${z}). Pour un <code>int</code>, c'est une copie : b reste ${y}.</p>` };
+};
+
+/* ---------- 3. Tableaux, ArrayList, HashMap ---------- */
+GEN.tableaux = (d, g) => {
+  if (d === 0) { const t = Array.from({ length: 6 }, () => g.int(1, 9)), r = t.slice(); for (let i = 1; i < r.length; i++) r[i] += r[i - 1];
+    return { title: 'Parcours d\'un tableau', q: '<p>Contenu de <code>t</code> à la fin ? (valeurs séparées par des virgules)</p>' + code(`int[] t = {${lst(t)}};\nfor (int i = 1; i < t.length; i++) {\n    t[i] += t[i - 1];\n}`),
+      items: [Sq('t', r)], corr: `<p>Chaque case reçoit la somme de toutes les cases jusqu'à elle (sommes cumulées), car <code>t[i - 1]</code> a déjà été mis à jour : ${lst(r)}.</p>` }; }
+  if (d === 1) { const a = g.int(1, 9), b = g.int(10, 19), c = g.int(20, 29), e = g.int(30, 39), L = [a, b, c]; L.splice(1, 0, e); L.splice(2, 1); L[0] = L[0] * 2; L.push(a);
+    return { title: 'Opérations sur une ArrayList', q: '<p>Contenu de la liste à la fin ?</p>' + code(`ArrayList<Integer> l = new ArrayList<>();\nl.add(${a});\nl.add(${b});\nl.add(${c});\nl.add(1, ${e});      // insère à l'indice 1\nl.remove(2);        // retire l'élément d'indice 2\nl.set(0, l.get(0) * 2);\nl.add(${a});`),
+      items: [Sq('l', L), Nn('l.size()', L.length, '', EXACT)], corr: `<p>Après les trois <code>add</code> : [${a}, ${b}, ${c}]. <code>add(1, ${e})</code> décale : [${a}, ${e}, ${b}, ${c}]. <code>remove(2)</code> retire ${b}. <code>set</code> double la première case. Résultat : [${lst(L)}].</p>` }; }
+  const W = ['chat', 'chien', 'rat'], words = Array.from({ length: 8 }, () => g.pick(W)), w = g.pick(W), cnt = words.filter(x => x === w).length, sz = new Set(words).size;
+  return { title: 'Compter avec une HashMap', q: '<p>Que vaut <code>m.get("' + w + '")</code> et <code>m.size()</code> à la fin ? (si la clé est absente, réponds 0)</p>' + code(`String[] mots = {${words.map(x => '"' + x + '"').join(', ')}};\nHashMap<String, Integer> m = new HashMap<>();\nfor (String s : mots) {\n    m.put(s, m.getOrDefault(s, 0) + 1);\n}`),
+    items: [Nn(`m.get("${w}")`, cnt, '', EXACT), Nn('m.size()', sz, '', EXACT)], corr: `<p>La table associe à chaque mot son nombre d'occurrences ; <code>put</code> sur une clé existante remplace la valeur. "${w}" apparaît ${cnt} fois ; il y a ${sz} clés distinctes. Accès et insertion en \\(O(1)\\) en moyenne.</p>` };
+};
+
+/* ---------- 4. Complexité ---------- */
+const LOOPS = [
+  ['for (int i = 0; i < n; i++)\n    s += i;', 'n', 'une boucle de n tours'], ['for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        s += i * j;', 'n2', 'deux boucles imbriquées de n tours'],
+  ['for (int i = 1; i < n; i *= 2)\n    s += i;', 'log', 'i double à chaque tour : \\(\\log_2 n\\) tours'], ['for (int i = 0; i < n; i++)\n    for (int j = 1; j < n; j *= 2)\n        s += j;', 'nlog', 'n tours d\'une boucle en \\(\\log n\\)'],
+  ['int i = n;\nwhile (i > 1)\n    i = i / 2;', 'log', 'i est divisé par 2 à chaque tour'], ['for (int i = 0; i < 100; i++)\n    s += i;', '1', 'le nombre de tours ne dépend pas de n'],
+  ['for (int i = 0; i < n; i++)\n    for (int j = 0; j < i; j++)\n        s++;', 'n2', '\\(0 + 1 + \\dots + (n - 1) = \\frac{n(n - 1)}{2}\\) tours']];
+const ALGOS = [['la recherche dichotomique dans un tableau trié', 'log'], ['le tri fusion', 'nlog'], ['le calcul récursif naïf de Fibonacci (f(n) = f(n − 1) + f(n − 2))', 'exp'], ['la recherche du maximum d\'un tableau non trié', 'n'], ['le tri par insertion, dans le pire cas', 'n2'], ['l\'accès à t[i] dans un tableau', '1'], ['l\'exponentiation rapide de x à la puissance n', 'log']];
+GEN.complex = (d, g) => {
+  if (d < 2) { const [c, a, why] = g.pick(d === 0 ? [LOOPS[0], LOOPS[1], LOOPS[5], LOOPS[6]] : [LOOPS[2], LOOPS[3], LOOPS[4], LOOPS[6]]);
+    return { title: 'Complexité d\'une boucle', q: '<p>Quelle est la complexité de ce fragment en fonction de n ?</p>' + code(c), items: [Ch('Complexité :', CPX, a)], corr: `<p>On compte les tours : ${why}. Complexité ${CPX.find(x => x[0] === a)[1]}.</p>` }; }
+  const [A, B] = g.shuffle(ALGOS).slice(0, 2);
+  return { title: 'Complexité d\'algorithmes du cours', q: '<p>Donner la complexité (pire cas) de :</p>',
+    items: [Ch(A[0] + ' :', CPX, A[1]), Ch(B[0] + ' :', CPX, B[1])], corr: '<p>Dichotomie et exponentiation rapide divisent le problème par 2 : \\(O(\\log n)\\). Tri fusion : \\(\\log n\\) niveaux de fusions en \\(O(n)\\) : \\(O(n\\log n)\\). Fibonacci naïf recalcule les mêmes valeurs : exponentiel (la programmation dynamique le ramène à \\(O(n)\\)). Tri par insertion : \\(O(n^2)\\) dans le pire cas.</p>' };
+};
+
+/* ---------- 5. Récursivité ---------- */
+GEN.recur = (d, g) => {
+  if (d === 0) { const n = g.int(3, 7), a = g.int(1, 3); const f = k => k <= 0 ? a : 2 * f(k - 1) + k;
+    return { title: 'Dérouler une fonction récursive', q: '<p>Que renvoie <code>f(' + n + ')</code> ?</p>' + code(`static int f(int n) {\n    if (n <= 0) return ${a};\n    return 2 * f(n - 1) + n;\n}`),
+      items: [Nn(`f(${n})`, f(n), '', EXACT)], corr: `<p>On remonte depuis le cas de base : ${Array.from({ length: n + 1 }, (_, k) => `f(${k}) = ${f(k)}`).join(', ')}.</p>` }; }
+  if (d === 1) { const n = g.int(4, 8); const C = k => k <= 1 ? 1 : 1 + C(k - 1) + C(k - 2), F = k => k <= 1 ? k : F(k - 1) + F(k - 2);
+    return { title: 'Nombre d\'appels', q: '<p>Combien d\'appels à <code>fib</code> (appel initial compris) déclenche <code>fib(' + n + ')</code>, et que renvoie-t-il ?</p>' + code('static int fib(int n) {\n    if (n <= 1) return n;\n    return fib(n - 1) + fib(n - 2);\n}'),
+      items: [Nn(`fib(${n})`, F(n), '', EXACT), Nn('\\text{nombre d\'appels}', C(n), '', EXACT)], corr: `<p>\\(A(n) = 1 + A(n - 1) + A(n - 2)\\), \\(A(0) = A(1) = 1\\) : ${Array.from({ length: n + 1 }, (_, k) => `A(${k}) = ${C(k)}`).join(', ')}. Le nombre d'appels croît exponentiellement : d'où la mémoïsation (programmation dynamique).</p>` }; }
+  let a = g.int(30, 200), b = g.int(10, 90); if (a < b) [a, b] = [b, a]; let x = a, y = b, calls = 1; while (y) { [x, y] = [y, x % y]; calls++; }
+  return { title: 'PGCD récursif', q: '<p>Que renvoie <code>pgcd(' + a + ', ' + b + ')</code> et combien d\'appels (appel initial compris) sont faits ?</p>' + code('static int pgcd(int a, int b) {\n    if (b == 0) return a;\n    return pgcd(b, a % b);\n}'),
+    items: [Nn('pgcd', x, '', EXACT), Nn('\\text{nombre d\'appels}', calls, '', EXACT)], corr: `<p>Algorithme d'Euclide : (${a}, ${b})${(() => { let p = a, q = b, s = ''; while (q) { [p, q] = [q, p % q]; s += ` → (${p}, ${q})`; } return s; })()} ; le résultat est ${x}, en ${calls} appels. Récursivité terminale : le reste diminue strictement.</p>` };
+};
+
+/* ---------- 6. Diviser pour régner ---------- */
+GEN.dpr = (d, g) => {
+  if (d === 0) { const n = g.pick([8, 10, 12, 15]), t = Array.from({ length: n }, (_, i) => 3 * i + g.int(0, 2)), x = g.pick(t), mids = []; let lo = 0, hi = n - 1;
+    while (lo <= hi) { const m = Math.floor((lo + hi) / 2); mids.push(m); if (t[m] === x) break; if (t[m] < x) lo = m + 1; else hi = m - 1; }
+    return { title: 'Recherche dichotomique', q: `<p>Tableau trié <code>t = {${lst(t)}}</code>. On cherche ${x} avec <code>mil = (deb + fin) / 2</code>, <code>deb = 0</code>, <code>fin = ${n - 1}</code> au départ. Donner la suite des indices <code>mil</code> examinés.</p>`,
+      items: [Sq('\\text{indices examinés}', mids)], corr: `<p>À chaque étape on compare <code>t[mil]</code> à ${x} et on garde la moitié utile : indices ${lst(mids)} (valeurs ${lst(mids.map(m => t[m]))}). Au plus \\(\\lfloor\\log_2 n\\rfloor + 1\\) comparaisons.</p>` }; }
+  if (d === 1) { const a = Array.from({ length: 4 }, () => g.int(1, 40)).sort((x, y) => x - y), b = Array.from({ length: 4 }, () => g.int(1, 40)).sort((x, y) => x - y); let i = 0, j = 0, c = 0; const r = [];
+    while (i < a.length && j < b.length) { c++; if (a[i] <= b[j]) r.push(a[i++]); else r.push(b[j++]); } while (i < a.length) r.push(a[i++]); while (j < b.length) r.push(b[j++]);
+    return { title: 'Fusion du tri fusion', q: `<p>On fusionne les deux moitiés triées [${lst(a)}] et [${lst(b)}]. Combien de comparaisons fait la fusion (on s'arrête de comparer dès qu'une moitié est vide) ?</p>`,
+      items: [Nn('\\text{comparaisons}', c, '', EXACT), Sq('\\text{résultat}', r)], corr: `<p>On compare les têtes des deux listes et on prend la plus petite. ${c} comparaisons ; dès qu'une liste est vide, on recopie l'autre. Résultat : ${lst(r)}. La fusion de deux listes de taille n/2 coûte au plus n − 1 comparaisons.</p>` }; }
+  const R = g.pick([['2T(n/2) + O(n)', 'nlog', 'tri fusion'], ['T(n/2) + O(1)', 'log', 'dichotomie'], ['2T(n/2) + O(1)', 'n', 'maximum par diviser pour régner'], ['T(n − 1) + O(1)', 'n', 'récursivité simple'], ['T(n − 1) + O(n)', 'n2', 'tri par sélection récursif']]);
+  return { title: 'Équation de récurrence', q: `<p>Un algorithme vérifie \\(T(n) = ${R[0].replace('O(', 'O(')}\\). Quelle est sa complexité ?</p>`, items: [Ch('\\(T(n)\\) :', CPX, R[1])],
+    corr: `<p>On déroule la récurrence (exemple : ${R[2]}). ${R[1] === 'nlog' ? '\\(\\log_2 n\\) niveaux, chacun coûte \\(O(n)\\) au total.' : R[1] === 'log' ? 'Coût constant à chacun des \\(\\log_2 n\\) niveaux.' : R[1] === 'n2' ? '\\(n + (n - 1) + \\dots + 1 = O(n^2)\\).' : 'Le nombre total d\'appels est proportionnel à n.'}</p>` };
+};
+
+/* ---------- 7. Algorithmes gloutons ---------- */
+const EURO = [200, 100, 50, 20, 10, 5, 2, 1];
+const greedy = (S, x) => { let n = 0; const p = []; for (const c of S) while (x >= c) { x -= c; n++; p.push(c); } return { n, p }; };
+const opt = (S, x) => { const v = [0]; for (let i = 1; i <= x; i++) v[i] = Math.min(...S.filter(c => c <= i).map(c => v[i - c] + 1)); return v; };
+GEN.glouton = (d, g) => {
+  if (d === 0) { const x = g.int(37, 488), r = greedy(EURO, x);
+    return { title: 'Rendu de monnaie glouton', q: `<p>Système euro (en centimes) : [${lst(EURO)}]. L'algorithme glouton rend toujours la plus grosse pièce possible. Combien de pièces rend-il pour ${x} centimes ?</p>`, items: [Nn('\\text{pièces}', r.n, '', EXACT)],
+      corr: `<p>${lst(r.p)} : ${r.n} pièces. Le système euro est canonique : le glouton y est optimal.</p>` }; }
+  if (d === 1) { const S = g.pick([[6, 4, 1], [4, 3, 1], [10, 7, 1], [5, 4, 1]]), cand = []; for (let x = 2; x < 30; x++) if (greedy(S, x).n > opt(S, x)[x]) cand.push(x); const x = g.pick(cand);
+    return { title: 'Quand le glouton échoue', q: `<p>Système [${lst(S)}], montant ${x}. Nombre de pièces rendues par le glouton ? Nombre minimal possible ?</p>`, items: [Nn('\\text{glouton}', greedy(S, x).n, '', EXACT), Nn('\\text{optimal}', opt(S, x)[x], '', EXACT)],
+      corr: `<p>Glouton : ${lst(greedy(S, x).p)}. Mais on fait mieux : ${opt(S, x)[x]} pièces. Ce système n'est pas canonique : un choix localement optimal ne mène pas à l'optimum. Il faut la programmation dynamique.</p>` }; }
+  const A = 300; let st = [0], x = 0; while (x < 1500) { x += g.pick([50, 100, 150, 200, 250]); st.push(x); } const arr = st[st.length - 1];
+  const chosen = [0]; let pos = 0; while (pos + A < arr) { const reach = st.filter(s => s > pos && s <= pos + A); const nxt = reach[reach.length - 1]; chosen.push(nxt); pos = nxt; }
+  return { title: 'Stations de recharge (TD 12)', q: `<p>Autonomie : ${A} km. Stations aux distances [${lst(st.slice(0, -1))}] km, arrivée à ${arr} km. On recharge au départ (station 0), puis le glouton va toujours jusqu'à la station atteignable la plus lointaine. Donner les distances des stations où l'on recharge.</p>`,
+    items: [Sq('\\text{recharges (km)}', chosen), Nn('\\text{nombre de recharges}', chosen.length, '', EXACT)], corr: `<p>Depuis chaque recharge, on va à la dernière station située à moins de ${A} km : ${lst(chosen)}. Ce glouton est exact : on peut montrer qu'aucune solution n'utilise moins d'arrêts (argument d'échange).</p>` };
+};
+
+/* ---------- 8. Programmation dynamique : rendu de monnaie ---------- */
+GEN.dyn = (d, g) => {
+  const S = g.pick([[6, 4, 1], [5, 3, 1], [7, 5, 1], [9, 6, 1]]), x = g.int(10, 25), v = opt(S, x);
+  if (d < 2) return { title: 'Rendu de monnaie optimal', q: `<p>Système [${lst(S)}]. \\(\\mathrm{valOpt}(0) = 0\\) et \\(\\mathrm{valOpt}(x) = 1 + \\min_{c_i \\le x}\\mathrm{valOpt}(x - c_i)\\). ${d ? `Calculer \\(\\mathrm{valOpt}(x)\\) pour x de 0 à ${Math.min(x, 12)}, puis \\(\\mathrm{valOpt}(${x})\\).` : `Calculer \\(\\mathrm{valOpt}(${Math.min(x, 12)})\\).`}</p>`,
+    items: d ? [Sq(`\\mathrm{valOpt}(0..${Math.min(x, 12)})`, v.slice(0, Math.min(x, 12) + 1)), Nn(`\\mathrm{valOpt}(${x})`, v[x], '', EXACT)] : [Nn(`\\mathrm{valOpt}(${Math.min(x, 12)})`, v[Math.min(x, 12)], '', EXACT)],
+    corr: `<p>On remplit le tableau dans l'ordre croissant, chaque case utilisant les précédentes : ${v.slice(0, x + 1).map((y, i) => `${i}:${y}`).join(' ')}. Complexité \\(O(x \\times m)\\) avec m pièces, au lieu d'une exploration exponentielle.</p>` };
+  return { title: 'Principe de la programmation dynamique', q: '<p>Questions de cours sur la programmation dynamique :</p>',
+    items: [Ch('Elle s\'applique quand :', [['s', 'le problème se décompose en sous-problèmes qui se chevauchent, avec une sous-structure optimale'], ['i', 'les sous-problèmes sont indépendants et disjoints'], ['g', 'un choix local suffit toujours']], 's'), Ch('On évite les recalculs en :', [['m', 'stockant les résultats des sous-problèmes (tableau, mémoïsation)'], ['r', 'ajoutant des appels récursifs'], ['t', 'triant les données']], 'm'), Nn(`\\mathrm{valOpt}(${x})\\ \\text{pour } [${lst(S)}]`, v[x], '', EXACT)],
+    corr: '<p>Diviser pour régner : sous-problèmes disjoints. Programmation dynamique : sous-problèmes qui se répètent, résolus une fois et mémorisés. Glouton : un seul choix par étape, sans retour arrière.</p>' };
+};
+
+/* ---------- 9. Distance d'édition ---------- */
+const WORDS = [['chat', 'chats'], ['rennes', 'reine'], ['niche', 'chien'], ['algo', 'logo'], ['table', 'cable'], ['pile', 'file'], ['arbre', 'barbe'], ['cuicui', 'coucou'], ['marche', 'manche'], ['java', 'lava'], ['graphe', 'grappe'], ['tri', 'trie']];
+function lev(a, b) { const D = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0)); for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return D; }
+GEN.edit = (d, g) => {
+  if (d === 0) { const [a] = g.pick(WORDS); return { title: 'Distance d\'édition : cas de base', q: `<p>Distance d'édition (suppression, insertion, substitution). Que valent \\(d(\\text{${a}}, \\varepsilon)\\) et \\(d(ua, va)\\) ?</p>`,
+    items: [Nn(`d(\\text{${a}}, \\varepsilon)`, a.length, '', EXACT), Ch('\\(d(ua, va)\\) =', [['uv', '\\(d(u, v)\\)'], ['p1', '\\(d(u, v) + 1\\)'], ['m', '\\(\\min(d(u, va), d(ua, v)) + 1\\)']], 'uv'), Ch('\\(d(ua, vb)\\) avec \\(a \\neq b\\) =', [['m', '\\(1 + \\min(d(u, vb), d(ua, v), d(u, v))\\)'], ['uv', '\\(d(u, v)\\)'], ['s', '\\(d(u, v) + 2\\)']], 'm')],
+    corr: `<p>Pour passer de ${a} au mot vide, on supprime ses ${a.length} lettres. Même dernière lettre : on la garde, \\(d(ua, va) = d(u, v)\\). Sinon, la dernière opération est une suppression, une insertion ou une substitution : \\(1 + \\min(\\dots)\\).</p>` }; }
+  const [a, b] = g.pick(WORDS), D = lev(a, b);
+  return { title: 'Calculer une distance d\'édition', q: `<p>Calculer \\(d(\\text{${a}}, \\text{${b}})\\) en remplissant le tableau \\(D[i][j] = d(x_i, y_j)\\) (préfixes).${d === 2 ? ` Que vaut aussi \\(D[2][2]\\) (préfixes « ${a.slice(0, 2)} » et « ${b.slice(0, 2)} ») ?` : ''}</p>`,
+    items: [Nn(`d(\\text{${a}}, \\text{${b}})`, D[a.length][b.length], '', EXACT)].concat(d === 2 ? [Nn('D[2][2]', D[2][2], '', EXACT)] : []),
+    corr: `<p>Première ligne et colonne : 0, 1, 2, … (cas de base). Puis \\(D[i][j] = \\min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + [x_i \\neq y_j])\\). On trouve ${D[a.length][b.length]}. Tableau de taille \\((|x| + 1)(|y| + 1)\\) : complexité \\(O(|x||y|)\\).</p>` };
+};
+
+/* ---------- 10. Piles et files ---------- */
+GEN.pile = (d, g) => {
+  if (d < 2) { const file = d === 1, ops = [], S = [], out = []; let k = 0;
+    for (let i = 0; i < 9; i++) { if (S.length && g.r() < .4) { out.push(file ? S.shift() : S.pop()); ops.push(file ? 'defile()' : 'depile()'); } else { const v = g.int(1, 30); S.push(v); ops.push((file ? 'enfile(' : 'empile(') + v + ')'); k++; } }
+    if (!out.length) { out.push(file ? S.shift() : S.pop()); ops.push(file ? 'defile()' : 'depile()'); }
+    return { title: file ? 'Opérations sur une file' : 'Opérations sur une pile', q: `<p>À partir d'une ${file ? 'file' : 'pile'} vide, on exécute : <code>${ops.join(' ; ')}</code>. Donner les valeurs renvoyées par les ${file ? 'défilements' : 'dépilements'}, dans l'ordre, puis ${file ? 'la tête de file' : 'le sommet'} final.</p>`,
+      items: [Sq('\\text{valeurs renvoyées}', out), Nn(file ? '\\text{tête finale}' : '\\text{sommet final}', S.length ? (file ? S[0] : S[S.length - 1]) : 0, '', EXACT)],
+      corr: `<p>${file ? 'File : premier entré, premier sorti (FIFO).' : 'Pile : dernier entré, premier sorti (LIFO).'} Valeurs : ${lst(out)} ; contenu final ${S.length ? `[${lst(S)}] (${file ? 'tête à gauche' : 'sommet à droite'})` : 'vide (réponds 0)'}.</p>` }; }
+  const opens = ['(', '[', '{'], pairs = { ')': '(', ']': '[', '}': '{' }; let s = ''; const st = [];
+  for (let i = 0; i < 10; i++) { if (st.length && g.r() < .45) { const o = st.pop(); s += { '(': ')', '[': ']', '{': '}' }[o]; } else { const o = g.pick(opens); st.push(o); s += o; } }
+  while (st.length) s += { '(': ')', '[': ']', '{': '}' }[st.pop()];
+  const bad = g.r() < .5; if (bad) { const i = s.lastIndexOf(')') >= 0 ? s.lastIndexOf(')') : s.lastIndexOf(']'); s = s.slice(0, i) + (s[i] === ')' ? ']' : ')') + s.slice(i + 1); }
+  let ok = true, mx = 0; const p = []; for (const c of s) { if (opens.includes(c)) { p.push(c); mx = Math.max(mx, p.length); } else if (p.pop() !== pairs[c]) { ok = false; break; } } if (p.length) ok = false;
+  return { title: 'Vérifier un parenthésage avec une pile', q: `<p>On vérifie <code>${s}</code> avec une pile : on empile chaque ouvrante ; sur une fermante, on dépile et on vérifie que les deux correspondent.</p>`,
+    items: [Ch('Le mot est :', [['o', 'bien parenthésé'], ['n', 'mal parenthésé']], ok ? 'o' : 'n'), Nn('\\text{hauteur maximale de la pile}', mx, '', EXACT)],
+    corr: `<p>${ok ? 'Chaque fermante correspond à l\'ouvrante du sommet et la pile est vide à la fin : bien parenthésé.' : 'Une fermante ne correspond pas à l\'ouvrante dépilée : mal parenthésé.'} La pile atteint ${mx} éléments${ok ? '' : ' avant l\'erreur'}.</p>` };
+};
+
+/* ---------- 11. Arbres binaires de recherche ---------- */
+GEN.abr = (d, g) => {
+  const keys = g.shuffle(Array.from({ length: 20 }, (_, i) => i + 1)).slice(0, d === 0 ? 6 : 8); let t = null; keys.forEach(k => { t = bstInsert(t, k); });
+  if (d === 0) return { title: 'Construire un ABR', q: `<p>On insère dans l'ordre, dans un ABR vide, les clés ${lst(keys)}. Donner le parcours préfixe (racine, gauche, droite) puis le parcours infixe.</p>`,
+    items: [Sq('\\text{préfixe}', pre(t)), Sq('\\text{infixe}', ino(t))], corr: `<p>Chaque clé descend à gauche si elle est plus petite, à droite sinon, jusqu'à une place vide.</p>` + figTree(t) + `<p>Préfixe : ${lst(pre(t))}. Infixe : ${lst(ino(t))}, toujours la suite triée pour un ABR.</p>` };
+  if (d === 1) { const k = g.pick(keys); return { title: 'Recherche dans un ABR', q: `<p>ABR obtenu en insérant ${lst(keys)}. Combien de nœuds visite-t-on pour trouver ${k} (en comptant la racine et le nœud trouvé) ? Quelle est la plus grande clé, et combien de nœuds visite-t-on pour l'atteindre ?</p>`,
+    items: [Nn(`\\text{nœuds visités pour } ${k}`, depthOf(t, k), '', EXACT), Nn('\\text{clé max}', Math.max(...keys), '', EXACT), Nn('\\text{nœuds visités pour le max}', depthOf(t, Math.max(...keys)), '', EXACT)],
+    corr: '<p>On part de la racine et on descend à gauche ou à droite selon la comparaison. Le maximum est le nœud le plus à droite : on suit les fils droits.</p>' + figTree(t) + '<p>Coût d\'une recherche : la hauteur, \\(O(\\log n)\\) si l\'arbre est équilibré, \\(O(n)\\) s\'il est dégénéré.</p>' }; }
+  return { title: 'ABR dégénéré', q: '<p>Questions sur les ABR :</p>',
+    items: [Ch('On insère 1, 2, 3, …, n dans cet ordre. La recherche de n coûte :', CPX, 'n'), Ch('Dans un ABR équilibré à n nœuds, la recherche coûte :', CPX, 'log'), Sq(`\\text{parcours infixe de l'ABR de } ${lst(keys)}`, ino(t))],
+    corr: '<p>Insérer des clés triées donne un arbre-peigne (chaque nœud n\'a qu\'un fils droit) : une liste chaînée, recherche en \\(O(n)\\). Équilibré : hauteur en \\(\\log_2 n\\). Le parcours infixe d\'un ABR donne toujours les clés triées.</p>' };
+};
+
+/* ---------- 12. Arbres binaires ---------- */
+GEN.arbre = (d, g) => {
+  const t = randTree(g, d === 0 ? 6 : 8);
+  if (d === 0) { const ev = pre(t).filter(v => v % 2 === 0).length; return { title: 'Compter dans un arbre', q: '<p>Pour l\'arbre ci-dessous, donner le nombre de nœuds, le nombre de feuilles et le nombre de nœuds d\'étiquette paire (méthode <code>nbPairs</code> du TD 7).</p>' + figTree(t),
+    items: [Nn('\\text{nœuds}', size(t), '', EXACT), Nn('\\text{feuilles}', leaves(t), '', EXACT), Nn('\\text{étiquettes paires}', ev, '', EXACT)], corr: `<p>Récursivement : \\(\\mathrm{taille}(A) = 1 + \\mathrm{taille}(G) + \\mathrm{taille}(D)\\), 0 pour l'arbre vide ; une feuille n'a aucun fils. ${size(t)} nœuds, ${leaves(t)} feuilles, ${ev} étiquettes paires.</p>` }; }
+  return { title: 'Parcours d\'un arbre binaire', q: `<p>Donner le parcours ${d === 1 ? 'préfixe (racine, gauche, droite)' : 'infixe (gauche, racine, droite) et le parcours postfixe (gauche, droite, racine)'} de l'arbre.</p>` + figTree(t),
+    items: d === 1 ? [Sq('\\text{préfixe}', pre(t))] : [Sq('\\text{infixe}', ino(t)), Sq('\\text{postfixe}', post(t))],
+    corr: `<p>${d === 1 ? `Préfixe : on traite la racine avant ses sous-arbres : ${lst(pre(t))}.` : `Infixe : ${lst(ino(t))} ; postfixe : ${lst(post(t))}.`} Ces parcours en profondeur s'écrivent en 3 lignes récursives dans la classe <code>Noeud</code>.</p>` };
+};
+
+/* =====================================================================
+   VÉRIFICATION
+   ===================================================================== */
+function check(it, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (it.type === 'choice') return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' };
+  if (it.type === 'seq') {   // suite d'entiers séparés par des virgules
+    const t = raw.trim(); if (!t) return { st: 'empty' };
+    const xs = t.replace(/[\[\]{}()]/g, ' ').split(/[\s,;]+/).filter(Boolean);
+    if (xs.some(x => !/^-?\d+$/.test(x))) return { st: 'err', msg: 'écris des entiers séparés par des virgules.' };
+    const v = xs.map(Number);
+    if (v.length !== it.val.length) return { st: 'bad', msg: v.length + ' valeur' + (v.length > 1 ? 's' : '') + ' au lieu de ' + it.val.length + '.' };
+    return { st: v.every((x, i) => x === it.val[i]) ? 'ok' : 'bad' };
+  }
+  if (it.type === 'expr') { const r = checkExpr(raw, it); if (r.st === 'sign') return { st: 'bad', msg: 'au signe près : vérifie l\'orientation.' }; return r; }
+  const q = parseNum(raw, it.unit);
+  if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
+  const tol = Math.max((it.tol || 0.02) * Math.abs(it.val), 1e-9);
+  if (Math.abs(q.v - it.val) <= tol) return { st: 'ok' };
+  if (Math.abs(q.v + it.val) <= tol) return { st: 'bad', msg: 'attention au signe.' };
+  const ratio = q.v / it.val;
+  if (it.val && [1e3, 1e-3, 1e2, 1e-2, 1e6, 1e-6].some(f => Math.abs(ratio / f - 1) < 0.02)) return { st: 'bad', msg: 'bon nombre, mauvaise puissance de 10 : vérifie les unités.' };
+  return { st: 'bad' };
+}
+const fbHTML = r => PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+function itemHTML(it, id, val) {
+  if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
+  const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
+  if (it.type === 'seq') return `<div class="it full" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="ex : 3, 7, 12" value="${esc(val || '')}"></div><div class="fb"></div></div>`;
+  if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="valeur" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+}
+const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
+function preview(inp) {
+  const pv = $(`[data-pv="${inp.dataset.id}"]`); if (!pv) return;
+  const it = findItem(inp.dataset.id); if (!it) return;
+  if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+  const P = parseF(inp.value, it.vars, false);
+  pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
+}
+const HELP = '<p class="fine" style="margin-top:12px">Réponses : un nombre, ou une suite de valeurs séparées par des virgules (<code>3, 7, 12</code>) quand on demande un affichage ou un parcours. Les complexités se choisissent dans la liste.</p>';
+
+
+/* =====================================================================
+   COMPÉTENCES ET PROGRESSION
+   ===================================================================== */
+const CH = ['Java et objets', 'Complexité et récursivité', 'Gloutons et programmation dynamique', 'Structures de données'];
+const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, esc }) : {};
+const SK = [
+  { id: 'trace', ch: 0, name: 'Lire un programme Java', fiche: 0 },
+  { id: 'objets', ch: 0, name: 'Objets, références, static', fiche: 0 },
+  { id: 'tableaux', ch: 0, name: 'Tableaux, ArrayList, HashMap', fiche: 1 },
+  { id: 'complex', ch: 1, name: 'Complexité', fiche: 2 },
+  { id: 'recur', ch: 1, name: 'Récursivité', fiche: 2 },
+  { id: 'dpr', ch: 1, name: 'Diviser pour régner', fiche: 3 },
+  { id: 'glouton', ch: 2, name: 'Algorithmes gloutons', fiche: 3 },
+  { id: 'dyn', ch: 2, name: 'Programmation dynamique', fiche: 3 },
+  { id: 'edit', ch: 2, name: 'Distance d\'édition', fiche: 3 },
+  { id: 'pile', ch: 3, name: 'Piles et files', fiche: 4 },
+  { id: 'abr', ch: 3, name: 'Arbres binaires de recherche', fiche: 4 },
+  { id: 'arbre', ch: 3, name: 'Arbres binaires, parcours', fiche: 4 }
+];
+
+let CUR = null, EXAM = null;
+function findItem(id) {
+  if (CUR && CUR.ex) { const it = CUR.ex.items.find(x => x.id === id); if (it) return it; }
+  if (EXAM && EXAM.exs) for (const ex of EXAM.exs) for (const p of ex.parts) { const it = p.items.find(x => x.id === id); if (it) return it; }
+  return null;
+}
+function exHTML(ex) {
+  return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>${ex.fig || ''}
+    <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
+    ${ex.items.some(it => it.type === 'expr') ? HELP : ''}
+    <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
+    <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details></article>`;
+}
+function renderEx() {
+  const host = $('#exHost'); if (!host || !CUR) return;
+  if (E.lessonGate(host)) return;
+  const k = CUR.k, s = skS(pst(), k.id);
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+    + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
+    + exHTML(CUR.ex);
+  mathIn(host);
+  CUR.ex.items.forEach(it => { if (it.id in CUR.first) { const fb = $(`.it[data-id="${it.id}"] .fb`, host); if (fb) fb.innerHTML = fbHTML(check(it, valOf(host, it.id))); } });
+  $$('input[data-expr]', host).forEach(preview);
+  E.decorateEx(host);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function checkCur() {
+  if (!CUR || CUR.done) return;
+  const host = $('#exHost');
+  CUR.ex.items.forEach(it => {
+    const r = check(it, valOf(host, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, host);
+    if (fb) fb.innerHTML = fbHTML(r);
+    if (r.st !== 'empty' && r.st !== 'err' && !(it.id in CUR.first)) CUR.first[it.id] = r.st === 'ok' && !CUR.peek ? E.credit() : 0;
+  });
+  saveCur();
+  if (CUR.ex.items.every(it => it.id in CUR.first)) finish(CUR.ex.items.reduce((a, it) => a + CUR.first[it.id], 0) / CUR.ex.items.length);
+}
+
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+let VIEW = 'home';
+function nextCC() { return SiteSubjects.cc('alg3'); }
+function vHome() {
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, cc = nextCC();
+  const days = cc ? Math.round((new Date(new Date(cc).toDateString()) - new Date(new Date().toDateString())) / 864e5) : null;
+  const when = cc ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc) : 'date à confirmer';
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">ALGO-S3 · Algorithmique 2 en Java · P. Rannou</p><h1>Réussir le DS d'algorithmique</h1>
+    <p class="lede">Évaluation : TP à rendre, un DS en milieu de semestre, un DS en fin de semestre et un oral (40 min de préparation, 20 min d'oral) sur les TP. Le cours de M. Rannou : bases de Java, objets, tableaux et collections, arbres, <b>diviser pour régner</b>, <b>programmation dynamique</b>, piles, files et <b>arbres binaires de recherche</b>, avec la <b>complexité</b> en fil rouge.</p></div>
+    <section class="card"><div class="count"><b>${days == null ? 'À confirmer' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>Prochain DS d'algorithmique : ${esc(when)}</span></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées : on lit du Java, on calcule des complexités et on déroule les algorithmes du cours à la main. La progression s'adapte à tes résultats.</p>
+        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
+      <section class="card"><h2>Sujet blanc (1 h 30)</h2><p class="sub">Trois exercices notés sur 20 : lire du Java (6 pts), algorithmes (7 pts), structures de données (7 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
+    </div>
+    <section class="card"><h2>Écrire du code</h2><p class="sub">Le DS demande aussi d'écrire des méthodes Java (comme dans le poly de TD). Ce site entraîne la partie « à la main » ; pour l'écriture, refais les exercices du poly et les TP, sans IDE.</p></section>`;
+  mathIn(app);
+}
+let FREE = { id: 'trace', d: 0 };
+function vExos() {
+  app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Les données changent à chaque fois.</p></div>
+    <section class="card"><div class="seg">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div></section>
+    <div id="exHost" style="display:grid;gap:16px"></div>`;
+  startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+}
+const FICHES = [
+  ['1. Bases de Java et objets', 'chap. 1 et 2', `<ul><li>Types primitifs (<code>int</code>, <code>double</code>, <code>boolean</code>, <code>char</code>) et références (objets, tableaux). Division entre <code>int</code> : entière ; <code>%</code> : reste.</li><li>Classe : attributs (souvent <code>private</code>), constructeurs, méthodes ; <code>new</code> crée un objet.</li><li><code>static</code> : appartient à la classe (partagé), pas à un objet.</li><li>Affectation d'objets : <code>q = p</code> copie la référence (alias), pas l'objet.</li><li>Passage par valeur : une méthode ne peut pas changer un <code>int</code> de l'appelant, mais peut modifier le contenu d'un tableau ou d'un objet reçu.</li></ul>`],
+  ['2. Tableaux et collections', 'chap. 3', `<ul><li>Tableau : taille fixe, <code>t.length</code>, accès \\(O(1)\\). Matrice : <code>int[][] m = new int[n][p]</code>.</li><li><code>ArrayList&lt;Integer&gt;</code> : <code>add(v)</code>, <code>add(i, v)</code> (décale), <code>get(i)</code>, <code>set(i, v)</code>, <code>remove(i)</code>, <code>size()</code>.</li><li><code>HashMap&lt;K, V&gt;</code> : <code>put</code>, <code>get</code> (null si absent), <code>getOrDefault</code>, <code>containsKey</code>, <code>keySet()</code> ; opérations en \\(O(1)\\) en moyenne.</li></ul>`],
+  ['3. Complexité et récursivité', 'fil rouge', `<ul><li>On compte les opérations élémentaires en fonction de la taille n, à une constante près : \\(O(1) < O(\\log n) < O(n) < O(n\\log n) < O(n^2) < O(2^n)\\).</li><li>Boucle de n tours : \\(O(n)\\) ; deux imbriquées : \\(O(n^2)\\) ; variable doublée ou divisée par 2 : \\(O(\\log n)\\).</li><li>Fonction récursive : un cas de base, un appel sur un problème plus petit. Complexité : équation de récurrence. \\(T(n) = T(n/2) + O(1)\\) : \\(O(\\log n)\\) ; \\(2T(n/2) + O(n)\\) : \\(O(n\\log n)\\) ; \\(T(n - 1) + T(n - 2)\\) : exponentiel.</li></ul>`],
+  ['4. Paradigmes : glouton, diviser pour régner, dynamique', 'chap. 5 et 6, TD 5 à 7', `<ul><li><b>Glouton</b> : un choix localement optimal à chaque étape, jamais remis en cause. Exact pour certains problèmes (stations, rendu de monnaie en euros), faux en général (système [6, 4, 1] pour 8).</li><li><b>Diviser pour régner</b> : couper en sous-problèmes indépendants, résoudre récursivement, combiner (dichotomie, tri fusion, exponentiation rapide, Estrin, FFT).</li><li><b>Programmation dynamique</b> : sous-problèmes qui se chevauchent ; équation récursive puis tableau rempli dans le bon ordre. Rendu de monnaie : \\(\\mathrm{valOpt}(x) = 1 + \\min_{c_i \\le x}\\mathrm{valOpt}(x - c_i)\\). Distance d'édition : \\(D[i][j] = \\min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + [x_i \\neq y_j])\\).</li></ul>`],
+  ['5. Structures de données', 'chap. 4 et 7, TD 8 et 9', `<ul><li><b>Pile</b> (LIFO) : <code>empile</code>, <code>depile</code>, <code>estVide</code> ; avec une ArrayList, on travaille en fin de liste (\\(O(1)\\)). Usages : parenthésage, appels récursifs.</li><li><b>File</b> (FIFO) : <code>enfile</code> en queue, <code>defile</code> en tête ; avec deux ArrayList (arrivée, départ) : on ne transvase que quand la liste de départ est vide.</li><li><b>Arbre binaire</b> : classes <code>Noeud</code> (valeur, filsGauche, filsDroit) et <code>Arbre</code> (racine). Parcours préfixe, infixe, postfixe ; taille, hauteur, feuilles par récursivité.</li><li><b>ABR</b> : clés du sous-arbre gauche < clé < clés du sous-arbre droit. Recherche, insertion en \\(O(h)\\) ; infixe = ordre croissant. Suppression d'un nœud à deux fils : on le remplace par le plus grand de gauche ou le plus petit de droite.</li></ul>`]
+];
+function vCours(open) {
+  app.innerHTML = `<div><p class="eyebrow">Algorithmique 2 · CUPGE2</p><h1>Le cours utile</h1><p class="lede">Les 7 chapitres de M. Rannou et le poly de TD condensés en 5 fiches.</p></div>
+    ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
+    ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
+  mathIn(app);
+  if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+const DUR = 5400;
+const EXAM_PLAN = [['Exercice 1 · Lire du Java', [['trace', 1], ['tableaux', 1], ['complex', 1]], 6], ['Exercice 2 · Algorithmes', [['glouton', 1], ['dpr', 1], ['edit', 1]], 7], ['Exercice 3 · Structures de données', [['pile', 1], ['abr', 1]], 7]];
+const ANN = [];
+
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function vBlanc() {
+  const E = ls.get(EK, null);
+  if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
+  if (EXAM) return renderExam();
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Des questions comme au CC : ce qu'affiche un programme Java, complexité, glouton, diviser pour régner, programmation dynamique, piles, files et arbres binaires de recherche.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<span class="fine">Au CC, aucun document : garde l'onglet Cours fermé.</span></div></section>
+    ${annCard()}
+    <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+}
+function renderExam() {
+  if (EXAM.ann) return annRender();   // vrai CC retapé (core.js)
+  EXAM.exs = examExos(EXAM.seed);
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : ''}Sujet blanc d'algorithmique</p><h1>CC · 1 h 30</h1></div>`
+    + EXAM.exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3><div class="q">${p.q}</div>${p.fig || ''}<div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}${p.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+    + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
+      : `<section class="card">${HELP}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
+  mathIn(app);
+  $$('input[data-expr]', app).forEach(preview);
+  if (EXAM.done && EXAM.fb) Object.entries(EXAM.fb).forEach(([id, h]) => { const fb = $(`.it[data-id="${id}"] .fb`, app); if (fb) fb.innerHTML = h; });
+  if (EXAM.done) hideCorr();   // corrigés des parties ratées masqués
+  startTick();
+}
+const saveExam = () => { const { exs, ...rest } = EXAM; ls.set(EK, rest); };
+function submitExam(auto) {
+  if (EXAM && EXAM.ann) return annSubmit(auto);
+  if (!EXAM || EXAM.done) return;
+  if (!auto && !confirm('Rendre la copie ?')) return;
+  stopTick();
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  for (const ex of exs) {
+    const its = [].concat(...ex.parts.map(p => p.items)); let got = 0;
+    for (const it of its) { const r = check(it, EXAM.ans[it.id] || ''); fb[it.id] = fbHTML(r); got += tally(it, r.st === 'ok' ? 1 : 0); }
+    note += ex.pts * got / its.length;
+  }
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), ...examRecord() }); ls.set(HK, H);
+  EXAM.closed = true; saveExam();   // gardé « rendu » : les autres appareils le retirent
+  if (auto) toast('Temps écoulé : copie rendue.');
+  renderExam(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+let saveT = 0;
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
+  const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
+  const fd = e.target.closest('[data-fd]'); if (fd) { FREE.d = +fd.dataset.fd; vExos(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'check') checkCur();
+  else if (act === 'next') nextPath();
+  else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
+  else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false }; saveExam(); renderExam(); }
+  else if (act === 'submit') submitExam(false);
+  else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input')) return;
+  const id = t.dataset.id || t.name; if (!id) return;
+  if (t.dataset.expr) preview(t);
+  if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }
+  else if (CUR && !CUR.done && VIEW !== 'blanc') { CUR.ans[id] = t.value; clearTimeout(saveT); saveT = setTimeout(saveCur, 400); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
+
+window.__ALG3 = { GEN, build, check, parseF, evF, texF, parseNum, SK, VD, FICHES, ANN, LEARN };   // tests
+E.start();
+})();
+</script>
+</body>
+</html>

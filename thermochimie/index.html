@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thermochimie · Entraînement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="../subjects.js?v=2026120901"></script>
+<script src="../core.js?v=2026120702"></script>
+<script src="learn.js?v=2026120901"></script>
+<script defer src="../account.js" data-lazy></script>
+<script defer src="../gemini.js?v=2026120301"></script>
+<link rel="stylesheet" href="../core.css?v=2026120702">
+<style>
+:root{
+  --accent:var(--phys); --accent-soft:var(--phys-soft);
+  --phys:#0e7490; --phys-soft:#e0f2f7;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --phys:#22d3ee; --phys-soft:#0f2e36;
+  }
+}
+:root[data-theme="dark"]{
+  --phys:#22d3ee; --phys-soft:#0f2e36;
+}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1px 5px;border-radius:5px;border:1px solid var(--rule)}
+.katex{font-size:1.05em}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:italic 700 17px/1 var(--serif)}
+.lede{font:italic 18px/1.5 var(--serif);color:var(--ink-2);margin-top:10px;max-width:720px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-width:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--warn-soft);color:var(--warn)}
+.bar.mid>i{background:var(--warn)} .bar.low>i{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
+.count span{color:var(--ink-2)}
+/* exercices */
+.ex .q{font:17px/1.6 var(--serif);margin-top:8px}
+.ex .q p+p{margin-top:8px}
+.it{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 12px;align-items:center}
+.it-lab{text-align:right;font:16px/1.3 var(--serif);overflow-wrap:anywhere}
+.it-lab.w{font:15px/1.4 var(--sans);text-align:left}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.it.full .fb,.it.full .pv,.it.full .vh{grid-column:1}
+.it-in input[type=text]{flex:1;min-width:0;width:100%;max-width:340px;font:15px/1.3 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:9px;padding:9px 12px;min-height:42px}
+.it.ex-expr .it-in input[type=text]{max-width:none}
+.unit{font:15px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pv,.vh{grid-column:2;min-width:0;overflow-x:auto;overflow-y:hidden}
+.pv{padding:3px 0}
+.pv{font-size:15px;color:var(--ink-2);min-height:0}
+.pv:empty{display:none}
+.vh{font-size:12.5px;color:var(--muted)}
+.fb{grid-column:2;font-size:14px;color:var(--ink-2);min-width:0;overflow-x:auto;overflow-y:hidden}
+.fb:empty{display:none}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);cursor:pointer;font-size:14.5px}
+.ch:has(input:checked){border-color:var(--pen);background:var(--pen-soft)}
+.expl{margin-top:8px;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);font:16px/1.6 var(--serif);overflow-x:auto}
+.expl p+p,.expl ul{margin-top:8px}
+.expl ul{padding-left:20px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)} .lvl i.on{background:var(--phys)}
+.res{border-color:color-mix(in srgb,var(--pen) 40%,transparent)}
+/* cours */
+.fiche{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fiche>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px;cursor:pointer;list-style:none;font:600 18px/1.3 var(--serif)}
+.fiche>summary::-webkit-details-marker{display:none}
+.fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
+.fiche .body ul,.fiche .body ol{padding-left:22px}
+table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
+table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+.fig{display:block;width:100%;max-width:440px;height:auto;margin:14px auto 0}
+.fig .st{stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .cab{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .thin{stroke:var(--muted);stroke-width:1.1;fill:none}
+.fig .thin2{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .dash{stroke-dasharray:5 4}
+.fig .fo{stroke:var(--bad);stroke-width:2.6;fill:none}
+.fig .mkf{fill:var(--bad)} .fig .mkk{fill:var(--muted)}
+.fig .dm{stroke:var(--muted);stroke-width:1}
+.fig .ax{stroke:var(--ink-2);stroke-width:1.4}
+.fig .ang{stroke:var(--pen);stroke-width:1.5;fill:none}
+.fig .sup{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.fig .beam{fill:var(--sheet-2);stroke:var(--ink);stroke-width:2.4}
+.fig .pt{fill:var(--ink)}
+.fig text{fill:var(--ink);font:600 14px/1 var(--sans)}
+.fig text.fl{fill:var(--bad);font-weight:700}
+.fig text.dt{fill:var(--muted);font-weight:500;font-size:13px}
+.fig text.at{fill:var(--pen)}
+@media (max-width:760px){
+  .card{padding:18px}
+  .it{grid-template-columns:1fr}
+  .it-lab{text-align:left}
+  .fb,.pv,.vh{grid-column:1}
+  .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
+  .fiche .body{padding:4px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">ΔG</span><div><strong>Thermochimie</strong><small>L2 · CC de A. Renaud</small></div></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" class="tab" data-tab="home">Accueil</button>
+    <button type="button" class="tab" data-tab="path">Parcours</button>
+    <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab" data-tab="exos">Exos</button>
+    <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+  </nav>
+  <span class="clock" id="clock" hidden></span>
+  <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+// Moteur commun (core.js) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc
+const E = SiteCore({ get ANN() { return ANN; }, id: 'thc', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
+  get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
+  get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
+  exam: () => examExos(EXAM.seed, EXAM.plan),
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
+  startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakButton, hideCorr, copyTag } = E;
+function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+
+/* ---------- nombres et unités ---------- */
+function nfmt(x, s = 3, tex = false) {
+  if (!isFinite(x)) return '?';
+  if (Math.abs(x) < 1e-12) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  if (e >= 6 || e <= -3) {
+    let m = +(x / Math.pow(10, e)).toPrecision(s), ee = e; if (Math.abs(m) >= 10) { m /= 10; ee++; }
+    const ms = String(+m.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+    return tex ? `${ms} \\times 10^{${ee}}` : `${ms} × 10^${ee}`;
+  }
+  return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+}
+const tN = (x, s = 3) => nfmt(x, s, true);
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
+const UN = {
+  'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
+  's': { s: 1, ms: 1e-3, 'µs': 1e-6, 'μs': 1e-6, us: 1e-6, min: 60, mn: 60, h: 3600, j: 86400, jour: 86400, jours: 86400 },
+  'm/s': { 'm/s': 1, 'm.s-1': 1, 'ms-1': 1, 'km/h': 1 / 3.6, 'km.h-1': 1 / 3.6, 'km/s': 1e3, 'km.s-1': 1e3, 'cm/s': .01, 'µm/s': 1e-6, 'μm/s': 1e-6, 'um/s': 1e-6 },
+  'm/s²': { 'm/s2': 1, 'm.s-2': 1, 'ms-2': 1 },
+  'N': { N: 1, kN: 1e3, daN: 10, mN: 1e-3 },
+  'J': { J: 1, kJ: 1e3, mJ: 1e-3, MJ: 1e6, GJ: 1e9 },
+  'W': { W: 1, kW: 1e3 },
+  'rad/s': { 'rad/s': 1, 'rad.s-1': 1, 's-1': 1, '/s': 1, '1/s': 1 },
+  's⁻¹': { 's-1': 1, '/s': 1, '1/s': 1, 'rad/s': 1 },
+  'kg': { kg: 1, g: 1e-3, mg: 1e-6, t: 1e3 },
+  '°': { '°': 1, deg: 1, 'degrés': 1, degres: 1 },
+  'kg·m²/s': { 'kg.m2/s': 1, 'kg.m2.s-1': 1, 'J.s': 1, Js: 1, 'kgm2/s': 1 },
+  'N·m': { 'N.m': 1, Nm: 1, 'm.N': 1, 'kN.m': 1e3, kNm: 1e3 },
+  'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
+  '': {}
+};
+function parseNum(raw, unit) {
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  if (!s) return { err: '' };
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
+  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
+  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+  if (!u) return { v };
+  const f = (UN[unit] || {})[u];
+  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
+  return { v: v * f };
+}
+
+/* ---------- formules littérales ---------- */
+// nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
+const VD = { T: ['T', 300, 2000], P: ['P', .5, 5], x: ['x', .1, .9] };
+const FUNCS = { sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
+const FTEX = { sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function parseF(src, vars, std) {
+  let s = String(src);
+  if (s.includes('=')) s = s.split('=').pop();
+  s = s.replace(/\\(left|right)/g, '').replace(/\\[,;:! ]/g, '').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\\(cdot|times)/g, '*');
+  for (let k = 0; k < 6 && /[{}]/.test(s); k++) s = s.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/_\{([^{}]*)\}/g, '$1').replace(/\^\{([^{}]*)\}/g, '^($1)');
+  s = s.replace(/\\/g, '')
+    .replace(/[{\[]/g, '(').replace(/[}\]]/g, ')').replace(/_/g, '').replace(/\s+/g, '');
+  if (!s) return { err: '' };
+  const cands = [];
+  vars.forEach(v => { cands.push([v, 'var', v]); (VD[v][3] || []).filter(a => !vars.includes(a)).forEach(a => cands.push([a, 'var', v])); });
+  Object.keys(FUNCS).forEach(f => cands.push([f, 'fn', f === '√' ? 'sqrt' : f]));
+  cands.push(['pi', 'pi'], ['π', 'pi']);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
+    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
+    if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
+    toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: 'pi' });
+    i += c[0].length;
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const start = k => k && (k.t === 'num' || k.t === 'var' || k.t === '(' || k.t === 'fn' || k.t === 'pi');
+  function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
+  function term() {
+    let a = jux();
+    for (;;) {
+      if (peek() && (peek().t === '*' || peek().t === '/')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: jux() }; }
+      else if (std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() };
+      else return a;
+    }
+  }
+  function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
+  function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
+  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function atom() {
+    const k = toks[p++]; if (!k) throw 'formule incomplète';
+    if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
+    if (k.t === 'var') return { t: 'var', n: k.n };
+    if (k.t === 'pi') return { t: 'pi' };
+    if (k.t === 'fn') { let e = null; if (peek() && peek().t === '^') { p++; e = atom(); } let a; if (peek() && peek().t === '(') { p++; a = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; } else a = std ? power() : jux(); const f = { t: 'fn', f: k.f, a }; return e ? { t: 'bin', op: '^', a: f, b: e } : f; }
+    if (k.t === '(') { const e = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; return e; }
+    throw 'symbole « ' + k.t + ' » mal placé';
+  }
+  try { const ast = expr(); if (p < toks.length) throw 'symbole « ' + toks[p].t + ' » mal placé'; return { ast }; }
+  catch (e) { return { err: String(e) }; }
+}
+function evF(n, v) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return v[n.n];
+    case 'pi': return Math.PI;
+    case 'neg': return -evF(n.a, v);
+    case 'fn': return FUNCS[n.f](evF(n.a, v));
+    default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+  }
+}
+function texF(n) {
+  const isSum = x => x.t === 'neg' || (x.t === 'bin' && (x.op === '+' || x.op === '-'));
+  const wrap = x => isSum(x) ? '\\left(' + texF(x) + '\\right)' : texF(x);
+  switch (n.t) {
+    case 'num': return n.s.replace('.', '{,}');
+    case 'var': return VD[n.n][0];
+    case 'pi': return '\\pi';
+    case 'neg': return '-' + wrap(n.a);
+    case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
+    default:
+      if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
+      if (n.op === '+') return texF(n.a) + ' + ' + texF(n.b);
+      if (n.op === '-') return texF(n.a) + ' - ' + wrap(n.b);
+      if (n.op === '^') return '{' + (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '}^{' + texF(n.b) + '}';
+      { const A = n.a.t === 'neg' ? texF(n.a) : wrap(n.a), B = wrap(n.b); return A + (/^[0-9]/.test(B) ? ' \\times ' : '\\,') + B; }
+  }
+}
+function checkExpr1(P, it) {
+  if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
+  let ok = true, opp = true;
+  for (let t = 0; t < 8; t++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[1] + Math.random() * (d[2] - d[1]); });
+    const r = it.ref(v), u = evF(P.ast, v);
+    if (!isFinite(r)) { t--; continue; }
+    if (!isFinite(u)) { ok = opp = false; break; }
+    const tol = 1e-6 * Math.max(1, Math.abs(r));
+    if (Math.abs(u - r) > tol) ok = false;
+    if (Math.abs(u + r) > tol || Math.abs(r) < 1e-9) opp = false;
+  }
+  return { st: ok ? 'ok' : opp ? 'sign' : 'bad' };
+}
+function checkExpr(raw, it) {
+  const a = checkExpr1(parseF(raw, it.vars, false), it);
+  if (a.st === 'ok' || a.st === 'empty' || a.st === 'err') return a;
+  const b = checkExpr1(parseF(raw, it.vars, true), it);   // autre lecture de « v0^2/2g »
+  return b.st === 'ok' ? b : a;
+}
+const varsHint = vs => 'avec ' + vs.map(v => { const al = (VD[v][3] || [])[0]; return '<code>' + esc(v) + '</code>' + (al && al.length === 1 && /[^a-zA-Z]/.test(al) ? ' ou ' + esc(al) : ''); }).join(', ');
+
+/* =====================================================================
+   SCHÉMAS (SVG générés : repère écran, y vers le bas)
+   ===================================================================== */
+const fx1 = x => Math.round(x * 10) / 10;
+const FIG_DEFS = '<defs><marker id="mkF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="mkf"/></marker><marker id="mkK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkk"/></marker></defs>';
+const fig = (body, h = 230) => `<svg class="fig" viewBox="0 0 400 ${h}" role="img" aria-label="Schéma de l'exercice">${FIG_DEFS}${body}</svg>`;
+const sv = {
+  line: (x1, y1, x2, y2, c = 'st') => `<line class="${c}" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}"/>`,
+  poly: (pts, c = 'st') => `<polyline class="${c}" points="${pts.map(p => fx1(p[0]) + ',' + fx1(p[1])).join(' ')}"/>`,
+  text: (x, y, s, a = 'middle', c = '') => `<text x="${fx1(x)}" y="${fx1(y)}" text-anchor="${a}" class="${c}">${s}</text>`,
+  // force : flèche de (x1,y1) vers (x2,y2), étiquette près de la pointe
+  force(x1, y1, x2, y2, lab, dx = 10, dy = -6) { return `<line class="fo" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}" marker-end="url(#mkF)"/>` + (lab ? sv.text(x2 + dx, y2 + dy, lab, dx < 0 ? 'end' : 'start', 'fl') : ''); },
+  // force d'angle phi (degrés, sens trigo) qui ARRIVE au point (x,y) ou en PART (from = true)
+  forceAt(x, y, phi, len, lab, from) { const ux = Math.cos(phi * Math.PI / 180), uy = -Math.sin(phi * Math.PI / 180); return from ? sv.force(x, y, x + ux * len, y + uy * len, lab, ux < -0.3 ? -10 : 10, uy > 0.3 ? 14 : -6) : sv.force(x - ux * len, y - uy * len, x, y, '') + (lab ? sv.text(x - ux * (len + 14), y - uy * (len + 14) + 5, lab, 'middle', 'fl') : ''); },
+  dot: (x, y) => `<circle cx="${fx1(x)}" cy="${fx1(y)}" r="3.2" class="pt"/>`,
+  wall(x, y, h, side = -1) { let s = sv.line(x, y - h / 2, x, y + h / 2, 'thin2'); for (let i = 0; i <= h; i += 9) s += sv.line(x, y - h / 2 + i, x + side * 8, y - h / 2 + i + 8, 'thin'); return s; },
+  ground(x, y, w) { let s = sv.line(x - w / 2, y, x + w / 2, y, 'thin2'); for (let i = 0; i <= w; i += 9) s += sv.line(x - w / 2 + i, y, x - w / 2 + i - 8, y + 8, 'thin'); return s; },
+  pin: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 18)} L${fx1(x + 11)},${fx1(y + 18)} Z"/><circle class="sup" cx="${fx1(x)}" cy="${fx1(y)}" r="4.5"/>` + sv.ground(x, y + 18, 34),
+  roller: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 14)} L${fx1(x + 11)},${fx1(y + 14)} Z"/><circle class="sup" cx="${fx1(x - 6)}" cy="${fx1(y + 18)}" r="3.5"/><circle class="sup" cx="${fx1(x + 6)}" cy="${fx1(y + 18)}" r="3.5"/>` + sv.ground(x, y + 22, 34),
+  dimH(x1, x2, y, lab) { return `<line class="dm" x1="${fx1(x1)}" y1="${fx1(y)}" x2="${fx1(x2)}" y2="${fx1(y)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text((x1 + x2) / 2, y - 5, lab, 'middle', 'dt'); },
+  dimV(x, y1, y2, lab) { return `<line class="dm" x1="${fx1(x)}" y1="${fx1(y1)}" x2="${fx1(x)}" y2="${fx1(y2)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text(x - 6, (y1 + y2) / 2 + 4, lab, 'end', 'dt'); },
+  arc(cx, cy, r, a1, a2, lab) {   // angles en degrés, sens trigo
+    const P = a => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)], p1 = P(a1), p2 = P(a2), m = (a1 + a2) / 2, q = [cx + (r + 13) * Math.cos(m * Math.PI / 180), cy - (r + 13) * Math.sin(m * Math.PI / 180) + 5];
+    return `<path class="ang" d="M${fx1(p1[0])},${fx1(p1[1])} A${r},${r} 0 0 ${a2 > a1 ? 0 : 1} ${fx1(p2[0])},${fx1(p2[1])}"/>` + (lab ? sv.text(q[0], q[1], lab, 'middle', 'at') : '');
+  },
+  axes(x, y, lx = 'x', ly = 'y') { return `<line class="ax" x1="${x}" y1="${y}" x2="${x + 38}" y2="${y}" marker-end="url(#mkK)"/><line class="ax" x1="${x}" y1="${y}" x2="${x}" y2="${y - 38}" marker-end="url(#mkK)"/>` + sv.text(x + 44, y + 4, lx, 'start', 'dt') + sv.text(x, y - 44, ly, 'middle', 'dt') + `<circle class="thin" cx="${x}" cy="${y}" r="4"/>` + sv.text(x - 8, y + 14, 'z', 'end', 'dt'); }
+};
+
+/* =====================================================================
+   GÉNÉRATEURS D'EXERCICES · thermochimie (A. Renaud, CUPGE2)
+   items : num (valeur + unité) · expr · choice
+   ===================================================================== */
+Object.assign(TU, { 'kJ/mol': '\\mathrm{kJ\\,mol^{-1}}', 'J/mol': '\\mathrm{J\\,mol^{-1}}', 'J/(K·mol)': '\\mathrm{J\\,K^{-1}\\,mol^{-1}}', 'K': '\\mathrm K', 'bar': '\\mathrm{bar}', 'mol': '\\mathrm{mol}' });
+Object.assign(UN, {
+  'kJ/mol': { 'kJ/mol': 1, 'kJ.mol-1': 1, 'kJ/mol-1': 1, kJ: 1, 'J/mol': 1e-3, 'J.mol-1': 1e-3, J: 1e-3 },
+  'J/(K·mol)': { 'J/(K.mol)': 1, 'J/K/mol': 1, 'J.K-1.mol-1': 1, 'J/(mol.K)': 1, 'J/mol/K': 1, 'J.mol-1.K-1': 1, 'JK-1mol-1': 1, 'J/K': 1, 'J.K-1': 1, 'kJ/(K.mol)': 1e3, 'kJ/K/mol': 1e3 },
+  'K': { K: 1 }, 'bar': { bar: 1, Pa: 1e-5, kPa: 1e-2, atm: 1.01325 }, 'mol': { mol: 1, mmol: 1e-3 }
+});
+const Nn = (lab, val, unit, o) => Object.assign({ type: 'num', lab, val, unit }, o || {});
+const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
+const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
+const GEN = {};
+const Rg = 8.314;
+// espèces : [TeX, ΔfH° (kJ/mol), S° (J/K/mol), Cp° (J/K/mol)] à 298 K
+const SP = {
+  CH4: ['CH_4(g)', -74.8, 186.3, 35.7], O2: ['O_2(g)', 0, 205.0, 29.4], CO2: ['CO_2(g)', -393.5, 213.7, 37.1], H2Og: ['H_2O(g)', -241.8, 188.8, 33.6],
+  N2: ['N_2(g)', 0, 191.6, 29.1], H2: ['H_2(g)', 0, 130.7, 28.8], NH3: ['NH_3(g)', -46.1, 192.5, 35.1], CaCO3: ['CaCO_3(s)', -1206.9, 92.9, 81.9], CaO: ['CaO(s)', -635.1, 39.8, 42.8],
+  C: ['C(s)', 0, 5.7, 8.5], CO: ['CO(g)', -110.5, 197.7, 29.1], Fe: ['Fe(s)', 0, 27.3, 25.1], Fe2O3: ['Fe_2O_3(s)', -824.2, 87.4, 103.9], Zn: ['Zn(s)', 0, 41.6, 25.4], ZnO: ['ZnO(s)', -350.5, 43.6, 40.3],
+  SO2: ['SO_2(g)', -296.8, 248.2, 39.9], SO3: ['SO_3(g)', -395.7, 256.8, 50.7], Cu: ['Cu(s)', 0, 33.2, 24.4], Cu2O: ['Cu_2O(s)', -168.6, 93.1, 63.6], Mg: ['Mg(s)', 0, 32.7, 24.9], MgO: ['MgO(s)', -601.6, 26.9, 37.2],
+  Ni: ['Ni(s)', 0, 29.9, 26.1], NiO: ['NiO(s)', -239.7, 38.0, 44.3], Pb: ['Pb(s)', 0, 64.8, 26.4], PbO: ['PbO(s)', -219.0, 66.5, 45.8], Mn: ['Mn(s)', 0, 32.0, 26.3], MnO: ['MnO(s)', -385.2, 59.7, 45.4]
+};
+const RX = [
+  { CH4: -1, O2: -2, CO2: 1, H2Og: 2 }, { N2: -1, H2: -3, NH3: 2 }, { CaCO3: -1, CaO: 1, CO2: 1 }, { C: -1, CO2: -1, CO: 2 }, { SO2: -2, O2: -1, SO3: 2 },
+  { Zn: -2, O2: -1, ZnO: 2 }, { Mg: -2, O2: -1, MgO: 2 }, { Cu: -4, O2: -1, Cu2O: 2 }, { Fe2O3: -1, CO: -3, Fe: 2, CO2: 3 }, { C: -2, O2: -1, CO: 2 }];
+const OX = [['Zn', 'ZnO'], ['Mg', 'MgO'], ['Ni', 'NiO'], ['Pb', 'PbO'], ['Mn', 'MnO']];   // 2M + O2 = 2MO
+const sumR = (rx, k) => Object.entries(rx).reduce((s, [sp, c]) => s + c * SP[sp][k], 0);
+const dH = rx => sumR(rx, 1), dS = rx => sumR(rx, 2), dCp = rx => sumR(rx, 3), dng = rx => Object.entries(rx).reduce((s, [sp, c]) => s + (/\(g\)/.test(SP[sp][0]) ? c : 0), 0);
+const cf = c => c === 1 ? '' : String(c).replace('.', '{,}') + '\\,';
+const eqTex = rx => { const E = Object.entries(rx); return E.filter(([, c]) => c < 0).map(([s, c]) => cf(-c) + '\\mathrm{' + SP[s][0] + '}').join(' + ') + ' \\rightleftharpoons ' + E.filter(([, c]) => c > 0).map(([s, c]) => cf(c) + '\\mathrm{' + SP[s][0] + '}').join(' + '); };
+const fx = (x, s = 4) => nfmt(x, s, true);
+function dataTab(sps, cols = [1, 2]) {
+  const H = { 1: '\\Delta_fH^\\circ\\ (\\mathrm{kJ\\,mol^{-1}})', 2: 'S^\\circ\\ (\\mathrm{J\\,K^{-1}\\,mol^{-1}})', 3: 'C_p^\\circ\\ (\\mathrm{J\\,K^{-1}\\,mol^{-1}})' };
+  return `<table class="hist" style="margin-top:8px"><tr><th>À 298 K</th>${sps.map(s => `<th>\\(\\mathrm{${SP[s][0]}}\\)</th>`).join('')}</tr>${cols.map(k => `<tr><td>\\(${H[k]}\\)</td>${sps.map(s => `<td>${fx(SP[s][k])}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+const spOf = rx => Object.keys(rx);
+
+/* ---------- schéma d'Ellingham : droites ΔrG°(T) = a + bT (J/mol, par mole de O2) ---------- */
+function figEll(lines, Tmin = 300, Tmax = 2000) {
+  const all = []; lines.forEach(l => { all.push(l.a + l.b * Tmin, l.a + l.b * Tmax); });
+  const gmin = Math.min(...all, -1e5), gmax = Math.max(...all, 0), X = T => 50 + (T - Tmin) / (Tmax - Tmin) * 320, Y = G => 20 + (gmax - G) / (gmax - gmin) * 190;
+  let s = sv.line(50, Y(0), 380, Y(0), 'thin') + sv.line(50, 20, 50, 214, 'thin2') + sv.text(384, Y(0) + 4, 'T', 'start', 'dt') + sv.text(46, 16, 'ΔrG°', 'end', 'dt');
+  [500, 1000, 1500, 2000].filter(T => T >= Tmin && T <= Tmax).forEach(T => { s += sv.line(X(T), Y(0) - 3, X(T), Y(0) + 3, 'thin') + sv.text(X(T), Y(0) - 6, String(T), 'middle', 'fine'); });
+  lines.forEach((l, i) => { s += sv.line(X(Tmin), Y(l.a + l.b * Tmin), X(Tmax), Y(l.a + l.b * Tmax), i ? 'thin2' : 'st') + sv.text(X(Tmax) - 4, Y(l.a + l.b * Tmax) - 6, l.lab, 'end', 'dt'); });
+  return fig(s, 230);
+}
+
+/* ---------- 1. Loi de Hess : enthalpie standard de réaction ---------- */
+GEN.hess = (d, g) => {
+  if (d < 2) {
+    const rx = d === 0 ? g.pick([RX[1], RX[2], RX[3], RX[5], RX[6], RX[9]]) : g.pick([RX[0], RX[4], RX[7], RX[8]]), H = dH(rx);
+    return { title: 'Enthalpie standard de réaction (loi de Hess)', q: `<p>Calculer \\(\\Delta_rH^\\circ\\) à 298 K pour la réaction \\[${eqTex(rx)}\\] Dire si elle est exothermique ou endothermique.</p>${dataTab(spOf(rx), [1])}`,
+      items: [Nn('\\Delta_rH^\\circ', H, 'kJ/mol'), Ch('La réaction est :', [['exo', 'exothermique'], ['endo', 'endothermique']], H < 0 ? 'exo' : 'endo')],
+      corr: `<p>Loi de Hess : \\(\\Delta_rH^\\circ = \\sum_i \\nu_i\\,\\Delta_fH_i^\\circ\\) (\\(\\nu_i > 0\\) pour les produits, \\(< 0\\) pour les réactifs ; \\(\\Delta_fH^\\circ = 0\\) pour les corps simples dans leur état standard). Ici \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\) : ${H < 0 ? 'négative, la réaction est exothermique (elle libère de la chaleur à P constante).' : 'positive, la réaction est endothermique.'}</p>` };
+  }
+  const k = g.pick([0, 1]);
+  if (k === 0) return { title: 'Combiner des équations (cycle de Hess)', q: '<p>On donne à 298 K : \\[(1)\\ \\mathrm{C(s) + O_2(g) \\rightarrow CO_2(g)} \\quad \\Delta_rH_1^\\circ = -393{,}5\\ \\mathrm{kJ\\,mol^{-1}}\\] \\[(2)\\ \\mathrm{CO(g) + \\tfrac12 O_2(g) \\rightarrow CO_2(g)} \\quad \\Delta_rH_2^\\circ = -283{,}0\\ \\mathrm{kJ\\,mol^{-1}}\\] En déduire \\(\\Delta_rH^\\circ\\) de \\(\\mathrm{C(s) + \\tfrac12 O_2(g) \\rightarrow CO(g)}\\) (3), puis celle de l\'équilibre de Boudouard \\(\\mathrm{C(s) + CO_2(g) \\rightleftharpoons 2\\,CO(g)}\\) (4).</p>',
+    items: [Nn('\\Delta_rH_3^\\circ', -110.5, 'kJ/mol'), Nn('\\Delta_rH_4^\\circ', 172.5, 'kJ/mol')],
+    corr: '<p>(3) = (1) − (2) : \\(-393{,}5 + 283{,}0 = -110{,}5\\ \\mathrm{kJ\\,mol^{-1}}\\). (4) = (1) − 2 × (2) : \\(-393{,}5 + 566{,}0 = 172{,}5\\ \\mathrm{kJ\\,mol^{-1}}\\). On combine les équations comme des équations algébriques, et les \\(\\Delta_rH^\\circ\\) de la même façon (l\'enthalpie est une fonction d\'état).</p>' };
+  const H1 = g.pick([-1648.4, -1652]), H2 = -1118.4;
+  return { title: 'Combiner des équations (oxydes du fer)', q: `<p>On donne : \\[(1)\\ \\mathrm{4\\,Fe(s) + 3\\,O_2(g) \\rightarrow 2\\,Fe_2O_3(s)} \\quad \\Delta_rH_1^\\circ = ${fx(H1)}\\ \\mathrm{kJ\\,mol^{-1}}\\] \\[(2)\\ \\mathrm{3\\,Fe(s) + 2\\,O_2(g) \\rightarrow Fe_3O_4(s)} \\quad \\Delta_rH_2^\\circ = ${fx(H2)}\\ \\mathrm{kJ\\,mol^{-1}}\\] Calculer \\(\\Delta_rH^\\circ\\) de \\(\\mathrm{4\\,Fe_3O_4(s) + O_2(g) \\rightarrow 6\\,Fe_2O_3(s)}\\).</p>`,
+    items: [Nn('\\Delta_rH^\\circ', 3 * H1 - 4 * H2, 'kJ/mol')],
+    corr: `<p>Il faut 6 \\(\\mathrm{Fe_2O_3}\\) à droite : 3 × (1) ; et 4 \\(\\mathrm{Fe_3O_4}\\) à gauche : −4 × (2). Le fer s'élimine (12 de chaque côté) et il reste \\(9 - 8 = 1\\ \\mathrm{O_2}\\). \\(\\Delta_rH^\\circ = 3\\Delta_rH_1^\\circ - 4\\Delta_rH_2^\\circ = ${fx(3 * H1 - 4 * H2)}\\ \\mathrm{kJ\\,mol^{-1}}\\).</p>` };
+};
+
+/* ---------- 2. Entropie standard de réaction ---------- */
+GEN.entropie = (d, g) => {
+  const rx = g.pick(d === 0 ? [RX[1], RX[2], RX[3], RX[5], RX[9]] : RX), S = dS(rx), n = dng(rx);
+  if (d === 0) return { title: 'Signe de l\'entropie de réaction', q: `<p>Sans calcul, prévoir le signe de \\(\\Delta_rS^\\circ\\) pour \\[${eqTex(rx)}\\] puis le vérifier par le calcul.</p>${dataTab(spOf(rx), [2])}`,
+    items: [Ch('Signe prévu :', [['p', '\\(\\Delta_rS^\\circ > 0\\)'], ['n', '\\(\\Delta_rS^\\circ < 0\\)']], S > 0 ? 'p' : 'n'), Nn('\\Delta_rS^\\circ', S, 'J/(K·mol)')],
+    corr: `<p>L'entropie mesure le désordre ; les gaz en apportent beaucoup plus que les solides et les liquides. Variation de la quantité de gaz : \\(\\Delta_r\\nu_{gaz} = ${n}\\) : ${n > 0 ? 'davantage de gaz, \\(\\Delta_rS^\\circ > 0\\)' : 'moins de gaz, \\(\\Delta_rS^\\circ < 0\\)'}. Calcul : \\(\\Delta_rS^\\circ = \\sum_i \\nu_iS_i^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\).</p>` };
+  const T = g.pick([500, 800, 1000, 1200]), G = dH(rx) * 1000 - T * S;
+  return { title: 'Entropie et enthalpie libre de réaction', q: `<p>Pour \\[${eqTex(rx)}\\] calculer \\(\\Delta_rS^\\circ\\) à 298 K${d === 2 ? `, puis \\(\\Delta_rG^\\circ\\) à ${T} K dans l'approximation d'Ellingham` : ''}.</p>${dataTab(spOf(rx), [1, 2])}`,
+    items: d === 2 ? [Nn('\\Delta_rS^\\circ', S, 'J/(K·mol)'), Nn(`\\Delta_rG^\\circ(${T}\\ \\mathrm K)`, G / 1000, 'kJ/mol')] : [Nn('\\Delta_rS^\\circ', S, 'J/(K·mol)'), Nn('\\Delta_rH^\\circ', dH(rx), 'kJ/mol')],
+    corr: `<p>\\(\\Delta_rS^\\circ = \\sum_i \\nu_iS_i^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\) (les corps simples ont une entropie standard non nulle, contrairement à leur \\(\\Delta_fH^\\circ\\)). \\(\\Delta_rH^\\circ = ${fx(dH(rx))}\\ \\mathrm{kJ\\,mol^{-1}}\\).${d === 2 ? ` \\(\\Delta_rG^\\circ(T) = \\Delta_rH^\\circ - T\\Delta_rS^\\circ = ${fx(dH(rx) * 1000)} - ${T} \\times (${fx(S)}) = ${fx(G / 1000)}\\ \\mathrm{kJ\\,mol^{-1}}\\) (attention aux unités : kJ et J).` : ''}</p>` };
+};
+
+/* ---------- 3. Loi de Kirchhoff, approximation d'Ellingham ---------- */
+GEN.kirch = (d, g) => {
+  const rx = g.pick([RX[0], RX[1], RX[2], RX[5], RX[6], RX[9]]), Cp = dCp(rx), T = g.pick([600, 800, 1000]);
+  const H2 = dH(rx) + Cp * (T - 298) / 1000, S2 = dS(rx) + Cp * Math.log(T / 298);
+  return { title: 'Loi de Kirchhoff', q: `<p>Pour \\[${eqTex(rx)}\\] calculer \\(\\Delta_rC_p^\\circ\\) puis \\(\\Delta_rH^\\circ\\)${d ? ' et \\(\\Delta_rS^\\circ\\)' : ''} à ${T} K (les \\(C_p^\\circ\\) sont supposées constantes).${d === 2 ? ' L\'approximation d\'Ellingham est-elle justifiée ?' : ''}</p>${dataTab(spOf(rx), [1, 2, 3])}`,
+    items: [Nn('\\Delta_rC_p^\\circ', Cp, 'J/(K·mol)', { tol: .03 }), Nn(`\\Delta_rH^\\circ(${T}\\ \\mathrm K)`, H2, 'kJ/mol', { tol: .005 })].concat(d ? [Nn(`\\Delta_rS^\\circ(${T}\\ \\mathrm K)`, S2, 'J/(K·mol)', { tol: .01 })] : []).concat(d === 2 ? [Ch('Approximation d\'Ellingham :', [['o', 'justifiée : \\(\\Delta_rH^\\circ\\) varie de moins de 5 %'], ['n', 'discutable : la correction de Kirchhoff est importante']], Math.abs(H2 / dH(rx) - 1) < .05 ? 'o' : 'n')] : []),
+    corr: `<p>\\(\\Delta_rC_p^\\circ = \\sum\\nu_iC_{p,i}^\\circ = ${fx(Cp)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). Lois de Kirchhoff : \\(\\Delta_rH^\\circ(T) = \\Delta_rH^\\circ(298) + \\Delta_rC_p^\\circ(T - 298) = ${fx(H2)}\\ \\mathrm{kJ\\,mol^{-1}}\\) et \\(\\Delta_rS^\\circ(T) = \\Delta_rS^\\circ(298) + \\Delta_rC_p^\\circ\\ln\\frac{T}{298} = ${fx(S2)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\).</p><p>Approximation d'Ellingham : \\(\\Delta_rH^\\circ\\) et \\(\\Delta_rS^\\circ\\) indépendants de T (hors changement d'état), donc \\(\\Delta_rG^\\circ(T)\\) affine en T. Elle est justifiée quand les variations calculées ici sont faibles.</p>` };
+};
+
+/* ---------- 4. Enthalpie libre standard, température d'inversion, K° ---------- */
+GEN.gibbs = (d, g) => {
+  const rx = g.pick([RX[1], RX[2], RX[3], RX[4], RX[9], RX[0]]), H = dH(rx), S = dS(rx), Ti = H * 1000 / S;
+  if (d === 0) { const T = g.pick([298, 500, 1000]); return { title: 'Enthalpie libre standard de réaction', q: `<p>\\[${eqTex(rx)}\\] \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\) (supposés indépendants de T). Calculer \\(\\Delta_rG^\\circ\\) à ${T} K. Dans les conditions standard, la réaction est-elle favorisée dans le sens direct ?</p>`,
+    items: [Nn(`\\Delta_rG^\\circ(${T}\\ \\mathrm K)`, (H * 1000 - T * S) / 1000, 'kJ/mol'), Ch('Sens direct favorisé ?', [['o', 'oui (\\(\\Delta_rG^\\circ < 0\\), \\(K^\\circ > 1\\))'], ['n', 'non (\\(\\Delta_rG^\\circ > 0\\), \\(K^\\circ < 1\\))']], H * 1000 - T * S < 0 ? 'o' : 'n')],
+    corr: `<p>\\(\\Delta_rG^\\circ = \\Delta_rH^\\circ - T\\Delta_rS^\\circ = ${fx(H * 1000)} - ${T}\\times(${fx(S)}) = ${fx(H * 1000 - T * S)}\\ \\mathrm{J\\,mol^{-1}}\\). Convertir les kJ en J avant de soustraire.</p>` }; }
+  if (d === 1) return { title: 'Température d\'inversion', q: `<p>\\[${eqTex(rx)}\\] \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). Calculer la température d'inversion et dire dans quel domaine la réaction est favorisée dans le sens direct.</p>`,
+    items: [Nn('T_{inv}', Ti, 'K', { tol: .01 }), Ch('Sens direct favorisé pour :', [['h', '\\(T > T_{inv}\\)'], ['b', '\\(T < T_{inv}\\)']], S > 0 ? 'h' : 'b')],
+    corr: `<p>\\(\\Delta_rG^\\circ(T_{inv}) = 0\\) : \\(T_{inv} = \\frac{\\Delta_rH^\\circ}{\\Delta_rS^\\circ} = \\frac{${fx(H * 1000)}}{${fx(S)}} = ${fx(Ti)}\\ \\mathrm K\\). \\(\\Delta_rG^\\circ = \\Delta_rH^\\circ - T\\Delta_rS^\\circ\\) diminue avec T si \\(\\Delta_rS^\\circ > 0\\) : la réaction est alors favorisée à haute température${S > 0 ? '' : ' ; ici \\(\\Delta_rS^\\circ < 0\\), elle est favorisée à basse température'}.</p>` };
+  const T = g.pick([600, 800, 1000, 1200]), G = H * 1000 - T * S, K = Math.exp(-G / (Rg * T));
+  return { title: 'Constante d\'équilibre', q: `<p>\\[${eqTex(rx)}\\] \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). Calculer \\(\\Delta_rG^\\circ\\) et \\(K^\\circ\\) à ${T} K.</p>`,
+    items: [Nn(`\\Delta_rG^\\circ(${T}\\ \\mathrm K)`, G / 1000, 'kJ/mol'), Nn(`K^\\circ(${T}\\ \\mathrm K)`, K, '', { tol: .05 })],
+    corr: `<p>\\(\\Delta_rG^\\circ = ${fx(G / 1000)}\\ \\mathrm{kJ\\,mol^{-1}}\\), et \\(\\Delta_rG^\\circ = -RT\\ln K^\\circ\\) : \\(K^\\circ = \\exp\\left(-\\frac{\\Delta_rG^\\circ}{RT}\\right) = \\exp\\left(\\frac{${fx(-G)}}{8{,}314 \\times ${T}}\\right) = ${fx(K, 3)}\\).</p>` };
+};
+
+/* ---------- 5. Potentiel chimique, activité ---------- */
+GEN.mu = (d, g) => {
+  if (d === 0) {
+    const C = g.pick([['g', 'un gaz parfait de pression partielle \\(P_i\\)', '\\(\\frac{P_i}{P^\\circ}\\)'], ['s', 'un solide pur (ou un liquide pur)', '1'], ['aq', 'un soluté dilué de concentration \\(c_i\\)', '\\(\\frac{c_i}{c^\\circ}\\)'], ['x', 'un constituant d\'un mélange liquide idéal, de fraction molaire \\(x_i\\)', '\\(x_i\\)']]);
+    const opts = [['g', '\\(\\frac{P_i}{P^\\circ}\\)'], ['s', '1'], ['aq', '\\(\\frac{c_i}{c^\\circ}\\)'], ['x', '\\(x_i\\)']];
+    return { title: 'Activité d\'un constituant', q: `<p>\\(\\mu_i = \\mu_i^\\circ(T) + RT\\ln a_i\\). Quelle est l'activité \\(a_i\\) de ${C[1]} ?</p>`, items: [Ch('\\(a_i\\) =', opts, C[0])],
+      corr: `<p>Gaz parfait : \\(a = P_i/P^\\circ\\) (\\(P^\\circ = 1\\) bar) ; solide ou liquide pur (seul dans sa phase) : \\(a = 1\\) ; soluté dilué : \\(c_i/c^\\circ\\) ; mélange idéal : \\(x_i\\). Ici : ${C[2]}. Deux liquides non miscibles (CC 2022-2023) sont chacun purs dans leur phase : activité 1.</p>` };
+  }
+  if (d === 1) {
+    const T = g.pick([298, 373, 500]), P = g.pick([.2, .5, 2, 5, 10]), mu0 = g.pick([-50, -20, 0, 10]), mu = mu0 * 1000 + Rg * T * Math.log(P);
+    return { title: 'Potentiel chimique d\'un gaz', q: `<p>Un gaz parfait a, à ${T} K, un potentiel chimique standard \\(\\mu^\\circ = ${mu0}\\ \\mathrm{kJ\\,mol^{-1}}\\). Calculer son potentiel chimique sous une pression partielle de ${String(P).replace('.', ',')} bar.</p>`,
+      items: [Nn('\\mu', mu / 1000, 'kJ/mol', { tol: .005 }), Ch('Si la pression augmente, \\(\\mu\\) :', [['u', 'augmente'], ['d', 'diminue'], ['c', 'ne change pas']], 'u')],
+      corr: `<p>\\(\\mu = \\mu^\\circ + RT\\ln\\frac{P}{P^\\circ} = ${mu0 * 1000} + 8{,}314\\times${T}\\times\\ln(${String(P).replace('.', '{,}')}) = ${fx(mu / 1000)}\\ \\mathrm{kJ\\,mol^{-1}}\\). \\(\\ln\\) est croissante : plus de pression, potentiel plus élevé.</p>` };
+  }
+  const T = 373.15, P = g.pick([1, 2, 3]), muA = g.pick([10, 12]), muC = g.pick([1.9, 3.5]), dG = (muC * 1000 + Rg * T * Math.log(P) - 2 * muA * 1000) / 1000;
+  return { title: 'Variation d\'enthalpie libre d\'un système (CC 2022-2023)', q: `<p>Un réacteur à 100 °C, sous \\(P = ${P}\\) bar, contient 1 mol de liquide A et 1 mol de liquide B, non miscibles, qui réagissent totalement selon \\(\\mathrm{A(\\ell) + B(\\ell) \\rightarrow C(g)}\\) (C gaz parfait). À 100 °C, \\(\\mu^\\circ_{A} = \\mu^\\circ_{B} = ${muA}\\ \\mathrm{kJ\\,mol^{-1}}\\) et \\(\\mu^\\circ_{C} = ${String(muC).replace('.', ',')}\\ \\mathrm{kJ\\,mol^{-1}}\\).</p><p>Calculer \\(\\Delta G\\) du contenu du réacteur.</p>`,
+    items: [Nn('\\Delta G', dG, 'kJ/mol', { tol: .01 }), Ch('Si on augmente la pression, la transformation :', [['m', 'est moins favorisée (\\(\\mu_C\\) augmente)'], ['p', 'est plus favorisée'], ['i', 'n\'est pas affectée']], 'm')],
+    corr: `<p>Avant : \\(G_i = \\mu_A + \\mu_B = 2\\times${muA}\\ \\mathrm{kJ}\\) (liquides purs, activité 1). Après : \\(G_f = \\mu_C = \\mu_C^\\circ + RT\\ln\\frac{P}{P^\\circ} = ${fx(muC * 1000 + Rg * T * Math.log(P))}\\ \\mathrm J\\). \\(\\Delta G = G_f - G_i = ${fx(dG)}\\ \\mathrm{kJ}\\) : négatif, la transformation est spontanée. Augmenter P augmente \\(\\mu_C\\) : on défavorise la formation du gaz (Le Chatelier).</p>` };
+};
+
+/* ---------- 6. Quotient de réaction, sens d'évolution, van't Hoff ---------- */
+GEN.kval = (d, g) => {
+  if (d === 0) {
+    const K = g.pick([0.5, 2, 10, 40]), pN2 = g.pick([1, 2]), pH2 = g.pick([1, 3]), pNH3 = g.pick([0.5, 2, 4]), Qr = pNH3 ** 2 / (pN2 * pH2 ** 3);
+    return { title: 'Quotient de réaction et sens d\'évolution', q: `<p>\\(\\mathrm{N_2(g) + 3\\,H_2(g) \\rightleftharpoons 2\\,NH_3(g)}\\), \\(K^\\circ = ${K}\\) à la température de l'expérience. Pressions partielles initiales (bar) : \\(P_{N_2} = ${pN2}\\), \\(P_{H_2} = ${pH2}\\), \\(P_{NH_3} = ${String(pNH3).replace('.', ',')}\\). Calculer \\(Q_r\\) et prévoir le sens d'évolution.</p>`,
+      items: [Nn('Q_r', Qr, ''), Ch('Évolution :', [['d', 'sens direct (formation de NH₃)'], ['i', 'sens inverse'], ['e', 'aucune, équilibre']], Math.abs(Qr / K - 1) < 1e-9 ? 'e' : Qr < K ? 'd' : 'i')],
+      corr: `<p>\\(Q_r = \\frac{(P_{NH_3}/P^\\circ)^2}{(P_{N_2}/P^\\circ)(P_{H_2}/P^\\circ)^3} = ${fx(Qr, 3)}\\). \\(\\Delta_rG = RT\\ln\\frac{Q_r}{K^\\circ}\\) : si \\(Q_r < K^\\circ\\), \\(\\Delta_rG < 0\\) et le système évolue dans le sens direct ; si \\(Q_r > K^\\circ\\), dans le sens inverse.</p>` };
+  }
+  if (d === 1) {
+    const rx = g.pick([RX[1], RX[2], RX[3], RX[4]]), H = dH(rx), T1 = 298, T2 = g.pick([400, 500, 600]), K1 = Math.exp(-(H * 1000 - 298 * dS(rx)) / (Rg * 298)), K2 = K1 * Math.exp(-H * 1000 / Rg * (1 / T2 - 1 / T1));
+    return { title: 'Loi de van \'t Hoff', q: `<p>\\[${eqTex(rx)}\\] \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\) (indépendant de T), \\(K^\\circ(298\\ \\mathrm K) = ${fx(K1, 2)}\\). Calculer \\(K^\\circ\\) à ${T2} K.</p>`,
+      items: [Nn(`K^\\circ(${T2}\\ \\mathrm K)`, K2, '', { tol: .05 }), Ch('Quand T augmente, K° :', [['u', 'augmente'], ['d', 'diminue']], H > 0 ? 'u' : 'd')],
+      corr: `<p>Isobare de van 't Hoff : \\(\\frac{d\\ln K^\\circ}{dT} = \\frac{\\Delta_rH^\\circ}{RT^2}\\), intégrée : \\(\\ln\\frac{K^\\circ(T_2)}{K^\\circ(T_1)} = -\\frac{\\Delta_rH^\\circ}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)\\), soit \\(K^\\circ(${T2}) = ${fx(K2, 3)}\\). ${H > 0 ? 'Réaction endothermique : K augmente avec T.' : 'Réaction exothermique : K diminue quand T augmente.'}</p>` };
+  }
+  const K = g.pick([1e-3, 0.05, 2, 50]), T = g.pick([500, 800, 1000]), Qr = g.pick([1e-4, 0.01, 1, 10, 500]), dG = Rg * T * Math.log(Qr / K);
+  return { title: 'Enthalpie libre de réaction \\(\\Delta_rG\\)', q: `<p>À ${T} K, une réaction a pour constante \\(K^\\circ = ${fx(K, 2)}\\). Le quotient de réaction initial vaut \\(Q_r = ${fx(Qr, 2)}\\). Calculer \\(\\Delta_rG\\) et conclure.</p>`,
+    items: [Nn('\\Delta_rG', dG / 1000, 'kJ/mol', { tol: .02 }), Ch('Évolution :', [['d', 'sens direct'], ['i', 'sens inverse']], dG < 0 ? 'd' : 'i')],
+    corr: `<p>\\(\\Delta_rG = \\Delta_rG^\\circ + RT\\ln Q_r = RT\\ln\\frac{Q_r}{K^\\circ} = 8{,}314\\times${T}\\times\\ln\\frac{${fx(Qr, 2)}}{${fx(K, 2)}} = ${fx(dG / 1000)}\\ \\mathrm{kJ\\,mol^{-1}}\\). Évolution spontanée tant que \\(\\Delta_rG\\,d\\xi < 0\\) : ${dG < 0 ? 'ici \\(d\\xi > 0\\), sens direct' : 'ici \\(d\\xi < 0\\), sens inverse'}.</p>` };
+};
+
+/* ---------- 7. Variance (règle des phases) ---------- */
+const VAR = [
+  ['\\mathrm{CaCO_3(s) \\rightleftharpoons CaO(s) + CO_2(g)}', 3, 1, 0, 3, 'deux solides et un gaz : trois phases'],
+  ['\\mathrm{C(s) + CO_2(g) \\rightleftharpoons 2\\,CO(g)}', 3, 1, 0, 2, 'un solide et une phase gazeuse'],
+  ['\\mathrm{N_2(g) + 3\\,H_2(g) \\rightleftharpoons 2\\,NH_3(g)}', 3, 1, 0, 1, 'une seule phase gazeuse'],
+  ['\\mathrm{NH_4Cl(s) \\rightleftharpoons NH_3(g) + HCl(g)}, \\text{ en partant de } \\mathrm{NH_4Cl} \\text{ seul}', 3, 1, 1, 2, 'relation supplémentaire \\(P_{NH_3} = P_{HCl}\\) (mêmes quantités formées)'],
+  ['\\mathrm{2\\,GeO(s) \\rightleftharpoons Ge(s) + GeO_2(s)}', 3, 1, 0, 3, 'trois solides non miscibles : trois phases'],
+  ['\\mathrm{2\\,SO_2(g) + O_2(g) \\rightleftharpoons 2\\,SO_3(g)}, \\text{ mélange initial stœchiométrique}', 3, 1, 1, 1, 'proportions stœchiométriques : \\(P_{SO_2} = 2P_{O_2}\\)']];
+GEN.variance = (d, g) => {
+  const v = g.pick(d === 0 ? [VAR[0], VAR[1], VAR[2]] : d === 1 ? [VAR[3], VAR[4], VAR[5]] : VAR), va = v[1] - v[2] - v[3] + 2 - v[4];
+  return { title: 'Variance d\'un système à l\'équilibre', q: `<p>Calculer la variance du système à l'équilibre : \\[${v[0]}\\]</p>${d === 2 ? '<p>On fixe la température et la pression de travail. Combien reste-t-il de degrés de liberté ?</p>' : ''}`,
+    items: [Nn('v', va, '', { tol: 1e-6 })].concat(d === 2 ? [Nn('\\text{degrés de liberté à } T, P \\text{ fixées}', Math.max(0, va - 2), '', { tol: 1e-6 })] : []),
+    corr: `<p>Règle des phases : \\(v = N - C\\), soit \\(v = (n - r - k) + 2 - \\varphi\\) avec \\(n\\) constituants, \\(r\\) équilibres, \\(k\\) relations particulières, \\(\\varphi\\) phases. Ici \\(n = ${v[1]}\\), \\(r = ${v[2]}\\), \\(k = ${v[3]}\\), \\(\\varphi = ${v[4]}\\) (${v[5]}) : \\(v = ${va}\\).${d === 2 ? ` Fixer T et P consomme 2 degrés de liberté${va <= 2 ? (va === 2 ? ' : il n\'en reste aucun, la composition à l\'équilibre est imposée.' : ' (on ne peut pas tout fixer : un seul paramètre est libre).') : '.'}` : ''} Si \\(v = 1\\) avec seulement des solides purs (\\(K^\\circ = 1\\)), l'équilibre n'existe qu'à une température, la température d'inversion, et la pression n'a pas d'influence.</p>` };
+};
+
+/* ---------- 8. Déplacement d'équilibre (Le Chatelier) ---------- */
+GEN.lechat = (d, g) => {
+  const rx = g.pick([RX[1], RX[2], RX[3], RX[4], RX[9]]), H = dH(rx), n = dng(rx);
+  const items = [Ch('Élévation de température à pression constante :', [['d', 'sens direct'], ['i', 'sens inverse'], ['0', 'aucun effet']], H > 0 ? 'd' : 'i'), Ch('Augmentation de pression à température constante :', [['d', 'sens direct'], ['i', 'sens inverse'], ['0', 'aucun effet']], n < 0 ? 'd' : n > 0 ? 'i' : '0')];
+  if (d === 2) items.push(Ch('Ajout d\'un gaz inerte à volume et température constants :', [['d', 'sens direct'], ['i', 'sens inverse'], ['0', 'aucun effet']], '0'), Ch('Ajout d\'un gaz inerte à pression et température constantes :', [['d', 'sens direct'], ['i', 'sens inverse'], ['0', 'aucun effet']], n > 0 ? 'd' : n < 0 ? 'i' : '0'));
+  return { title: 'Déplacement d\'un équilibre', q: `<p>\\[${eqTex(rx)}\\] \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\). Dans quel sens l'équilibre se déplace-t-il ?</p>`, items,
+    corr: `<p>Loi de van 't Hoff : une élévation de T déplace l'équilibre dans le sens endothermique, ici ${H > 0 ? 'le sens direct' : 'le sens inverse'}. Loi de Le Chatelier : une augmentation de P déplace dans le sens qui diminue la quantité de gaz ; \\(\\Delta_r\\nu_{gaz} = ${n}\\)${n === 0 ? ', pas d\'effet' : n < 0 ? ', sens direct' : ', sens inverse'}.${d === 2 ? ' Un gaz inerte à volume constant ne change pas les pressions partielles : aucun effet. À pression constante, il dilue les gaz comme une baisse de pression.' : ''}</p>` };
+};
+
+/* ---------- 9. Composition à l'équilibre ---------- */
+GEN.compo = (d, g) => {
+  if (d === 0) {
+    const P = g.pick([0.05, 0.1, 0.2, 0.4]), K = (P / 2) ** 2;
+    return { title: 'Constante d\'une dissociation', q: `<p>Dans un réacteur vide d'air, on place \\(\\mathrm{NH_4Cl(s)}\\) qui se dissocie : \\(\\mathrm{NH_4Cl(s) \\rightleftharpoons NH_3(g) + HCl(g)}\\). À l'équilibre, la pression totale vaut ${String(P).replace('.', ',')} bar. Calculer \\(K^\\circ\\).</p>`,
+      items: [Nn('K^\\circ', K, '', { tol: .02 })],
+      corr: `<p>Les deux gaz sont formés en mêmes quantités : \\(P_{NH_3} = P_{HCl} = P/2\\). Le solide a une activité 1 : \\(K^\\circ = \\frac{P_{NH_3}}{P^\\circ}\\cdot\\frac{P_{HCl}}{P^\\circ} = (P/2)^2 = ${fx(K, 3)}\\).</p>` };
+  }
+  if (d === 1) {
+    const K = g.pick([0.15, 0.5, 2]), P = g.pick([1, 2, 5]), a = Math.sqrt(K / (K + 4 * P));
+    return { title: 'Coefficient de dissociation', q: `<p>\\(\\mathrm{N_2O_4(g) \\rightleftharpoons 2\\,NO_2(g)}\\), \\(K^\\circ = ${String(K).replace('.', ',')}\\). On part de \\(n\\) mol de \\(\\mathrm{N_2O_4}\\) pur, sous une pression totale de ${P} bar. Calculer le coefficient de dissociation \\(\\alpha\\) à l'équilibre.</p>`,
+      items: [Nn('\\alpha', a, ''), Ch('Si la pression augmente, \\(\\alpha\\) :', [['d', 'diminue'], ['u', 'augmente']], 'd')],
+      corr: `<p>Tableau d'avancement : \\(n(1 - \\alpha)\\) de \\(\\mathrm{N_2O_4}\\), \\(2n\\alpha\\) de \\(\\mathrm{NO_2}\\), total \\(n(1 + \\alpha)\\). \\(K^\\circ = \\frac{x_{NO_2}^2}{x_{N_2O_4}}\\cdot\\frac{P}{P^\\circ} = \\frac{4\\alpha^2}{1 - \\alpha^2}\\cdot\\frac{P}{P^\\circ}\\), d'où \\(\\alpha = \\sqrt{\\frac{K^\\circ}{K^\\circ + 4P/P^\\circ}} = ${fx(a, 3)}\\). Plus de pression : moins de gaz, \\(\\alpha\\) diminue.</p>` };
+  }
+  const Ptot = 0.05, K = (Ptot / 2) ** 2, V = g.pick([4.27, 5, 8.53]), T = 520, n0 = g.pick([0.01, 0.02]), f = 0.08314 * T / V, x = (-n0 + Math.sqrt(n0 * n0 + 4 * K / (f * f))) / 2;
+  return { title: 'Composition à l\'équilibre (CC 2023-2024)', q: `<p>À 520 K, \\(K^\\circ = ${fx(K, 3)}\\) pour \\(\\mathrm{NH_4Cl(s) \\rightleftharpoons NH_3(g) + HCl(g)}\\). Dans un réacteur de volume \\(V = ${String(V).replace('.', ',')}\\ \\mathrm L\\) maintenu à 520 K, on introduit 0,02 mol de \\(\\mathrm{NH_4Cl(s)}\\) et ${String(n0).replace('.', ',')} mol de \\(\\mathrm{NH_3(g)}\\). Calculer la quantité de HCl à l'équilibre.</p><p class="fine">Données : \\(R = 0{,}08314\\ \\mathrm{L\\,bar\\,K^{-1}\\,mol^{-1}}\\).</p>`,
+    items: [Nn('n_{HCl}', x, 'mol', { tol: .03 }), Ch('On ajoute un peu de NH₃ (V et T constants) :', [['i', 'du NH₄Cl se forme (sens inverse)'], ['d', 'du NH₄Cl se dissocie'], ['0', 'rien ne change']], 'i')],
+    corr: `<p>\\(P_i = n_i\\frac{RT}{V}\\) avec \\(\\frac{RT}{V} = ${fx(f)}\\ \\mathrm{bar\\,mol^{-1}}\\). Si \\(x\\) mol de \\(\\mathrm{NH_4Cl}\\) se dissocient : \\(K^\\circ = (n_0 + x)\\,x\\left(\\frac{RT}{V}\\right)^2\\), d'où \\(x^2 + n_0x - \\frac{K^\\circ}{(RT/V)^2} = 0\\) et \\(x = ${fx(x, 3)}\\ \\mathrm{mol}\\) (racine positive ; il reste bien du solide). Ajouter \\(\\mathrm{NH_3}\\) rend \\(Q_r > K^\\circ\\) : évolution dans le sens inverse.</p>` };
+};
+
+/* ---------- 10. Droites d'Ellingham ---------- */
+GEN.ellin = (d, g) => {
+  const [M, MO] = g.pick(OX), rx = { [M]: -2, O2: -1, [MO]: 2 }, H = dH(rx), S = dS(rx);
+  if (d === 0) { const T = g.pick([500, 800, 1000]); return { title: 'Droite d\'Ellingham d\'un oxyde', q: `<p>Pour \\[${eqTex(rx)}\\] (une mole de \\(\\mathrm{O_2}\\)), établir \\(\\Delta_rG^\\circ(T) = a + bT\\) dans l'approximation d'Ellingham, puis calculer sa valeur à ${T} K.</p>${dataTab(spOf(rx), [1, 2])}`,
+    items: [Nn('a = \\Delta_rH^\\circ', H, 'kJ/mol'), Nn('b = -\\Delta_rS^\\circ', -S, 'J/(K·mol)'), Nn(`\\Delta_rG^\\circ(${T}\\ \\mathrm K)`, (H * 1000 - T * S) / 1000, 'kJ/mol')],
+    corr: `<p>\\(\\Delta_rH^\\circ = 2\\Delta_fH^\\circ(\\mathrm{${SP[MO][0]}}) = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\) ; \\(\\Delta_rS^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\), proche de \\(-S^\\circ(\\mathrm{O_2}) = -205\\) : une mole de gaz disparaît. La droite a une pente \\(-\\Delta_rS^\\circ > 0\\) : elle monte avec T, comme presque toutes les droites d'oxydes.</p>` }; }
+  if (d === 1) {
+    const Tf = g.pick([600, 693, 923, 1000]), Hf = g.pick([4.8, 6.7, 8.5]), H2 = H - 2 * Hf, S2 = S - 2 * Hf * 1000 / Tf;
+    return { title: 'Changement d\'état et rupture de pente', q: `<p>Droite d'Ellingham de \\[${eqTex(rx)}\\] : \\(\\Delta_rH^\\circ = ${fx(H)}\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ = ${fx(S)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). Le métal fond à \\(T_{fus} = ${Tf}\\ \\mathrm K\\) avec \\(\\Delta_{fus}H^\\circ = ${String(Hf).replace('.', ',')}\\ \\mathrm{kJ\\,mol^{-1}}\\). Donner \\(\\Delta_rH^\\circ\\) et \\(\\Delta_rS^\\circ\\) au-dessus de \\(T_{fus}\\) (métal liquide).</p>`,
+      items: [Nn('\\Delta_rH^\\circ\\ (T > T_{fus})', H2, 'kJ/mol', { tol: .005 }), Nn('\\Delta_rS^\\circ\\ (T > T_{fus})', S2, 'J/(K·mol)', { tol: .01 }), Ch('Au point de fusion, la pente de la droite :', [['u', 'augmente'], ['d', 'diminue']], 'u')],
+      corr: `<p>Cycle : \\(\\mathrm{2\\,M(\\ell) \\to 2\\,M(s)}\\) puis oxydation du solide. \\(\\Delta_rH^\\circ{}' = \\Delta_rH^\\circ - 2\\Delta_{fus}H^\\circ = ${fx(H2)}\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ{}' = \\Delta_rS^\\circ - 2\\frac{\\Delta_{fus}H^\\circ}{T_{fus}} = ${fx(S2)}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). Le métal (réactif) change d'état : la pente \\(-\\Delta_rS^\\circ\\) augmente (le changement d'état d'un produit la ferait diminuer). La droite reste continue en \\(T_{fus}\\).</p>` };
+  }
+  return { title: 'Lire un diagramme d\'Ellingham', q: `<p>On trace \\(\\Delta_rG^\\circ(T)\\) pour \\[${eqTex(rx)}\\] Un point du diagramme représente un état du système à la température T, sous la pression de \\(\\mathrm{O_2}\\) telle que \\(RT\\ln\\frac{P_{O_2}}{P^\\circ}\\) soit son ordonnée.</p>` + figEll([{ a: H * 1000, b: -S, lab: '2 ' + M + ' + O₂ = 2 ' + MO }]),
+    items: [Ch('Au-dessus de la droite, l\'espèce stable est :', [['ox', `l'oxyde \\(\\mathrm{${SP[MO][0]}}\\)`], ['m', `le métal \\(\\mathrm{${SP[M][0]}}\\)`]], 'ox'), Ch('Pour réduire l\'oxyde en métal sans réducteur, il faut :', [['b', 'abaisser \\(P_{O_2}\\) sous la pression d\'équilibre'], ['h', 'augmenter \\(P_{O_2}\\)']], 'b')],
+    corr: '<p>Pour l\'équilibre \\(\\mathrm{2M + O_2 = 2MO}\\) : \\(\\Delta_rG = \\Delta_rG^\\circ - RT\\ln\\frac{P_{O_2}}{P^\\circ}\\). Au-dessus de la droite (\\(RT\\ln P_{O_2} > \\Delta_rG^\\circ\\)), \\(\\Delta_rG < 0\\) : l\'oxydation se fait, l\'oxyde est stable. En dessous, le métal est stable.</p>' };
+};
+
+/* ---------- 11. Réduction d'un oxyde ---------- */
+const CLINE = { a: -221000, b: -179.6, lab: '2 C + O₂ = 2 CO' };
+GEN.reduc = (d, g) => {
+  if (d === 0) {
+    const [A, B] = g.shuffle(OX).slice(0, 2), lA = { a: dH({ [A[0]]: -2, O2: -1, [A[1]]: 2 }) * 1000, b: -dS({ [A[0]]: -2, O2: -1, [A[1]]: 2 }) }, lB = { a: dH({ [B[0]]: -2, O2: -1, [B[1]]: 2 }) * 1000, b: -dS({ [B[0]]: -2, O2: -1, [B[1]]: 2 }) }, T = 1000;
+    const low = lA.a + lA.b * T < lB.a + lB.b * T ? A : B, high = low === A ? B : A;
+    return { title: 'Quel métal réduit quel oxyde ?', q: `<p>Diagramme d'Ellingham (une mole de \\(\\mathrm{O_2}\\)) des couples \\(\\mathrm{${SP[A[1]][0]}/${SP[A[0]][0]}}\\) et \\(\\mathrm{${SP[B[1]][0]}/${SP[B[0]][0]}}\\) à 1000 K.</p>` + figEll([Object.assign(lA, { lab: A[1] }), Object.assign(lB, { lab: B[1] })]),
+      items: [Ch('À 1000 K, la réaction totale possible est :', [['ok', `\\(\\mathrm{${high[1]}}\\) réduit par \\(\\mathrm{${low[0]}}\\)`], ['ko', `\\(\\mathrm{${low[1]}}\\) réduit par \\(\\mathrm{${high[0]}}\\)`], ['0', 'aucune']], 'ok')],
+      corr: '<p>Règle d\'Ellingham : le métal dont la droite est <b>en dessous</b> réduit l\'oxyde dont la droite est au-dessus (leurs domaines de stabilité sont disjoints). La réaction entre l\'oxyde du dessus et le métal du dessous a \\(\\Delta_rG^\\circ = \\Delta_rG^\\circ_{bas} - \\Delta_rG^\\circ_{haut} < 0\\).</p>' };
+  }
+  const [M, MO] = d === 1 ? g.pick(OX.filter(o => o[0] !== 'Mg' && o[0] !== 'Mn')) : g.pick(OX), rx = { [M]: -2, O2: -1, [MO]: 2 }, a = dH(rx) * 1000, b = -dS(rx), Ti = (a - CLINE.a) / (CLINE.b - b);
+  return { title: 'Réduction d\'un oxyde par le carbone', q: `<p>\\(\\Delta_rG_1^\\circ(T) = ${fx(a)} ${b < 0 ? '-' : '+'} ${fx(Math.abs(b))}\\,T\\) pour \\(\\mathrm{2\\,${M} + O_2 = 2\\,${MO}}\\) (1) et \\(\\Delta_rG_2^\\circ(T) = -220\\,000 - 179{,}6\\,T\\) pour \\(\\mathrm{2\\,C + O_2 = 2\\,CO}\\) (2), en \\(\\mathrm{J\\,mol^{-1}}\\). Écrire la réduction de l'oxyde par le carbone et calculer sa température d'inversion.</p>` + figEll([{ a, b, lab: MO }, Object.assign({}, CLINE, { a: -220000 })]),
+    items: [Nn('T_{inv}', (a + 220000) / (-179.6 - b), 'K', { tol: .01 }), Ch('La réduction par le carbone est possible pour :', [['h', '\\(T > T_{inv}\\)'], ['b', '\\(T < T_{inv}\\)']], 'h')],
+    corr: `<p>(2) − (1) : \\(\\mathrm{2\\,${MO} + 2\\,C \\rightarrow 2\\,${M} + 2\\,CO}\\), \\(\\Delta_rG^\\circ = \\Delta_rG_2^\\circ - \\Delta_rG_1^\\circ\\). Elle s'annule à l'intersection des droites : \\(T_{inv} = \\frac{a_1 - a_2}{b_2 - b_1} = ${fx((a + 220000) / (-179.6 - b))}\\ \\mathrm K\\). La droite du carbone descend (\\(\\Delta_rS^\\circ > 0\\) : le gaz augmente), elle passe sous celle de l'oxyde au-delà de \\(T_{inv}\\) : la réduction est alors favorisée.</p>` };
+};
+
+/* ---------- 12. Dismutation, équilibre de Boudouard ---------- */
+GEN.dismut = (d, g) => {
+  if (d < 2) return { title: 'Équilibre de Boudouard (CC 2024-2025)', q: `<p>\\(\\mathrm{C(s) + CO_2(g) \\rightleftharpoons 2\\,CO(g)}\\). Calculer \\(\\Delta_rH^\\circ\\), \\(\\Delta_rS^\\circ\\) et la température d'inversion.${d ? ' La production de CO est-elle favorisée à chaud ou à froid ?' : ''}</p>${dataTab(['C', 'CO2', 'CO'], [1, 2])}`,
+    items: [Nn('\\Delta_rH^\\circ', dH(RX[3]), 'kJ/mol'), Nn('\\Delta_rS^\\circ', dS(RX[3]), 'J/(K·mol)'), Nn('T_{inv}', dH(RX[3]) * 1000 / dS(RX[3]), 'K', { tol: .01 })].concat(d ? [Ch('La formation de CO est favorisée :', [['c', 'à chaud'], ['f', 'à froid']], 'c')] : []),
+    corr: `<p>\\(\\Delta_rH^\\circ = 2(-110{,}5) + 393{,}5 = ${fx(dH(RX[3]))}\\ \\mathrm{kJ\\,mol^{-1}}\\) (endothermique), \\(\\Delta_rS^\\circ = ${fx(dS(RX[3]))}\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\) (un gaz de plus). \\(T_{inv} = ${fx(dH(RX[3]) * 1000 / dS(RX[3]))}\\ \\mathrm K\\) : au-dessus, CO est favorisé ; au-dessous, CO se dismute en C et \\(\\mathrm{CO_2}\\). C'est l'intersection des droites \\(\\mathrm{2C + O_2 = 2CO}\\) et \\(\\mathrm{2CO + O_2 = 2CO_2}\\) sur le diagramme d'Ellingham.</p>` };
+  return { title: 'Dismutation d\'un oxyde (CC 2023-2024)', q: '<p>\\(\\Delta_rG_1^\\circ = -523\\,800 + 167{,}4\\,T\\) pour \\(\\mathrm{2\\,Ge + O_2 = 2\\,GeO}\\) (1) et \\(\\Delta_rG_2^\\circ = -636\\,200 + 225{,}8\\,T\\) pour \\(\\mathrm{2\\,GeO + O_2 = 2\\,GeO_2}\\) (2) (J/mol). Écrire la dismutation de GeO en Ge et \\(\\mathrm{GeO_2}\\) (3), calculer \\(\\Delta_rG_3^\\circ(T)\\) et la température d\'inversion.</p>',
+    items: [Nn('\\Delta_rH_3^\\circ', -56.2, 'kJ/mol'), Nn('\\Delta_rS_3^\\circ', -29.2, 'J/(K·mol)'), Nn('T_{inv}', 56200 / 29.2, 'K', { tol: .01 }), Ch('GeO est stable (ne se dismute pas) pour :', [['h', '\\(T > T_{inv}\\)'], ['b', '\\(T < T_{inv}\\)']], 'h')],
+    corr: '<p>(3) : \\(\\mathrm{2\\,GeO(s) \\rightleftharpoons Ge(s) + GeO_2(s)}\\) = [(2) − (1)]/2 : \\(\\Delta_rG_3^\\circ = -56\\,200 + 29{,}2\\,T\\). Ge passe de +II à 0 et à +IV : c\'est une dismutation. \\(T_{inv} = 1925\\ \\mathrm K\\) ; en dessous, \\(\\Delta_rG_3^\\circ < 0\\) et GeO se dismute ; au-dessus, GeO est stable. Que des solides purs : la pression n\'a pas d\'influence, et l\'équilibre n\'existe qu\'à \\(T_{inv}\\).</p>' };
+};
+
+/* =====================================================================
+   VÉRIFICATION
+   ===================================================================== */
+function check(it, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (it.type === 'choice') return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' };
+  if (it.type === 'expr') { const r = checkExpr(raw, it); if (r.st === 'sign') return { st: 'bad', msg: 'au signe près : vérifie l\'orientation.' }; return r; }
+  const q = parseNum(raw, it.unit);
+  if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
+  const tol = Math.max((it.tol || 0.02) * Math.abs(it.val), 1e-9);
+  if (Math.abs(q.v - it.val) <= tol) return { st: 'ok' };
+  if (Math.abs(q.v + it.val) <= tol) return { st: 'bad', msg: 'attention au signe.' };
+  const ratio = q.v / it.val;
+  if (it.val && [1e3, 1e-3, 1e2, 1e-2, 1e6, 1e-6].some(f => Math.abs(ratio / f - 1) < 0.02)) return { st: 'bad', msg: 'bon nombre, mauvaise puissance de 10 : vérifie les unités.' };
+  return { st: 'bad' };
+}
+const fbHTML = r => PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+function itemHTML(it, id, val) {
+  if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
+  const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
+  if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="valeur" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+}
+const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
+function preview(inp) {
+  const pv = $(`[data-pv="${inp.dataset.id}"]`); if (!pv) return;
+  const it = findItem(inp.dataset.id); if (!it) return;
+  if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+  const P = parseF(inp.value, it.vars, false);
+  pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
+}
+const HELP = '<p class="fine" style="margin-top:12px">Valeurs : virgule ou point, puissances de 10 en <code>6,2e-4</code> ; l\'unité est facultative et une autre unité de la même grandeur est acceptée (<code>-701 kJ/mol</code> ou <code>-701000 J/mol</code>). Les enthalpies libres de réaction s\'écrivent en J/mol ou kJ/mol, les entropies en J/(K·mol). Constante des gaz : \\(R = 8{,}314\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\).</p>';
+
+
+/* =====================================================================
+   COMPÉTENCES ET PROGRESSION (mêmes règles que les autres matières)
+   ===================================================================== */
+const CH = ['Grandeurs de réaction', 'Enthalpie libre et potentiel chimique', 'Équilibres chimiques', 'Diagrammes d\'Ellingham'];
+const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, esc }) : {};
+const SK = [
+  { id: 'hess', ch: 0, name: 'Enthalpie de réaction (loi de Hess)', fiche: 0 },
+  { id: 'entropie', ch: 0, name: 'Entropie de réaction', fiche: 0 },
+  { id: 'kirch', ch: 0, name: 'Lois de Kirchhoff, approximation d\'Ellingham', fiche: 0 },
+  { id: 'gibbs', ch: 1, name: 'Enthalpie libre standard, K°', fiche: 2 },
+  { id: 'mu', ch: 1, name: 'Potentiel chimique, activité', fiche: 1 },
+  { id: 'kval', ch: 1, name: 'Sens d\'évolution, van \'t Hoff', fiche: 2 },
+  { id: 'variance', ch: 2, name: 'Variance (règle des phases)', fiche: 3 },
+  { id: 'lechat', ch: 2, name: 'Déplacement d\'équilibre', fiche: 3 },
+  { id: 'compo', ch: 2, name: 'Composition à l\'équilibre', fiche: 2 },
+  { id: 'ellin', ch: 3, name: 'Droites d\'Ellingham', fiche: 4 },
+  { id: 'reduc', ch: 3, name: 'Réduction d\'un oxyde', fiche: 4 },
+  { id: 'dismut', ch: 3, name: 'Boudouard, dismutation', fiche: 4 }
+];
+
+let CUR = null, EXAM = null;
+function findItem(id) {
+  if (CUR && CUR.ex) { const it = CUR.ex.items.find(x => x.id === id); if (it) return it; }
+  if (EXAM && EXAM.exs) for (const ex of EXAM.exs) for (const p of ex.parts) { const it = p.items.find(x => x.id === id); if (it) return it; }
+  return null;
+}
+function exHTML(ex) {
+  return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>${ex.fig || ''}
+    <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
+    ${ex.items.some(it => it.type === 'expr') ? HELP : ''}
+    <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
+    <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details></article>`;
+}
+function renderEx() {
+  const host = $('#exHost'); if (!host || !CUR) return;
+  if (E.lessonGate(host)) return;
+  const k = CUR.k, s = skS(pst(), k.id);
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+    + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
+    + exHTML(CUR.ex);
+  mathIn(host);
+  CUR.ex.items.forEach(it => { if (it.id in CUR.first) { const fb = $(`.it[data-id="${it.id}"] .fb`, host); if (fb) fb.innerHTML = fbHTML(check(it, valOf(host, it.id))); } });
+  $$('input[data-expr]', host).forEach(preview);
+  E.decorateEx(host);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function checkCur() {
+  if (!CUR || CUR.done) return;
+  const host = $('#exHost');
+  CUR.ex.items.forEach(it => {
+    const r = check(it, valOf(host, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, host);
+    if (fb) fb.innerHTML = fbHTML(r);
+    if (r.st !== 'empty' && r.st !== 'err' && !(it.id in CUR.first)) CUR.first[it.id] = r.st === 'ok' && !CUR.peek ? E.credit() : 0;
+  });
+  saveCur();
+  if (CUR.ex.items.every(it => it.id in CUR.first)) finish(CUR.ex.items.reduce((a, it) => a + CUR.first[it.id], 0) / CUR.ex.items.length);
+}
+
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+let VIEW = 'home';
+function nextCC() { return SiteSubjects.cc('thc'); }
+function vHome() {
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, cc = nextCC();
+  const days = cc ? Math.round((new Date(new Date(cc).toDateString()) - new Date(new Date().toDateString())) / 864e5) : null;
+  const when = cc ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc) : 'date à confirmer';
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">THER-S3 · Thermochimie · A. Renaud</p><h1>Réussir le CC de thermochimie</h1>
+    <p class="lede">Le CC (1 h à 1 h 30, sans document, réponses sur le sujet) compte deux exercices. Un <b>équilibre</b> : variance, constante d'équilibre, composition, déplacement par la température ou la pression. Une <b>métallurgie</b> (zinc, germanium) : \\(\\Delta_rH^\\circ\\), \\(\\Delta_rS^\\circ\\), approximation d'Ellingham, tracé du diagramme et température d'inversion.</p></div>
+    <section class="card"><div class="count"><b>${days == null ? 'À confirmer' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC de thermochimie : ${esc(when)}</span></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, de la loi de Hess au diagramme d'Ellingham. La progression s'adapte à tes résultats.</p>
+        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
+      <section class="card"><h2>Sujet blanc (1 h 30)</h2><p class="sub">Deux exercices notés sur 20 : un équilibre chimique (9 pts) et une métallurgie par Ellingham (11 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
+    </div>
+    <section class="card"><h2>Les annales</h2><p class="sub">Les CC de janvier 2023, janvier 2024 et décembre 2024, retapés dans l'onglet Sujet blanc avec une correction (pas de corrigé officiel : réponses calculées à partir des données des sujets). La métallurgie du zinc tombe deux fois.</p></section>`;
+  mathIn(app);
+}
+let FREE = { id: 'hess', d: 0 };
+function vExos() {
+  app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Les réactions et les données changent à chaque fois.</p></div>
+    <section class="card"><div class="seg">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div></section>
+    <div id="exHost" style="display:grid;gap:16px"></div>`;
+  startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+}
+const FICHES = [
+  ['1. Grandeurs de réaction', 'chap. I et II', `<ul><li>Avancement : \\(n_i = n_{i,0} + \\nu_i\\xi\\) (\\(\\nu_i < 0\\) pour un réactif).</li><li>Grandeur de réaction : \\(\\Delta_rX = \\left(\\frac{\\partial X}{\\partial\\xi}\\right)_{T,P} = \\sum_i\\nu_iX_i\\).</li><li><b>Loi de Hess</b> : \\(\\Delta_rH^\\circ = \\sum_i\\nu_i\\Delta_fH_i^\\circ\\), avec \\(\\Delta_fH^\\circ = 0\\) pour un corps simple dans son état standard. On combine les équations comme des équations algébriques.</li><li>\\(\\Delta_rS^\\circ = \\sum_i\\nu_iS_i^\\circ\\) (les \\(S^\\circ\\) des corps simples ne sont pas nuls). Signe : celui de \\(\\Delta_r\\nu_{gaz}\\) en général.</li><li><b>Kirchhoff</b> : \\(\\Delta_rH^\\circ(T) = \\Delta_rH^\\circ(T_0) + \\Delta_rC_p^\\circ(T - T_0)\\), \\(\\Delta_rS^\\circ(T) = \\Delta_rS^\\circ(T_0) + \\Delta_rC_p^\\circ\\ln\\frac{T}{T_0}\\).</li><li><b>Approximation d'Ellingham</b> : \\(\\Delta_rH^\\circ\\) et \\(\\Delta_rS^\\circ\\) indépendants de T en l'absence de changement d'état.</li></ul>
+    <div class="box warn"><h5>Pièges</h5>kJ pour les enthalpies, J pour les entropies : convertir avant \\(\\Delta_rH^\\circ - T\\Delta_rS^\\circ\\) · ne pas oublier les coefficients stœchiométriques · \\(\\Delta_rH^\\circ < 0\\) : exothermique.</div>`],
+  ['2. Fonctions F et G, potentiel chimique', 'chap. III', `<ul><li>\\(F = U - TS\\), \\(G = H - TS\\) ; \\(dG = VdP - SdT + \\sum_i\\mu_idn_i\\).</li><li>Potentiel chimique : \\(\\mu_i = \\left(\\frac{\\partial G}{\\partial n_i}\\right)_{T,P,n_{j\\neq i}}\\) et \\(G = \\sum_in_i\\mu_i\\).</li><li>\\(\\mu_i = \\mu_i^\\circ(T) + RT\\ln a_i\\). Activités : gaz parfait \\(P_i/P^\\circ\\) ; solide ou liquide pur 1 ; mélange idéal \\(x_i\\) ; soluté dilué \\(c_i/c^\\circ\\).</li><li>Variation de G d'un système : \\(\\Delta G = G_f - G_i\\) avec \\(G = \\sum n_i\\mu_i\\) avant et après.</li></ul>
+    <div class="box key"><h5>CC 2022-2023</h5>A(ℓ) + B(ℓ) → C(g) : liquides non miscibles, activité 1 chacun ; \\(\\Delta G = \\mu_C^\\circ + RT\\ln\\frac{P}{P^\\circ} - \\mu_A^\\circ - \\mu_B^\\circ\\).</div>`],
+  ['3. Équilibres : \\(\\Delta_rG\\), \\(K^\\circ\\), sens d\'évolution', 'chap. IV', `<ul><li>À T et P fixées, évolution spontanée si \\(\\Delta_rG\\,d\\xi < 0\\), avec \\(\\Delta_rG = \\Delta_rG^\\circ + RT\\ln Q_r\\).</li><li>À l'équilibre : \\(\\Delta_rG = 0\\), \\(K^\\circ = Q_{r,eq}\\), \\(\\Delta_rG^\\circ = -RT\\ln K^\\circ\\), donc \\(\\Delta_rG = RT\\ln\\frac{Q_r}{K^\\circ}\\).</li><li>\\(Q_r < K^\\circ\\) : sens direct ; \\(Q_r > K^\\circ\\) : sens inverse.</li><li>\\(\\Delta_rG^\\circ(T) = \\Delta_rH^\\circ - T\\Delta_rS^\\circ\\) ; température d'inversion \\(T_{inv} = \\Delta_rH^\\circ/\\Delta_rS^\\circ\\) (\\(K^\\circ = 1\\)).</li><li><b>Van 't Hoff</b> : \\(\\frac{d\\ln K^\\circ}{dT} = \\frac{\\Delta_rH^\\circ}{RT^2}\\), \\(\\ln\\frac{K_2}{K_1} = -\\frac{\\Delta_rH^\\circ}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)\\).</li><li>Composition : tableau d'avancement, pressions partielles \\(P_i = x_iP\\) ou \\(P_i = n_iRT/V\\).</li></ul>`],
+  ['4. Variance et déplacement des équilibres', 'chap. IV', `<ul><li><b>Variance</b> : nombre de paramètres intensifs indépendants qu'on peut fixer. \\(v = N - C\\) ; en pratique \\(v = (n - r - k) + 2 - \\varphi\\) (constituants, équilibres, relations particulières, phases). Si T ou P n'est pas un facteur d'équilibre, on retire 1.</li><li>\\(v = 2\\) avec T et P fixées : plus aucun degré de liberté, la composition est imposée (Boudouard en haut fourneau).</li><li><b>Le Chatelier</b> : une perturbation provoque une évolution qui s'y oppose. Hausse de P (T constante) : sens qui diminue la quantité de gaz. <b>Van 't Hoff</b> : hausse de T (P constante) : sens endothermique.</li><li>Ajout d'un constituant : comparer \\(Q_r\\) à \\(K^\\circ\\). Gaz inerte à V constant : rien ; à P constante : comme une baisse de pression.</li></ul>
+    <div class="box warn"><h5>Pièges</h5>Une réaction athermique (\\(\\Delta_rH^\\circ = 0\\)) n'est pas déplacée par T · si \\(\\Delta_r\\nu_{gaz} = 0\\), la pression n'agit pas · un solide pur ajouté ne déplace rien.</div>`],
+  ['5. Diagrammes d\'Ellingham', 'chap. V', `<ul><li>On trace \\(\\Delta_rG^\\circ(T) = \\Delta_rH^\\circ - T\\Delta_rS^\\circ\\) pour l'oxydation \\(\\mathrm{\\frac{2a}{b}M + O_2 = \\frac{2}{b}M_aO_b}\\), toujours ramenée à <b>une mole de \\(\\mathrm{O_2}\\)</b>.</li><li>Pente \\(-\\Delta_rS^\\circ \\approx S^\\circ(\\mathrm{O_2}) > 0\\) : les droites montent. Exceptions : \\(\\mathrm{2C + O_2 = 2CO}\\) descend (un gaz de plus), \\(\\mathrm{C + O_2 = CO_2}\\) est presque horizontale.</li><li>Changement d'état : droite continue, pente modifiée. Fusion du métal : \\(\\Delta_rH^\\circ{}' = \\Delta_rH^\\circ - \\frac{2a}{b}\\Delta_{fus}H\\), \\(\\Delta_rS^\\circ{}' = \\Delta_rS^\\circ - \\frac{2a}{b}\\frac{\\Delta_{fus}H}{T_{fus}}\\) : la pente augmente.</li><li>Au-dessus de la droite : oxyde stable ; en dessous : métal stable.</li><li><b>Réduction</b> : un réducteur dont la droite est en dessous réduit l'oxyde. Température d'inversion = intersection des deux droites.</li><li>Boudouard \\(\\mathrm{C + CO_2 \\rightleftharpoons 2CO}\\) (\\(T_{inv} \\approx 980\\ \\mathrm K\\)) : à chaud, CO est stable, le carbone donne CO.</li></ul>
+    <div class="box key"><h5>Zinc (CC 2023 et 2024)</h5>\\(\\Delta_rG_1^\\circ = -701\\,000 + 201{,}8\\,T\\) pour \\(\\mathrm{2Zn + O_2 = 2ZnO}\\), ruptures de pente à 693 K (fusion) et 1180 K (ébullition). Avec le carbone : intersection vers 1 200 à 1 260 K.</div>`],
+  ['6. Méthode pour le CC', 'méthode', `<ol><li>Toujours écrire la formule littérale avant le calcul, avec les unités (kJ ou J).</li><li>Les droites d'Ellingham : une mole de \\(\\mathrm{O_2}\\), et des segments entre les changements d'état.</li><li>Domaines : nommer l'espèce stable de part et d'autre de chaque droite.</li><li>Variance : lister constituants, équilibres, relations, phases, puis conclure (« la composition est fixée »).</li><li>Déplacement : citer la loi (Le Chatelier pour P, van 't Hoff pour T) et le signe utilisé (\\(\\Delta_r\\nu_{gaz}\\), \\(\\Delta_rH^\\circ\\)).</li></ol>`]
+];
+function vCours(open) {
+  app.innerHTML = `<div><p class="eyebrow">Thermochimie · CUPGE2</p><h1>Le cours utile</h1><p class="lede">Les 5 chapitres de Mme Renaud condensés en 6 fiches, centrées sur ce que demandent les CC.</p></div>
+    ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
+    ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
+  mathIn(app);
+  if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+const DUR = 5400;
+const EXAM_PLAN = [['Exercice 1 · Équilibre chimique', [['variance', 1], ['lechat', 1], ['compo', 1]], 9], ['Exercice 2 · Métallurgie (Ellingham)', [['kirch', 2], ['ellin', 1], ['reduc', 1]], 11]];
+/* =====================================================================
+   VRAIS CC RETAPÉS (moteur annCard / annRender de core.js)
+   Sujets de A. Renaud (COURS_L2/SEMESTRE3/Thermochimie-S3), sans corrigé ni barème : réponses calculées à partir
+   des données des sujets, barème proposé. Sf = ce qui se rédige ou se trace sur la feuille.
+   ===================================================================== */
+const Pt = (it, pts, sk) => Object.assign(it, { pts, sk });
+const Sf = (lab, sol, pts, sk) => ({ type: 'self', lab, sol, pts, sk });
+const ZN_TAB = '<table class="hist" style="margin-top:8px"><tr><th>À 298 K</th><th>Zn(s)</th><th>ZnO(s)</th><th>C(s)</th><th>CO(g)</th><th>O₂(g)</th><th>CO₂(g)</th></tr><tr><td>ΔfH° (kJ/mol)</td><td>–</td><td>−350,5</td><td>–</td><td>−110</td><td>–</td><td>−393,5</td></tr><tr><td>S° (J/K/mol)</td><td>42</td><td>43,6</td><td>5,7</td><td>198</td><td>205</td><td>213,6</td></tr><tr><td>Cp° (J/K/mol)</td><td>25,4</td><td>40,3</td><td>–</td><td>–</td><td>29,4</td><td>–</td></tr></table><p class="fine">\\(T_{fus}(\\mathrm{Zn}) = 420\\ °\\mathrm C\\), \\(\\Delta_{fus}H^\\circ = 6{,}7\\ \\mathrm{kJ\\,mol^{-1}}\\) ; \\(T_{vap}(\\mathrm{Zn}) = 907\\ °\\mathrm C\\), \\(\\Delta_{vap}H^\\circ = 114{,}8\\ \\mathrm{kJ\\,mol^{-1}}\\).</p>';
+const ZN_CORR = '<p>\\(\\Delta_rH_1^\\circ = 2(-350{,}5) = -701\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS_1^\\circ = 2(43{,}6) - 2(42) - 205 = -201{,}8\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). \\(\\Delta_rC_p^\\circ = 2(40{,}3) - 2(25{,}4) - 29{,}4 = 0{,}4\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\) : à 600 K, \\(\\Delta_rH^\\circ = -700{,}9\\ \\mathrm{kJ\\,mol^{-1}}\\) et \\(\\Delta_rS^\\circ = -201{,}5\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\), quasi inchangés : l\'approximation d\'Ellingham s\'applique.</p><p>Tracé : \\(-701\\,000 + 201{,}8\\,T\\) jusqu\'à 693 K ; Zn liquide : \\(\\Delta_rH^\\circ = -714{,}4\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ = -221{,}1\\) ; au-delà de 1180 K, Zn gazeux : \\(\\Delta_rH^\\circ = -944\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\Delta_rS^\\circ = -415{,}7\\ \\mathrm{J\\,K^{-1}\\,mol^{-1}}\\). ZnO au-dessus, Zn en dessous.</p><p>Réduction : \\(\\mathrm{2\\,ZnO + 2\\,C = 2\\,Zn + 2\\,CO}\\), \\(\\Delta_rG^\\circ = \\Delta_rG_2^\\circ - \\Delta_rG_1^\\circ\\). Avec Zn gazeux : \\(724\\,000 - 595{,}3\\,T\\), nulle vers 1216 K (si on garde Zn solide : 1261 K). Réduction possible au-dessus.</p>';
+const ZN_ITEMS = (o) => [
+  Pt(Nn('\\Delta_rH_1^\\circ(298\\ \\mathrm K)', -701, 'kJ/mol'), o, 'hess'), Pt(Nn('\\Delta_rS_1^\\circ(298\\ \\mathrm K)', -201.8, 'J/(K·mol)'), o, 'entropie'),
+  Pt(Nn('\\Delta_rH_1^\\circ(600\\ \\mathrm K)', -701 + 0.4 * 302 / 1000, 'kJ/mol', { tol: .002 }), o, 'kirch'), Pt(Nn('\\Delta_rS_1^\\circ(600\\ \\mathrm K)', -201.8 + 0.4 * Math.log(600 / 298), 'J/(K·mol)', { tol: .005 }), o, 'kirch'),
+  Sf('le tracé de \\(\\Delta_rG_1^\\circ(T)\\)', 'Trois segments : \\(-701 + 0{,}2018\\,T\\) (kJ) jusqu\'à 693 K, puis pente 0,221 kJ/K jusqu\'à 1180 K, puis pente 0,416 kJ/K. ZnO au-dessus de la droite, Zn en dessous.', 2 * o, 'ellin'),
+  Pt(Nn('\\text{pente de la droite après la fusion de Zn}', 221.1, 'J/(K·mol)', { tol: .01 }), o, 'ellin'),
+  Pt(Nn('T_{inv}(1)\\ \\text{(réduction de ZnO par C)}', 1235, 'K', { tol: .03 }), 2 * o, 'reduc')];
+const NH_x = (() => { const K = 6.25e-4, f = 0.08314 * 520 / 4.27, n0 = 0.02; return (-n0 + Math.sqrt(n0 * n0 + 4 * K / (f * f))) / 2; })();
+const ANN = [{
+  id: 'cc-2024', title: 'CC du 9 décembre 2024', sub: 'Boudouard et métallurgie du zinc · 1 h', dur: 3600, help: HELP,
+  rules: 'Durée 1 h, documents non autorisés, réponses sur le sujet. Pas de barème sur le sujet : barème proposé. Valeurs dans les cases, tracés et justifications sur ta feuille.',
+  exos: [
+    { title: 'Exercice 1 · L\'équilibre de Boudouard', parts: [{ q: '<p>Un haut fourneau est alimenté en carbone en excès ; l\'état final est décrit par l\'équilibre de Boudouard \\(\\mathrm{C(s) + CO_2(g) \\rightleftharpoons 2\\,CO(g)}\\) (l\'oxygène, en défaut, est épuisé). Le gaz ne contient que CO et \\(\\mathrm{CO_2}\\), parfaits.</p><table class="hist"><tr><th>À 298 K</th><th>C(s)</th><th>CO₂(g)</th><th>CO(g)</th></tr><tr><td>ΔfH° (kJ/mol)</td><td>0</td><td>−393,5</td><td>−110,5</td></tr><tr><td>S° (J/K/mol)</td><td>5,7</td><td>213,7</td><td>197,5</td></tr></table><p>1. À quoi correspond la variance ? La calculer. 2. T et P étant fixées, combien de degrés de liberté reste-t-il ? 3. Influence d\'une diminution isotherme de pression ? 4. D\'un refroidissement isobare ? 5. La production de CO est-elle favorisée à chaud ou à froid ? Quel est le réel réducteur à haute température ?</p>',
+      items: [Pt(Nn('v', 2, '', { tol: 1e-6 }), 1.5, 'variance'), Pt(Nn('\\text{degrés de liberté à } T, P \\text{ fixées}', 0, '', { tol: 1e-6 }), 1, 'variance'),
+        Pt(Ch('3. Diminution isotherme de pression :', [['co', 'formation de CO (sens direct)'], ['co2', 'formation de CO₂ (sens inverse)'], ['0', 'aucun effet']], 'co'), 1.5, 'lechat'),
+        Pt(Ch('4. Refroidissement isobare :', [['co2', 'formation de CO₂ et C (sens inverse)'], ['co', 'formation de CO'], ['0', 'aucun effet']], 'co2'), 1.5, 'lechat'),
+        Pt(Ch('5. La production de CO est favorisée :', [['c', 'à chaud'], ['f', 'à froid']], 'c'), 1, 'dismut'),
+        Sf('5. le réel réducteur', 'À haute température (au-delà d\'environ 980 K), l\'équilibre de Boudouard est déplacé vers CO : le carbone s\'oxyde en CO, et c\'est CO (gaz, au contact du minerai) qui réduit les oxydes.', 1.5, 'dismut')],
+      corr: '<p>1. Variance = nombre de paramètres intensifs qu\'on peut fixer librement. \\(n = 3\\), \\(r = 1\\), \\(\\varphi = 2\\) (carbone solide, phase gazeuse) : \\(v = 3 - 1 + 2 - 2 = 2\\). 2. Il n\'en reste aucun : la composition du gaz est imposée. 3. \\(\\Delta_r\\nu_{gaz} = +1\\) : une baisse de pression favorise le sens qui crée du gaz, vers CO. 4. \\(\\Delta_rH^\\circ = +172{,}5\\ \\mathrm{kJ\\,mol^{-1}}\\), endothermique : refroidir favorise le sens exothermique (inverse). 5. \\(T_{inv} = 172\\,500/175{,}6 \\approx 982\\ \\mathrm K\\) : CO favorisé à chaud.</p>' }] },
+    { title: 'Exercice 2 · Métallurgie du zinc', parts: [{ q: '<p>Le zinc est obtenu par réduction de l\'oxyde de zinc par le carbone.</p>' + ZN_TAB + '<p>1. Pour \\(\\mathrm{2\\,Zn + O_2 = 2\\,ZnO}\\) (1), calculer \\(\\Delta_rH_1^\\circ\\) et \\(\\Delta_rS_1^\\circ\\) à 298 K et à 600 K ; en déduire que l\'approximation d\'Ellingham s\'applique. 2. Tracer \\(\\Delta_rG_1^\\circ(T)\\) de 298 à 2000 K et indiquer les domaines. 3. Avec \\(\\mathrm{2\\,C(s) + O_2(g) = 2\\,CO(g)}\\) (2), \\(\\Delta_rG_2^\\circ = -220\\,000 - 179{,}6\\,T\\) (J/mol) : écrire la réduction de ZnO par le carbone, sa gamme de température et sa température d\'inversion.</p>',
+      items: ZN_ITEMS(4 / 3), corr: ZN_CORR }] }]
+}, {
+  id: 'cc-2024-01', title: 'CC du 16 janvier 2024', sub: 'Germanium et chlorure d\'ammonium · 1 h 30', dur: 5400, help: HELP,
+  rules: 'Durée 1 h 30, documents non autorisés. Pas de barème sur le sujet : barème proposé.',
+  exos: [
+    { title: 'Exercice 1 · Métallurgie du germanium', parts: [{ q: '<table class="hist"><tr><th>À 298 K</th><th>Ge(s)</th><th>GeO(s)</th><th>GeO₂(s)</th><th>O₂(g)</th></tr><tr><td>ΔfH° (kJ/mol)</td><td>0</td><td>−261,9</td><td>−580</td><td>0</td></tr><tr><td>S° (J/K/mol)</td><td>31,1</td><td>50</td><td>39,7</td><td>205,2</td></tr></table><p>1. Expliquer l\'approximation d\'Ellingham. 2. Exprimer \\(\\Delta_rG_1^\\circ(T)\\) et \\(\\Delta_rG_2^\\circ(T)\\) pour \\(\\mathrm{2Ge + O_2 \\rightarrow 2GeO}\\) (1) et \\(\\mathrm{2GeO + O_2 \\rightarrow 2GeO_2}\\) (2). 3. Écrire la dismutation (3) de GeO en Ge et \\(\\mathrm{GeO_2}\\), exprimer \\(\\Delta_rG_3^\\circ(T)\\), sa variance, l\'influence de P et de T, et la plage où GeO est stable. 4. Exprimer \\(\\Delta_rG_4^\\circ(T)\\) pour \\(\\mathrm{Ge + O_2 \\rightarrow GeO_2}\\) (4). 5. Construire le diagramme entre 1000 et 2500 K.</p>',
+      items: [Sf('1. l\'approximation', '\\(\\Delta_rH^\\circ\\) et \\(\\Delta_rS^\\circ\\) indépendants de T (hors changement d\'état) : \\(\\Delta_rG^\\circ(T)\\) est affine.', 1, 'kirch'),
+        Pt(Nn('\\Delta_rH_1^\\circ', -523.8, 'kJ/mol'), .5, 'hess'), Pt(Nn('\\Delta_rS_1^\\circ', -167.4, 'J/(K·mol)'), .5, 'entropie'), Pt(Nn('\\Delta_rH_2^\\circ', -636.2, 'kJ/mol'), .5, 'hess'), Pt(Nn('\\Delta_rS_2^\\circ', -225.8, 'J/(K·mol)'), .5, 'entropie'),
+        Pt(Nn('\\Delta_rH_3^\\circ\\ (\\mathrm{2GeO \\rightarrow Ge + GeO_2})', -56.2, 'kJ/mol'), 1, 'dismut'), Pt(Nn('\\Delta_rS_3^\\circ', -29.2, 'J/(K·mol)'), 1, 'dismut'),
+        Pt(Nn('v\\ \\text{(équilibre 3)}', 1, '', { tol: 1e-6 }), 1, 'variance'), Pt(Ch('Influence de la pression sur (3) :', [['0', 'aucune (que des solides)'], ['d', 'une hausse favorise la dismutation'], ['i', 'une hausse favorise GeO']], '0'), 1, 'lechat'),
+        Pt(Ch('Élévation isobare de température :', [['i', 'déplace (3) vers GeO (sens inverse, endothermique)'], ['d', 'déplace (3) vers Ge + GeO₂']], 'i'), 1, 'lechat'),
+        Pt(Nn('T_{inv}(3)', 1925, 'K', { tol: .01 }), 1.5, 'dismut'), Pt(Nn('\\Delta_rH_4^\\circ', -580, 'kJ/mol'), .5, 'hess'), Pt(Nn('\\Delta_rS_4^\\circ', -196.6, 'J/(K·mol)'), .5, 'entropie'),
+        Sf('5. le diagramme', 'Sous 1925 K, GeO n\'est pas stable : seule la droite (4) compte (Ge en dessous, GeO₂ au-dessus). Au-dessus de 1925 K : (1) sépare Ge et GeO, (2) sépare GeO et GeO₂.', 2, 'ellin')],
+      corr: '<p>\\(\\Delta_rG_1^\\circ = -523\\,800 + 167{,}4\\,T\\), \\(\\Delta_rG_2^\\circ = -636\\,200 + 225{,}8\\,T\\) (J/mol). (3) = [(2) − (1)]/2 : \\(\\mathrm{2\\,GeO \\rightleftharpoons Ge + GeO_2}\\), \\(\\Delta_rG_3^\\circ = -56\\,200 + 29{,}2\\,T\\). Ge passe du degré +II aux degrés 0 et +IV : dismutation. \\(v = 3 - 1 + 2 - 3 = 1\\) ; que des solides : P n\'a pas d\'influence. \\(\\Delta_rH_3^\\circ < 0\\) : une hausse de T déplace vers GeO (van \'t Hoff). \\(T_{inv} = 56\\,200/29{,}2 = 1925\\ \\mathrm K\\) : GeO stable au-dessus. (4) = [(1) + (2)]/2 : \\(\\Delta_rG_4^\\circ = -580\\,000 + 196{,}6\\,T\\).</p>' }] },
+    { title: 'Exercice 2 · Dissociation du chlorure d\'ammonium', parts: [{ q: '<p>\\(\\mathrm{NH_4Cl(s) \\rightleftharpoons NH_3(g) + HCl(g)}\\). À 520 K, dans un réacteur contenant initialement \\(\\mathrm{NH_4Cl(s)}\\) seul et vide d\'air, la pression s\'établit à 0,05 bar.</p><p>1. Variance du système à l\'équilibre ? Conséquences ? 2. Dans un réacteur de 4,27 L à 520 K, on introduit 0,02 mol de \\(\\mathrm{NH_4Cl(s)}\\) et 0,02 mol de \\(\\mathrm{NH_3(g)}\\). Composition à l\'équilibre ? 3. On ajoute \\(10^{-3}\\) mol d\'ammoniac : que se passe-t-il ?</p><p class="fine">\\(R = 0{,}08314\\ \\mathrm{L\\,bar\\,K^{-1}\\,mol^{-1}}\\).</p>',
+      items: [Pt(Nn('v', 1, '', { tol: 1e-6 }), 2, 'variance'), Pt(Nn('K^\\circ(520\\ \\mathrm K)', 6.25e-4, '', { tol: .02 }), 1.5, 'compo'), Pt(Nn('n_{HCl}\\ \\text{à l\'équilibre}', NH_x, 'mol', { tol: .03 }), 2.5, 'compo'),
+        Pt(Ch('3. Après ajout de NH₃ :', [['i', 'du NH₄Cl se forme jusqu\'à retrouver \\(Q_r = K^\\circ\\)'], ['d', 'du NH₄Cl se dissocie'], ['0', 'rien']], 'i'), 1.5, 'lechat')],
+      corr: `<p>1. \\(n = 3\\), \\(r = 1\\), \\(k = 1\\) (\\(P_{NH_3} = P_{HCl}\\)), \\(\\varphi = 2\\) : \\(v = 1\\) ; à T fixée, la pression d'équilibre est imposée (pression de dissociation). 2. \\(K^\\circ = 0{,}025^2 = 6{,}25\\times10^{-4}\\). \\(RT/V = 10{,}12\\ \\mathrm{bar\\,mol^{-1}}\\) ; \\((0{,}02 + x)x\\,(RT/V)^2 = K^\\circ\\) : \\(x = ${fx(NH_x, 3)}\\ \\mathrm{mol}\\) de HCl, \\(0{,}0203\\) mol de \\(\\mathrm{NH_3}\\), \\(0{,}0197\\) mol de solide. 3. \\(Q_r > K^\\circ\\) : sens inverse.</p>` }] }]
+}, {
+  id: 'cc-2023', title: 'CC du 18 janvier 2023', sub: 'Enthalpie libre et métallurgie du zinc · 1 h', dur: 3600, help: HELP,
+  rules: 'Durée 1 h. Pas de barème sur le sujet : barème proposé.',
+  exos: [
+    { title: 'Exercice 1 · Variation d\'enthalpie libre', parts: [{ q: '<p>Un réacteur à 100 °C, sous \\(P = 2\\) bar, contient 2 moles d\'un mélange équimolaire de deux liquides A et B non miscibles, qui réagissent totalement selon \\(\\mathrm{A + B = C}\\), C gaz parfait. À 100 °C : \\(\\mu^\\circ_{A,\\ell} = \\mu^\\circ_{B,\\ell} = 10{,}0\\ \\mathrm{kJ\\,mol^{-1}}\\), \\(\\mu^\\circ_{C,g} = 1{,}90\\ \\mathrm{kJ\\,mol^{-1}}\\).</p><p>1. Expression du potentiel chimique de chaque espèce. 2. Variation d\'enthalpie libre du système. 3. Sens d\'évolution ; effet d\'une hausse de pression.</p>',
+      items: [Sf('1. les potentiels', '\\(\\mu_i = \\mu_i^\\circ + RT\\ln a_i\\) ; A et B liquides purs (non miscibles) : \\(\\mu = \\mu^\\circ\\) ; C : \\(\\mu_C = \\mu_C^\\circ + RT\\ln\\frac{P}{P^\\circ}\\).', 2, 'mu'),
+        Pt(Nn('\\Delta G', (1900 + Rg * 373.15 * Math.log(2) - 20000) / 1000, 'kJ/mol', { tol: .01 }), 3, 'mu'),
+        Pt(Ch('3. Le système évolue :', [['d', 'spontanément vers C (ΔG < 0)'], ['i', 'vers A et B']], 'd'), 1.5, 'kval'), Pt(Ch('Si P augmente :', [['m', 'la formation du gaz C est moins favorisée'], ['p', 'elle est plus favorisée']], 'm'), 1.5, 'lechat')],
+      corr: '<p>\\(G_i = \\mu_A + \\mu_B = 20{,}0\\ \\mathrm{kJ}\\) ; \\(G_f = \\mu_C^\\circ + RT\\ln 2 = 1900 + 2151 = 4051\\ \\mathrm J\\). \\(\\Delta G = -15{,}9\\ \\mathrm{kJ}\\) : transformation spontanée. Une hausse de P augmente \\(\\mu_C\\) : elle défavorise le gaz (elle deviendrait impossible vers 340 bar).</p>' }] },
+    { title: 'Exercice 2 · Métallurgie du zinc', parts: [{ q: ZN_TAB + '<p>4. Pour \\(\\mathrm{2\\,Zn + O_2 = 2\\,ZnO}\\) (1), calculer \\(\\Delta_rH_1^\\circ\\) et \\(\\Delta_rS_1^\\circ\\) à 298 K et 600 K ; justifier l\'approximation d\'Ellingham. 5. Tracer \\(\\Delta_rG_1^\\circ(T)\\) entre 298 et 2000 K. 6. Avec \\(\\Delta_rG_2^\\circ = -220\\,000 - 179{,}6\\,T\\) pour \\(\\mathrm{2C + O_2 = 2CO}\\) : réduction de ZnO par le carbone et sa température d\'inversion. 7-8. Boudouard : avec (2) et \\(\\mathrm{2CO + O_2 = 2CO_2}\\) (3), expliquer l\'équilibre de Boudouard ; à 1300 K, quel est le réducteur ? Et à 1800 K ?</p>',
+      items: ZN_ITEMS(1.2).concat([Sf('7-8. Boudouard et le réducteur', '(2) − (3) : \\(\\mathrm{C + CO_2 = 2CO}\\), inversion vers 980 K. À 1300 K comme à 1800 K, la droite de C/CO est la plus basse : le carbone, oxydé en CO, est le réducteur (et CO formé réduit aussi ZnO).', 1.2, 'dismut')]),
+      corr: ZN_CORR }] }]
+}];
+
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function vBlanc() {
+  const E = ls.get(EK, null);
+  if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
+  if (EXAM) return renderExam();
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Deux exercices comme les CC de Mme Renaud : un équilibre (variance, constante d'équilibre, déplacement) et une métallurgie par le diagramme d'Ellingham. Calculatrice : valeurs numériques avec leur unité.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<span class="fine">Au CC, aucun document : garde l'onglet Cours fermé.</span></div></section>
+    ${annCard()}
+    <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+}
+function renderExam() {
+  if (EXAM.ann) return annRender();   // vrai CC retapé (core.js)
+  EXAM.exs = examExos(EXAM.seed);
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : ''}Sujet blanc de thermochimie</p><h1>CC · 1 h 30</h1></div>`
+    + EXAM.exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3><div class="q">${p.q}</div>${p.fig || ''}<div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}${p.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+    + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
+      : `<section class="card">${HELP}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
+  mathIn(app);
+  $$('input[data-expr]', app).forEach(preview);
+  if (EXAM.done && EXAM.fb) Object.entries(EXAM.fb).forEach(([id, h]) => { const fb = $(`.it[data-id="${id}"] .fb`, app); if (fb) fb.innerHTML = h; });
+  if (EXAM.done) hideCorr();   // corrigés des parties ratées masqués
+  startTick();
+}
+const saveExam = () => { const { exs, ...rest } = EXAM; ls.set(EK, rest); };
+function submitExam(auto) {
+  if (EXAM && EXAM.ann) return annSubmit(auto);
+  if (!EXAM || EXAM.done) return;
+  if (!auto && !confirm('Rendre la copie ?')) return;
+  stopTick();
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  for (const ex of exs) {
+    const its = [].concat(...ex.parts.map(p => p.items)); let got = 0;
+    for (const it of its) { const r = check(it, EXAM.ans[it.id] || ''); fb[it.id] = fbHTML(r); got += tally(it, r.st === 'ok' ? 1 : 0); }
+    note += ex.pts * got / its.length;
+  }
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), ...examRecord() }); ls.set(HK, H);
+  EXAM.closed = true; saveExam();   // gardé « rendu » : les autres appareils le retirent
+  if (auto) toast('Temps écoulé : copie rendue.');
+  renderExam(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+let saveT = 0;
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
+  const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
+  const fd = e.target.closest('[data-fd]'); if (fd) { FREE.d = +fd.dataset.fd; vExos(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'check') checkCur();
+  else if (act === 'next') nextPath();
+  else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
+  else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false }; saveExam(); renderExam(); }
+  else if (act === 'submit') submitExam(false);
+  else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input')) return;
+  const id = t.dataset.id || t.name; if (!id) return;
+  if (t.dataset.expr) preview(t);
+  if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }
+  else if (CUR && !CUR.done && VIEW !== 'blanc') { CUR.ans[id] = t.value; clearTimeout(saveT); saveT = setTimeout(saveCur, 400); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
+
+window.__THC = { GEN, build, check, parseF, evF, texF, parseNum, SK, VD, FICHES, ANN, LEARN };   // tests
+E.start();
+})();
+</script>
+</body>
+</html>

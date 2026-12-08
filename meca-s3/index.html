@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Méca S3 · Dynamique du solide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="../subjects.js?v=2026120901"></script>
+<script src="../core.js?v=2026120702"></script>
+<script src="learn.js?v=2026120901"></script>
+<script defer src="../account.js" data-lazy></script>
+<script defer src="../gemini.js?v=2026120301"></script>
+<link rel="stylesheet" href="../core.css?v=2026120702">
+<style>
+:root{
+  --accent:var(--phys); --accent-soft:var(--phys-soft);
+  --phys:#9a3412; --phys-soft:#fbeae2;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --phys:#fb923c; --phys-soft:#3a2214;
+  }
+}
+:root[data-theme="dark"]{
+  --phys:#fb923c; --phys-soft:#3a2214;
+}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1px 5px;border-radius:5px;border:1px solid var(--rule)}
+.katex{font-size:1.05em}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:italic 700 17px/1 var(--serif)}
+.lede{font:italic 18px/1.5 var(--serif);color:var(--ink-2);margin-top:10px;max-width:720px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-width:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--warn-soft);color:var(--warn)}
+.bar.mid>i{background:var(--warn)} .bar.low>i{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
+.count span{color:var(--ink-2)}
+/* exercices */
+.ex .q{font:17px/1.6 var(--serif);margin-top:8px}
+.ex .q p+p{margin-top:8px}
+.it{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 12px;align-items:center}
+.it-lab{text-align:right;font:16px/1.3 var(--serif);overflow-wrap:anywhere}
+.it-lab.w{font:15px/1.4 var(--sans);text-align:left}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.it.full .fb,.it.full .pv,.it.full .vh{grid-column:1}
+.it-in input[type=text]{flex:1;min-width:0;width:100%;max-width:340px;font:15px/1.3 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:9px;padding:9px 12px;min-height:42px}
+.it.ex-expr .it-in input[type=text]{max-width:none}
+.unit{font:15px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pv,.vh{grid-column:2;min-width:0;overflow-x:auto;overflow-y:hidden}
+.pv{padding:3px 0}
+.pv{font-size:15px;color:var(--ink-2);min-height:0}
+.pv:empty{display:none}
+.vh{font-size:12.5px;color:var(--muted)}
+.fb{grid-column:2;font-size:14px;color:var(--ink-2);min-width:0;overflow-x:auto;overflow-y:hidden}
+.fb:empty{display:none}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);cursor:pointer;font-size:14.5px}
+.ch:has(input:checked){border-color:var(--pen);background:var(--pen-soft)}
+.expl{margin-top:8px;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);font:16px/1.6 var(--serif);overflow-x:auto}
+.expl p+p,.expl ul{margin-top:8px}
+.expl ul{padding-left:20px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)} .lvl i.on{background:var(--phys)}
+.res{border-color:color-mix(in srgb,var(--pen) 40%,transparent)}
+/* cours */
+.fiche{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fiche>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px;cursor:pointer;list-style:none;font:600 18px/1.3 var(--serif)}
+.fiche>summary::-webkit-details-marker{display:none}
+.fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
+.fiche .body ul,.fiche .body ol{padding-left:22px}
+table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
+table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+.fig{display:block;width:100%;max-width:440px;height:auto;margin:14px auto 0}
+.fig .st{stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .cab{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .thin{stroke:var(--muted);stroke-width:1.1;fill:none}
+.fig .thin2{stroke:var(--ink-2);stroke-width:2;fill:none}
+.fig .dash{stroke-dasharray:5 4}
+.fig .fo{stroke:var(--bad);stroke-width:2.6;fill:none}
+.fig .mkf{fill:var(--bad)} .fig .mkk{fill:var(--muted)}
+.fig .dm{stroke:var(--muted);stroke-width:1}
+.fig .ax{stroke:var(--ink-2);stroke-width:1.4}
+.fig .ang{stroke:var(--pen);stroke-width:1.5;fill:none}
+.fig .sup{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.fig .beam{fill:var(--sheet-2);stroke:var(--ink);stroke-width:2.4}
+.fig .pt{fill:var(--ink)}
+.fig text{fill:var(--ink);font:600 14px/1 var(--sans)}
+.fig text.fl{fill:var(--bad);font-weight:700}
+.fig text.dt{fill:var(--muted);font-weight:500;font-size:13px}
+.fig text.at{fill:var(--pen)}
+@media (max-width:760px){
+  .card{padding:18px}
+  .it{grid-template-columns:1fr}
+  .it-lab{text-align:left}
+  .fb,.pv,.vh{grid-column:1}
+  .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
+  .fiche .body{padding:4px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">Σ</span><div><strong>Méca S3 : dynamique du solide</strong><small>L2 · CC de mécanique</small></div></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" class="tab" data-tab="home">Accueil</button>
+    <button type="button" class="tab" data-tab="path">Parcours</button>
+    <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab" data-tab="exos">Exos</button>
+    <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+  </nav>
+  <span class="clock" id="clock" hidden></span>
+  <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+// Moteur commun (core.js) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc
+const E = SiteCore({ get ANN() { return ANN; }, id: 'mec3', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
+  get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
+  get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
+  exam: () => examExos(EXAM.seed, EXAM.plan),
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
+  startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakButton, hideCorr, copyTag } = E;
+function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+
+/* ---------- nombres et unités ---------- */
+function nfmt(x, s = 3, tex = false) {
+  if (!isFinite(x)) return '?';
+  if (Math.abs(x) < 1e-12) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  if (e >= 6 || e <= -3) {
+    let m = +(x / Math.pow(10, e)).toPrecision(s), ee = e; if (Math.abs(m) >= 10) { m /= 10; ee++; }
+    const ms = String(+m.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+    return tex ? `${ms} \\times 10^{${ee}}` : `${ms} × 10^${ee}`;
+  }
+  return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+}
+const tN = (x, s = 3) => nfmt(x, s, true);
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
+const UN = {
+  'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
+  's': { s: 1, ms: 1e-3, 'µs': 1e-6, 'μs': 1e-6, us: 1e-6, min: 60, mn: 60, h: 3600, j: 86400, jour: 86400, jours: 86400 },
+  'm/s': { 'm/s': 1, 'm.s-1': 1, 'ms-1': 1, 'km/h': 1 / 3.6, 'km.h-1': 1 / 3.6, 'km/s': 1e3, 'km.s-1': 1e3, 'cm/s': .01, 'µm/s': 1e-6, 'μm/s': 1e-6, 'um/s': 1e-6 },
+  'm/s²': { 'm/s2': 1, 'm.s-2': 1, 'ms-2': 1 },
+  'N': { N: 1, kN: 1e3, daN: 10, mN: 1e-3 },
+  'J': { J: 1, kJ: 1e3, mJ: 1e-3, MJ: 1e6, GJ: 1e9 },
+  'W': { W: 1, kW: 1e3 },
+  'rad/s': { 'rad/s': 1, 'rad.s-1': 1, 's-1': 1, '/s': 1, '1/s': 1 },
+  's⁻¹': { 's-1': 1, '/s': 1, '1/s': 1, 'rad/s': 1 },
+  'kg': { kg: 1, g: 1e-3, mg: 1e-6, t: 1e3 },
+  '°': { '°': 1, deg: 1, 'degrés': 1, degres: 1 },
+  'kg·m²/s': { 'kg.m2/s': 1, 'kg.m2.s-1': 1, 'J.s': 1, Js: 1, 'kgm2/s': 1 },
+  'N·m': { 'N.m': 1, Nm: 1, 'm.N': 1, 'kN.m': 1e3, kNm: 1e3 },
+  'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
+  '': {}
+};
+function parseNum(raw, unit) {
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  if (!s) return { err: '' };
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
+  if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
+  const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+  const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+  if (!u) return { v };
+  const f = (UN[unit] || {})[u];
+  if (f === undefined) return { err: unit ? 'unité attendue : ' + unit : 'cette grandeur n\'a pas d\'unité' };
+  return { v: v * f };
+}
+
+/* ---------- formules littérales ---------- */
+// nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
+const VD = {
+  m: ['m', .5, 3], M: ['M', .5, 3], L: ['L', .5, 2], R: ['R', .2, 1], g: ['g', 9, 10.5], C: ['C', .5, 3], D: ['D', .2, 2],
+  t: ['\\theta', .2, 1.3, ['θ', 'theta']], tp: ['\\dot\\theta', -2, 2, ["θ'", 'θ̇', "theta'", 'thetap', "t'"]], tpp: ['\\ddot\\theta', -2, 2, ["θ''", 'θ̈', "theta''", 'thetapp', "t''"]],
+  t0: ['\\theta_0', .4, 1.3, ['θ0', 'theta0']],
+  al: ['\\alpha', .2, 1.3, ['α', 'alpha']], alp: ['\\dot\\alpha', -2, 2, ["α'", 'α̇', "alpha'", 'alphap']], alpp: ['\\ddot\\alpha', -2, 2, ["α''", 'α̈', "alpha''", 'alphapp']],
+  ps: ['\\psi', .2, 1.3, ['ψ', 'psi']], psp: ['\\dot\\psi', -2, 2, ["ψ'", 'ψ̇', "psi'", 'psip']], pspp: ['\\ddot\\psi', -2, 2, ["ψ''", 'ψ̈', "psi''", 'psipp']],
+  r: ['r', .5, 2], rp: ['\\dot r', -2, 2, ["r'", 'ṙ']], rpp: ['\\ddot r', -2, 2, ["r''", 'r̈']],
+  xp: ['\\dot x', -2, 2, ["x'", 'ẋ']], be: ['\\beta', .2, 1.2, ['β', 'beta']]
+};
+const FUNCS = { sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
+const FTEX = { sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function parseF(src, vars, std) {
+  let s = String(src);
+  if (s.includes('=')) s = s.split('=').pop();
+  s = s.replace(/\\(left|right)/g, '').replace(/\\[,;:! ]/g, '').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\\(cdot|times)/g, '*');
+  for (let k = 0; k < 6 && /[{}]/.test(s); k++) s = s.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/_\{([^{}]*)\}/g, '$1').replace(/\^\{([^{}]*)\}/g, '^($1)');
+  s = s.replace(/\\/g, '')
+    .replace(/[{\[]/g, '(').replace(/[}\]]/g, ')').replace(/_/g, '').replace(/\s+/g, '');
+  if (!s) return { err: '' };
+  const cands = [];
+  vars.forEach(v => { cands.push([v, 'var', v]); (VD[v][3] || []).filter(a => !vars.includes(a)).forEach(a => cands.push([a, 'var', v])); });
+  Object.keys(FUNCS).forEach(f => cands.push([f, 'fn', f === '√' ? 'sqrt' : f]));
+  cands.push(['pi', 'pi'], ['π', 'pi']);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
+    if ('+-*/^()'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
+    if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
+    toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: 'pi' });
+    i += c[0].length;
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const start = k => k && (k.t === 'num' || k.t === 'var' || k.t === '(' || k.t === 'fn' || k.t === 'pi');
+  function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
+  function term() {
+    let a = jux();
+    for (;;) {
+      if (peek() && (peek().t === '*' || peek().t === '/')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: jux() }; }
+      else if (std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() };
+      else return a;
+    }
+  }
+  function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
+  function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
+  function power() { let a = atom(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function atom() {
+    const k = toks[p++]; if (!k) throw 'formule incomplète';
+    if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
+    if (k.t === 'var') return { t: 'var', n: k.n };
+    if (k.t === 'pi') return { t: 'pi' };
+    if (k.t === 'fn') { let e = null; if (peek() && peek().t === '^') { p++; e = atom(); } let a; if (peek() && peek().t === '(') { p++; a = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; } else a = std ? power() : jux(); const f = { t: 'fn', f: k.f, a }; return e ? { t: 'bin', op: '^', a: f, b: e } : f; }
+    if (k.t === '(') { const e = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; return e; }
+    throw 'symbole « ' + k.t + ' » mal placé';
+  }
+  try { const ast = expr(); if (p < toks.length) throw 'symbole « ' + toks[p].t + ' » mal placé'; return { ast }; }
+  catch (e) { return { err: String(e) }; }
+}
+function evF(n, v) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return v[n.n];
+    case 'pi': return Math.PI;
+    case 'neg': return -evF(n.a, v);
+    case 'fn': return FUNCS[n.f](evF(n.a, v));
+    default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+  }
+}
+function texF(n) {
+  const isSum = x => x.t === 'neg' || (x.t === 'bin' && (x.op === '+' || x.op === '-'));
+  const wrap = x => isSum(x) ? '\\left(' + texF(x) + '\\right)' : texF(x);
+  switch (n.t) {
+    case 'num': return n.s.replace('.', '{,}');
+    case 'var': return VD[n.n][0];
+    case 'pi': return '\\pi';
+    case 'neg': return '-' + wrap(n.a);
+    case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
+    default:
+      if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
+      if (n.op === '+') return texF(n.a) + ' + ' + texF(n.b);
+      if (n.op === '-') return texF(n.a) + ' - ' + wrap(n.b);
+      if (n.op === '^') return '{' + (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '}^{' + texF(n.b) + '}';
+      { const A = n.a.t === 'neg' ? texF(n.a) : wrap(n.a), B = wrap(n.b); return A + (/^[0-9]/.test(B) ? ' \\times ' : '\\,') + B; }
+  }
+}
+function checkExpr1(P, it) {
+  if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
+  let ok = true, opp = true;
+  for (let t = 0; t < 8; t++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[1] + Math.random() * (d[2] - d[1]); });
+    const r = it.ref(v), u = evF(P.ast, v);
+    if (!isFinite(r)) { t--; continue; }
+    if (!isFinite(u)) { ok = opp = false; break; }
+    const tol = 1e-6 * Math.max(1, Math.abs(r));
+    if (Math.abs(u - r) > tol) ok = false;
+    if (Math.abs(u + r) > tol || Math.abs(r) < 1e-9) opp = false;
+  }
+  return { st: ok ? 'ok' : opp ? 'sign' : 'bad' };
+}
+function checkExpr(raw, it) {
+  const a = checkExpr1(parseF(raw, it.vars, false), it);
+  if (a.st === 'ok' || a.st === 'empty' || a.st === 'err') return a;
+  const b = checkExpr1(parseF(raw, it.vars, true), it);   // autre lecture de « v0^2/2g »
+  return b.st === 'ok' ? b : a;
+}
+const varsHint = vs => 'avec ' + vs.map(v => { const al = (VD[v][3] || [])[0]; return '<code>' + esc(v) + '</code>' + (al && al.length === 1 && /[^a-zA-Z]/.test(al) ? ' ou ' + esc(al) : ''); }).join(', ');
+
+/* =====================================================================
+   SCHÉMAS (SVG générés : repère écran, y vers le bas)
+   ===================================================================== */
+const fx1 = x => Math.round(x * 10) / 10;
+const FIG_DEFS = '<defs><marker id="mkF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="mkf"/></marker><marker id="mkK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="mkk"/></marker></defs>';
+const fig = (body, h = 230) => `<svg class="fig" viewBox="0 0 400 ${h}" role="img" aria-label="Schéma de l'exercice">${FIG_DEFS}${body}</svg>`;
+const sv = {
+  line: (x1, y1, x2, y2, c = 'st') => `<line class="${c}" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}"/>`,
+  poly: (pts, c = 'st') => `<polyline class="${c}" points="${pts.map(p => fx1(p[0]) + ',' + fx1(p[1])).join(' ')}"/>`,
+  text: (x, y, s, a = 'middle', c = '') => `<text x="${fx1(x)}" y="${fx1(y)}" text-anchor="${a}" class="${c}">${s}</text>`,
+  // force : flèche de (x1,y1) vers (x2,y2), étiquette près de la pointe
+  force(x1, y1, x2, y2, lab, dx = 10, dy = -6) { return `<line class="fo" x1="${fx1(x1)}" y1="${fx1(y1)}" x2="${fx1(x2)}" y2="${fx1(y2)}" marker-end="url(#mkF)"/>` + (lab ? sv.text(x2 + dx, y2 + dy, lab, dx < 0 ? 'end' : 'start', 'fl') : ''); },
+  // force d'angle phi (degrés, sens trigo) qui ARRIVE au point (x,y) ou en PART (from = true)
+  forceAt(x, y, phi, len, lab, from) { const ux = Math.cos(phi * Math.PI / 180), uy = -Math.sin(phi * Math.PI / 180); return from ? sv.force(x, y, x + ux * len, y + uy * len, lab, ux < -0.3 ? -10 : 10, uy > 0.3 ? 14 : -6) : sv.force(x - ux * len, y - uy * len, x, y, '') + (lab ? sv.text(x - ux * (len + 14), y - uy * (len + 14) + 5, lab, 'middle', 'fl') : ''); },
+  dot: (x, y) => `<circle cx="${fx1(x)}" cy="${fx1(y)}" r="3.2" class="pt"/>`,
+  wall(x, y, h, side = -1) { let s = sv.line(x, y - h / 2, x, y + h / 2, 'thin2'); for (let i = 0; i <= h; i += 9) s += sv.line(x, y - h / 2 + i, x + side * 8, y - h / 2 + i + 8, 'thin'); return s; },
+  ground(x, y, w) { let s = sv.line(x - w / 2, y, x + w / 2, y, 'thin2'); for (let i = 0; i <= w; i += 9) s += sv.line(x - w / 2 + i, y, x - w / 2 + i - 8, y + 8, 'thin'); return s; },
+  pin: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 18)} L${fx1(x + 11)},${fx1(y + 18)} Z"/><circle class="sup" cx="${fx1(x)}" cy="${fx1(y)}" r="4.5"/>` + sv.ground(x, y + 18, 34),
+  roller: (x, y) => `<path class="sup" d="M${fx1(x)},${fx1(y)} L${fx1(x - 11)},${fx1(y + 14)} L${fx1(x + 11)},${fx1(y + 14)} Z"/><circle class="sup" cx="${fx1(x - 6)}" cy="${fx1(y + 18)}" r="3.5"/><circle class="sup" cx="${fx1(x + 6)}" cy="${fx1(y + 18)}" r="3.5"/>` + sv.ground(x, y + 22, 34),
+  dimH(x1, x2, y, lab) { return `<line class="dm" x1="${fx1(x1)}" y1="${fx1(y)}" x2="${fx1(x2)}" y2="${fx1(y)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text((x1 + x2) / 2, y - 5, lab, 'middle', 'dt'); },
+  dimV(x, y1, y2, lab) { return `<line class="dm" x1="${fx1(x)}" y1="${fx1(y1)}" x2="${fx1(x)}" y2="${fx1(y2)}" marker-start="url(#mkK)" marker-end="url(#mkK)"/>` + sv.text(x - 6, (y1 + y2) / 2 + 4, lab, 'end', 'dt'); },
+  arc(cx, cy, r, a1, a2, lab) {   // angles en degrés, sens trigo
+    const P = a => [cx + r * Math.cos(a * Math.PI / 180), cy - r * Math.sin(a * Math.PI / 180)], p1 = P(a1), p2 = P(a2), m = (a1 + a2) / 2, q = [cx + (r + 13) * Math.cos(m * Math.PI / 180), cy - (r + 13) * Math.sin(m * Math.PI / 180) + 5];
+    return `<path class="ang" d="M${fx1(p1[0])},${fx1(p1[1])} A${r},${r} 0 0 ${a2 > a1 ? 0 : 1} ${fx1(p2[0])},${fx1(p2[1])}"/>` + (lab ? sv.text(q[0], q[1], lab, 'middle', 'at') : '');
+  },
+  axes(x, y, lx = 'x', ly = 'y') { return `<line class="ax" x1="${x}" y1="${y}" x2="${x + 38}" y2="${y}" marker-end="url(#mkK)"/><line class="ax" x1="${x}" y1="${y}" x2="${x}" y2="${y - 38}" marker-end="url(#mkK)"/>` + sv.text(x + 44, y + 4, lx, 'start', 'dt') + sv.text(x, y - 44, ly, 'middle', 'dt') + `<circle class="thin" cx="${x}" cy="${y}" r="4"/>` + sv.text(x - 8, y + 14, 'z', 'end', 'dt'); }
+};
+
+/* =====================================================================
+   GÉNÉRATEURS D'EXERCICES · dynamique du solide (MECA-S3, D. Loison)
+   items : expr (formule littérale) · choice · num
+   Notations du cours : Ω(S/R), V(P∈S/R), Γ(P∈S/R), σ_A, δ_A, {𝒱}, {𝒞}, {𝒟}
+   ===================================================================== */
+const Nn = (lab, val, unit, o) => Object.assign({ type: 'num', lab, val, unit }, o || {});
+const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
+const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
+const GEN = {};
+const D2R = Math.PI / 180;
+// angle de l'exercice : nom de la variable, de ses dérivées et écriture TeX
+const ANGS = [{ a: 't', p: 'tp', pp: 'tpp', T: '\\theta' }, { a: 'al', p: 'alp', pp: 'alpp', T: '\\alpha' }, { a: 'ps', p: 'psp', pp: 'pspp', T: '\\psi' }];
+const dT = A => `\\dot${A.T}`, ddT = A => `\\ddot${A.T}`;
+const V_ = (P, S, R = 'R_0') => `\\vec V(${P}\\in ${S}/${R})`, G_ = (P, S, R = 'R_0') => `\\vec\\Gamma(${P}\\in ${S}/${R})`;
+const DATA_PEND = '<p class="fine">Le repère \\(R = (O, \\vec x, \\vec y, \\vec z)\\) lié au bâti est galiléen, \\(\\vec x\\) vertical descendant : \\(\\vec g = g\\,\\vec x\\). Liaison pivot d\'axe \\((O, \\vec z)\\) parfaite.</p>';
+
+/* ---------- schémas ---------- */
+function figPend(o) {   // pendule : O en haut, x vers le bas, y vers la droite
+  const ox = 170, oy = 46, th = 34, len = o.bille ? 118 : 150, ux = Math.sin(th * D2R), uy = Math.cos(th * D2R);
+  const ax = ox + len * ux, ay = oy + len * uy;
+  let s = sv.line(ox - 40, oy - 14, ox + 40, oy - 14, 'thin2');
+  for (let i = -40; i <= 40; i += 9) s += sv.line(ox + i, oy - 14, ox + i - 8, oy - 22, 'thin');
+  s += `<circle class="sup" cx="${ox}" cy="${oy}" r="5"/>` + sv.line(ox, oy, ox, oy + 190, 'thin dash') + sv.text(ox + 6, oy + 196, 'x', 'start', 'dt') + sv.line(ox, oy, ox + 140, oy, 'thin dash') + sv.text(ox + 146, oy + 5, 'y', 'start', 'dt');
+  s += sv.line(ox, oy, ax, ay, o.tige ? 'st' : 'thin2') + sv.text(ox - 12, oy + 4, 'O', 'end', 'dt');
+  if (o.bille) { const r = 16, bx = ax + r * ux, by = ay + r * uy; s += `<circle class="st" cx="${fx1(bx)}" cy="${fx1(by)}" r="${r}"/>` + sv.dot(bx, by) + sv.text(bx + 22, by + 4, 'B', 'start', 'dt') + sv.text(ax - 12, ay, 'A', 'end', 'dt'); }
+  else { s += sv.dot(ax, ay) + sv.text(ax + 10, ay + 6, o.lab || 'B', 'start', 'dt'); if (o.tige) s += sv.dot(ox + len * ux / 2, oy + len * uy / 2) + sv.text(ox + len * ux / 2 + 10, oy + len * uy / 2, 'G', 'start', 'dt'); }
+  s += sv.arc(ox, oy, 46, -90, -90 + th, o.ang || 'θ');
+  s += sv.force(ox + 210, oy + 70, ox + 210, oy + 130, 'g', 10, 0);
+  return fig(s, 260);
+}
+function figBrush() {   // débroussailleuse : roue de centre O, lame AB articulée en A
+  const ox = 110, oy = 168, R = 56, a = 28, b = 62, A = [ox + R * Math.cos(a * D2R), oy - R * Math.sin(a * D2R)], len = 132;
+  const B = [A[0] + len * Math.cos(b * D2R), A[1] - len * Math.sin(b * D2R)], Gp = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+  let s = `<circle class="thin2" cx="${ox}" cy="${oy}" r="${R}"/>` + sv.dot(ox, oy) + sv.text(ox - 8, oy + 18, 'O', 'end', 'dt');
+  s += sv.line(ox, oy, ox + 230, oy, 'thin dash') + sv.text(ox + 234, oy + 5, 'x', 'start', 'dt');
+  s += sv.line(ox, oy, A[0] + 70 * Math.cos(a * D2R), A[1] - 70 * Math.sin(a * D2R), 'thin dash') + sv.text(A[0] + 76 * Math.cos(a * D2R), A[1] - 76 * Math.sin(a * D2R), 'x₁', 'start', 'dt');
+  s += sv.line(A[0], A[1], B[0], B[1], 'st') + `<circle class="sup" cx="${fx1(A[0])}" cy="${fx1(A[1])}" r="5"/>` + sv.text(A[0] + 4, A[1] + 20, 'A', 'start', 'dt');
+  s += sv.dot(Gp[0], Gp[1]) + sv.text(Gp[0] - 10, Gp[1], 'G', 'end', 'dt') + sv.text(B[0] - 8, B[1] + 4, 'B', 'end', 'dt');
+  s += sv.line(B[0], B[1], B[0] + 34 * Math.cos(b * D2R), B[1] - 34 * Math.sin(b * D2R), 'thin dash') + sv.text(B[0] + 40 * Math.cos(b * D2R), B[1] - 40 * Math.sin(b * D2R), 'x₂', 'middle', 'dt');
+  s += sv.arc(ox, oy, 30, 0, a, 'α') + sv.arc(A[0], A[1], 40, a, b, 'θ');
+  return fig(s, 250);
+}
+function figRoll() {   // disque roulant sans glisser sur le sol
+  const cx = 200, cy = 130, r = 58;
+  let s = sv.ground(cx, cy + r, 300) + `<circle class="st" cx="${cx}" cy="${cy}" r="${r}"/>` + sv.dot(cx, cy) + sv.text(cx + 10, cy - 6, 'C', 'start', 'dt');
+  s += sv.dot(cx, cy + r) + sv.text(cx + 8, cy + r + 18, 'I', 'start', 'dt') + sv.dot(cx, cy - r) + sv.text(cx + 8, cy - r - 6, 'T', 'start', 'dt');
+  s += sv.line(cx, cy, cx + r * Math.cos(40 * D2R), cy - r * Math.sin(40 * D2R), 'thin2') + sv.arc(cx, cy, 22, 0, 40, 'θ');
+  s += sv.axes(40, 200);
+  return fig(s, 230);
+}
+function figArm() {   // bras OM en rotation, M coulisse : OM = r x₁
+  const ox = 90, oy = 180, a = 35, r = 170, M = [ox + r * Math.cos(a * D2R), oy - r * Math.sin(a * D2R)];
+  let s = `<circle class="sup" cx="${ox}" cy="${oy}" r="5"/>` + sv.text(ox - 10, oy + 16, 'O', 'end', 'dt') + sv.line(ox, oy, ox + 260, oy, 'thin dash') + sv.text(ox + 264, oy + 5, 'x', 'start', 'dt');
+  s += sv.line(ox, oy, ox + 250 * Math.cos(a * D2R), oy - 250 * Math.sin(a * D2R), 'thin2') + sv.text(ox + 258 * Math.cos(a * D2R), oy - 258 * Math.sin(a * D2R), 'x₁', 'start', 'dt');
+  s += `<rect class="st" x="${fx1(M[0] - 14)}" y="${fx1(M[1] - 9)}" width="28" height="18" transform="rotate(${-a} ${fx1(M[0])} ${fx1(M[1])})"/>` + sv.dot(M[0], M[1]) + sv.text(M[0] - 4, M[1] - 18, 'M', 'end', 'dt');
+  s += sv.arc(ox, oy, 46, 0, a, 'α');
+  return fig(s, 210);
+}
+
+/* ---------- 1. Vecteur rotation, dérivée d'un vecteur ---------- */
+GEN.omega = (d, g) => {
+  if (d === 0) {
+    const A = g.pick(ANGS);
+    return { title: 'Dériver un vecteur unitaire', q: `<p>Le repère \\(R_1 = (O, \\vec x_1, \\vec y_1, \\vec z)\\) tourne autour de \\((O, \\vec z)\\) par rapport à \\(R_0 = (O, \\vec x, \\vec y, \\vec z)\\), avec \\(${A.T} = (\\vec x, \\vec x_1)\\).</p><p>Donner \\(\\vec\\Omega(R_1/R_0)\\) puis les dérivées de \\(\\vec x_1\\) et \\(\\vec y_1\\) dans \\(R_0\\) (coordonnées sur la base de \\(R_1\\)).</p>`,
+      items: [Ex('\\vec\\Omega(R_1/R_0)\\cdot\\vec z', [A.p], v => v[A.p], dT(A)), Ex('\\left(\\frac{d\\vec x_1}{dt}\\right)_{R_0}\\cdot\\vec y_1', [A.p], v => v[A.p], dT(A)), Ex('\\left(\\frac{d\\vec y_1}{dt}\\right)_{R_0}\\cdot\\vec x_1', [A.p], v => -v[A.p], '-' + dT(A))],
+      corr: `<p>\\(\\vec\\Omega(R_1/R_0) = ${dT(A)}\\,\\vec z\\). Formule de dérivation dans deux repères : \\(\\left(\\frac{d\\vec U}{dt}\\right)_{R_0} = \\left(\\frac{d\\vec U}{dt}\\right)_{R_1} + \\vec\\Omega(R_1/R_0) \\wedge \\vec U\\). \\(\\vec x_1\\) est fixe dans \\(R_1\\) : \\(\\left(\\frac{d\\vec x_1}{dt}\\right)_{R_0} = ${dT(A)}\\,\\vec z \\wedge \\vec x_1 = ${dT(A)}\\,\\vec y_1\\) et \\(\\left(\\frac{d\\vec y_1}{dt}\\right)_{R_0} = ${dT(A)}\\,\\vec z \\wedge \\vec y_1 = -${dT(A)}\\,\\vec x_1\\).</p>` };
+  }
+  if (d === 1) {
+    return { title: 'Composition des vecteurs rotation', q: `<p>La roue 1 tourne d'un angle \\(\\alpha = (\\vec x, \\vec x_1)\\) autour de \\((O, \\vec z)\\) par rapport au bâti \\(R_0\\) ; la lame 2 est articulée sur la roue, d'axe \\(\\vec z\\), avec \\(\\theta = (\\vec x_1, \\vec x_2)\\).</p><p>Donner \\(\\vec\\Omega(2/R_0)\\) et les dérivées de \\(\\vec x_2\\) dans \\(R_1\\) puis dans \\(R_0\\).</p>`, fig: figBrush(),
+      items: [Ex('\\vec\\Omega(2/R_0)\\cdot\\vec z', ['alp', 'tp'], v => v.alp + v.tp, '\\dot\\alpha + \\dot\\theta'), Ex('\\left(\\frac{d\\vec x_2}{dt}\\right)_{R_1}\\cdot\\vec y_2', ['alp', 'tp'], v => v.tp, '\\dot\\theta'), Ex('\\left(\\frac{d\\vec x_2}{dt}\\right)_{R_0}\\cdot\\vec y_2', ['alp', 'tp'], v => v.alp + v.tp, '\\dot\\alpha + \\dot\\theta'), Ex('\\left(\\frac{d\\vec y_2}{dt}\\right)_{R_0}\\cdot\\vec x_2', ['alp', 'tp'], v => -(v.alp + v.tp), '-(\\dot\\alpha + \\dot\\theta)')],
+      corr: '<p>Composition des vecteurs rotation : \\(\\vec\\Omega(2/R_0) = \\vec\\Omega(2/R_1) + \\vec\\Omega(R_1/R_0) = (\\dot\\theta + \\dot\\alpha)\\,\\vec z\\).</p><p>Dans \\(R_1\\), seul \\(\\theta\\) bouge : \\(\\left(\\frac{d\\vec x_2}{dt}\\right)_{R_1} = \\dot\\theta\\,\\vec y_2\\). Dans \\(R_0\\) : \\(\\left(\\frac{d\\vec x_2}{dt}\\right)_{R_0} = \\vec\\Omega(2/R_0) \\wedge \\vec x_2 = (\\dot\\alpha + \\dot\\theta)\\,\\vec y_2\\) et \\(\\left(\\frac{d\\vec y_2}{dt}\\right)_{R_0} = -(\\dot\\alpha + \\dot\\theta)\\,\\vec x_2\\).</p>' };
+  }
+  return { title: 'Deux rotations d\'axes différents', q: '<p>\\(R_1 = (O, \\vec x_1, \\vec y_1, \\vec z_1)\\) tourne de \\(\\psi\\) autour de \\(\\vec z_1 = \\vec z_0\\) par rapport à \\(R_0\\) (précession). \\(R_2\\) tourne de \\(\\theta\\) autour de \\(\\vec x_1\\) par rapport à \\(R_1\\) (nutation) : \\(\\vec y_2 = \\cos\\theta\\,\\vec y_1 + \\sin\\theta\\,\\vec z_1\\) et \\(\\vec z_2 = -\\sin\\theta\\,\\vec y_1 + \\cos\\theta\\,\\vec z_1\\).</p><p>Donner \\(\\vec\\Omega(R_2/R_0)\\) et \\(\\left(\\frac{d\\vec z_2}{dt}\\right)_{R_0}\\) sur la base \\((\\vec x_1, \\vec y_1, \\vec z_1)\\).</p>',
+    items: [Ex('\\vec\\Omega(R_2/R_0)\\cdot\\vec x_1', ['psp', 'tp'], v => v.tp, '\\dot\\theta'), Ex('\\vec\\Omega(R_2/R_0)\\cdot\\vec z_1', ['psp', 'tp'], v => v.psp, '\\dot\\psi'),
+      Ex('\\left(\\frac{d\\vec z_2}{dt}\\right)_{R_0}\\cdot\\vec x_1', ['psp', 'tp', 't'], v => v.psp * Math.sin(v.t), '\\dot\\psi\\sin\\theta'), Ex('\\left(\\frac{d\\vec z_2}{dt}\\right)_{R_0}\\cdot\\vec y_1', ['psp', 'tp', 't'], v => -v.tp * Math.cos(v.t), '-\\dot\\theta\\cos\\theta'), Ex('\\left(\\frac{d\\vec z_2}{dt}\\right)_{R_0}\\cdot\\vec z_1', ['psp', 'tp', 't'], v => -v.tp * Math.sin(v.t), '-\\dot\\theta\\sin\\theta')],
+    corr: '<p>\\(\\vec\\Omega(R_2/R_0) = \\vec\\Omega(R_2/R_1) + \\vec\\Omega(R_1/R_0) = \\dot\\theta\\,\\vec x_1 + \\dot\\psi\\,\\vec z_1\\).</p><p>\\(\\vec z_2\\) est fixe dans \\(R_2\\) : \\(\\left(\\frac{d\\vec z_2}{dt}\\right)_{R_0} = \\vec\\Omega(R_2/R_0) \\wedge \\vec z_2 = (\\dot\\theta\\,\\vec x_1 + \\dot\\psi\\,\\vec z_1) \\wedge (-\\sin\\theta\\,\\vec y_1 + \\cos\\theta\\,\\vec z_1) = \\dot\\psi\\sin\\theta\\,\\vec x_1 - \\dot\\theta\\cos\\theta\\,\\vec y_1 - \\dot\\theta\\sin\\theta\\,\\vec z_1\\) (avec \\(\\vec x_1 \\wedge \\vec y_1 = \\vec z_1\\), \\(\\vec z_1 \\wedge \\vec y_1 = -\\vec x_1\\), \\(\\vec x_1 \\wedge \\vec z_1 = -\\vec y_1\\)).</p>' };
+};
+
+/* ---------- 2. Vitesse d'un point ---------- */
+GEN.vit = (d, g) => {
+  if (d === 0) {
+    const A = g.pick(ANGS), bille = g.r() < .5;
+    return { title: 'Vitesse d\'un point d\'un pendule', q: `<p>Un pendule 1 est articulé en O sur le bâti 0 (pivot d'axe \\((O, \\vec z)\\)). On pose \\(${A.T} = (\\vec x, \\vec u)\\) et ${bille ? '\\(\\overrightarrow{OA} = L\\,\\vec u\\), \\(\\overrightarrow{AB} = R\\,\\vec u\\) (B centre de la bille)' : '\\(\\overrightarrow{OB} = L\\,\\vec u\\)'}, \\((\\vec u, \\vec v, \\vec z)\\) étant la base liée au pendule.</p><p>Écrire le torseur cinématique du pendule en B : donner \\(\\vec\\Omega(1/0)\\) et \\(${V_('B', 1, '0')}\\).</p>`, fig: figPend({ bille, ang: A.T === '\\theta' ? 'θ' : A.T === '\\alpha' ? 'α' : 'ψ' }),
+      items: [Ex('\\vec\\Omega(1/0)\\cdot\\vec z', [A.p], v => v[A.p], dT(A)), Ex(V_('B', 1, '0') + '\\cdot\\vec v', bille ? ['L', 'R', A.p] : ['L', A.p], v => (bille ? v.L + v.R : v.L) * v[A.p], (bille ? '(L + R)' : 'L') + dT(A))],
+      corr: `<p>O est fixe : \\(${V_('B', 1, '0')} = \\left(\\frac{d\\overrightarrow{OB}}{dt}\\right)_{R} = ${bille ? '(L + R)' : 'L'}\\left(\\frac{d\\vec u}{dt}\\right)_{R} = ${bille ? '(L + R)' : 'L'}${dT(A)}\\,\\vec v\\). Ou par la relation de changement de point : \\(\\vec V(B) = \\vec V(O) + \\vec\\Omega \\wedge \\overrightarrow{OB} = ${dT(A)}\\,\\vec z \\wedge ${bille ? '(L + R)' : 'L'}\\,\\vec u\\).</p><p>\\(\\{\\mathcal V(1/0)\\} = \\left\\{\\begin{matrix} ${dT(A)}\\,\\vec z \\\\ ${bille ? '(L + R)' : 'L'}${dT(A)}\\,\\vec v \\end{matrix}\\right\\}_B\\).</p>` };
+  }
+  if (d === 1) {
+    const B = g.r() < .5;
+    return { title: 'Vitesse d\'un point de la lame', q: `<p>Débroussailleuse : roue de centre O et de rayon R (\\(\\overrightarrow{OA} = R\\,\\vec x_1\\), \\(\\alpha = (\\vec x, \\vec x_1)\\)), lame 2 articulée en A, \\(\\theta = (\\vec x_1, \\vec x_2)\\), \\(\\overrightarrow{AG} = L\\,\\vec x_2\\), \\(\\overrightarrow{AB} = 2L\\,\\vec x_2\\).</p><p>Calculer \\(${V_('A', 2)}\\) et \\(${V_(B ? 'B' : 'G', 2)}\\) (coordonnées sur \\(\\vec y_1\\) et \\(\\vec y_2\\)).</p>`, fig: figBrush(),
+      items: [Ex(V_('A', 2) + '\\cdot\\vec y_1', ['R', 'alp'], v => v.R * v.alp, 'R\\dot\\alpha'), Ex(V_(B ? 'B' : 'G', 2) + '\\text{ (sur } \\vec y_1)', ['R', 'alp', 'tp'], v => v.R * v.alp, 'R\\dot\\alpha'), Ex(V_(B ? 'B' : 'G', 2) + '\\text{ (sur } \\vec y_2)', ['L', 'alp', 'tp'], v => (B ? 2 : 1) * v.L * (v.alp + v.tp), (B ? '2' : '') + 'L(\\dot\\alpha + \\dot\\theta)')],
+      corr: `<p>A est le centre de la pivot, fixe sur la roue : \\(${V_('A', 2)} = ${V_('A', 1)} = \\left(\\frac{d\\overrightarrow{OA}}{dt}\\right)_{R_0} = R\\dot\\alpha\\,\\vec y_1\\).</p><p>Relation de changement de point : \\(${V_(B ? 'B' : 'G', 2)} = ${V_('A', 2)} + \\vec\\Omega(2/R_0) \\wedge \\overrightarrow{A${B ? 'B' : 'G'}} = R\\dot\\alpha\\,\\vec y_1 + (\\dot\\alpha + \\dot\\theta)\\vec z \\wedge ${B ? '2' : ''}L\\,\\vec x_2 = R\\dot\\alpha\\,\\vec y_1 + ${B ? '2' : ''}L(\\dot\\alpha + \\dot\\theta)\\,\\vec y_2\\).</p>` };
+  }
+  if (g.r() < .5) return { title: 'Roulement sans glissement', q: '<p>Un disque de centre C et de rayon R roule sans glisser sur le sol (droite \\((O, \\vec x)\\)) ; I est le point de contact, T le point le plus haut. Le disque tourne de \\(\\theta\\) autour de \\(\\vec z\\) (sens trigonométrique) : \\(\\vec\\Omega(\\text{disque}/0) = \\dot\\theta\\,\\vec z\\).</p><p>Calculer \\(\\vec V(C)\\cdot\\vec x\\) et \\(\\vec V(T\\in\\text{disque}/0)\\cdot\\vec x\\).</p>', fig: figRoll(),
+    items: [Ex('\\vec V(C/0)\\cdot\\vec x', ['R', 'tp'], v => -v.R * v.tp, '-R\\dot\\theta'), Ex('\\vec V(T\\in\\text{disque}/0)\\cdot\\vec x', ['R', 'tp'], v => -2 * v.R * v.tp, '-2R\\dot\\theta'), Ch('\\(\\vec V(I\\in\\text{disque}/0)\\) vaut :', [['0', '\\(\\vec 0\\) (roulement sans glissement)'], ['c', 'la vitesse de C'], ['r', '\\(R\\dot\\theta\\,\\vec x\\)']], '0')],
+    corr: '<p>Sans glissement : \\(\\vec V(I\\in\\text{disque}/0) = \\vec 0\\). Changement de point : \\(\\vec V(C) = \\vec V(I) + \\vec\\Omega \\wedge \\overrightarrow{IC} = \\dot\\theta\\,\\vec z \\wedge R\\,\\vec y = -R\\dot\\theta\\,\\vec x\\) (tourner dans le sens trigonométrique fait rouler vers la gauche). \\(\\vec V(T) = \\dot\\theta\\,\\vec z \\wedge 2R\\,\\vec y = -2R\\dot\\theta\\,\\vec x\\).</p>' };
+  return { title: 'Point mobile sur une tige en rotation', q: '<p>Un bras tourne autour de \\((O, \\vec z)\\) avec \\(\\alpha = (\\vec x, \\vec x_1)\\) ; un coulisseau M glisse dessus : \\(\\overrightarrow{OM} = r(t)\\,\\vec x_1\\).</p><p>Calculer \\(\\vec V(M/R_0)\\) sur \\(\\vec x_1\\) et \\(\\vec y_1\\).</p>', fig: figArm(),
+    items: [Ex('\\vec V(M/R_0)\\cdot\\vec x_1', ['r', 'rp', 'alp'], v => v.rp, '\\dot r'), Ex('\\vec V(M/R_0)\\cdot\\vec y_1', ['r', 'rp', 'alp'], v => v.r * v.alp, 'r\\dot\\alpha')],
+    corr: '<p>\\(\\vec V(M/R_0) = \\left(\\frac{d\\,r\\vec x_1}{dt}\\right)_{R_0} = \\dot r\\,\\vec x_1 + r\\left(\\frac{d\\vec x_1}{dt}\\right)_{R_0} = \\dot r\\,\\vec x_1 + r\\dot\\alpha\\,\\vec y_1\\). On peut aussi composer : vitesse relative \\(\\dot r\\,\\vec x_1\\) (dans \\(R_1\\)) plus vitesse d\'entraînement \\(r\\dot\\alpha\\,\\vec y_1\\).</p>' };
+};
+
+/* ---------- 3. Accélération ---------- */
+GEN.acc = (d, g) => {
+  if (d === 0) {
+    const A = g.pick(ANGS);
+    return { title: 'Accélération d\'un point d\'un pendule', q: `<p>Pendule articulé en O : \\(\\overrightarrow{OB} = L\\,\\vec u\\), \\(${A.T} = (\\vec x, \\vec u)\\), base \\((\\vec u, \\vec v, \\vec z)\\) liée au pendule. On a \\(${V_('B', 1, '0')} = L${dT(A)}\\,\\vec v\\).</p><p>Calculer \\(${G_('B', 1, '0')}\\).</p>`, fig: figPend({ ang: A.T === '\\theta' ? 'θ' : A.T === '\\alpha' ? 'α' : 'ψ' }),
+      items: [Ex(G_('B', 1, '0') + '\\cdot\\vec u', ['L', A.p, A.pp], v => -v.L * v[A.p] ** 2, `-L${dT(A)}^2`), Ex(G_('B', 1, '0') + '\\cdot\\vec v', ['L', A.p, A.pp], v => v.L * v[A.pp], `L${ddT(A)}`)],
+      corr: `<p>\\(${G_('B', 1, '0')} = \\left(\\frac{d\\vec V}{dt}\\right)_R = L${ddT(A)}\\,\\vec v + L${dT(A)}\\left(\\frac{d\\vec v}{dt}\\right)_R\\), et \\(\\left(\\frac{d\\vec v}{dt}\\right)_R = ${dT(A)}\\,\\vec z \\wedge \\vec v = -${dT(A)}\\,\\vec u\\). Donc \\(\\vec\\Gamma = L${ddT(A)}\\,\\vec v - L${dT(A)}^2\\,\\vec u\\) : tangentielle et normale (centripète).</p>` };
+  }
+  if (d === 1) return { title: 'Accélération du centre d\'inertie de la lame', q: '<p>Débroussailleuse : \\(' + V_('G', 2) + ' = R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\alpha + \\dot\\theta)\\,\\vec y_2\\), avec \\(\\vec\\Omega(R_1/R_0) = \\dot\\alpha\\,\\vec z\\) et \\(\\vec\\Omega(2/R_0) = (\\dot\\alpha + \\dot\\theta)\\,\\vec z\\).</p><p>Calculer \\(' + G_('G', 2) + '\\) : donner ses quatre coordonnées sur \\(\\vec x_1\\), \\(\\vec y_1\\), \\(\\vec x_2\\), \\(\\vec y_2\\) (forme \\(a\\,\\vec x_1 + b\\,\\vec y_1 + c\\,\\vec x_2 + d\\,\\vec y_2\\)).</p>', fig: figBrush(),
+    items: [Ex('a \\ (\\text{sur } \\vec x_1)', ['R', 'alp', 'alpp'], v => -v.R * v.alp ** 2, '-R\\dot\\alpha^2'), Ex('b \\ (\\text{sur } \\vec y_1)', ['R', 'alp', 'alpp'], v => v.R * v.alpp, 'R\\ddot\\alpha'), Ex('c \\ (\\text{sur } \\vec x_2)', ['L', 'alp', 'tp'], v => -v.L * (v.alp + v.tp) ** 2, '-L(\\dot\\alpha + \\dot\\theta)^2'), Ex('d \\ (\\text{sur } \\vec y_2)', ['L', 'alpp', 'tpp'], v => v.L * (v.alpp + v.tpp), 'L(\\ddot\\alpha + \\ddot\\theta)')],
+    corr: '<p>On dérive chaque terme dans \\(R_0\\) : \\(\\left(\\frac{d\\vec y_1}{dt}\\right)_{R_0} = \\dot\\alpha\\,\\vec z \\wedge \\vec y_1 = -\\dot\\alpha\\,\\vec x_1\\) et \\(\\left(\\frac{d\\vec y_2}{dt}\\right)_{R_0} = -(\\dot\\alpha + \\dot\\theta)\\,\\vec x_2\\).</p><p>\\(' + G_('G', 2) + ' = R(\\ddot\\alpha\\,\\vec y_1 - \\dot\\alpha^2\\,\\vec x_1) + L\\left((\\ddot\\theta + \\ddot\\alpha)\\,\\vec y_2 - (\\dot\\theta + \\dot\\alpha)^2\\,\\vec x_2\\right)\\) : c\'est le corrigé du CC2 2022-2023.</p>' };
+  return { title: 'Accélération d\'un coulisseau', q: '<p>\\(\\overrightarrow{OM} = r(t)\\,\\vec x_1\\) sur un bras qui tourne de \\(\\alpha\\) autour de \\(\\vec z\\) ; \\(\\vec V(M/R_0) = \\dot r\\,\\vec x_1 + r\\dot\\alpha\\,\\vec y_1\\).</p><p>Calculer \\(\\vec\\Gamma(M/R_0)\\) sur \\(\\vec x_1\\) et \\(\\vec y_1\\).</p>', fig: figArm(),
+    items: [Ex('\\vec\\Gamma(M/R_0)\\cdot\\vec x_1', ['r', 'rpp', 'alp'], v => v.rpp - v.r * v.alp ** 2, '\\ddot r - r\\dot\\alpha^2'), Ex('\\vec\\Gamma(M/R_0)\\cdot\\vec y_1', ['r', 'rp', 'alp', 'alpp'], v => 2 * v.rp * v.alp + v.r * v.alpp, '2\\dot r\\dot\\alpha + r\\ddot\\alpha')],
+    corr: '<p>\\(\\frac{d}{dt}(\\dot r\\,\\vec x_1) = \\ddot r\\,\\vec x_1 + \\dot r\\dot\\alpha\\,\\vec y_1\\) ; \\(\\frac{d}{dt}(r\\dot\\alpha\\,\\vec y_1) = (\\dot r\\dot\\alpha + r\\ddot\\alpha)\\,\\vec y_1 - r\\dot\\alpha^2\\,\\vec x_1\\). Total : \\((\\ddot r - r\\dot\\alpha^2)\\,\\vec x_1 + (2\\dot r\\dot\\alpha + r\\ddot\\alpha)\\,\\vec y_1\\). Le terme \\(2\\dot r\\dot\\alpha\\) est l\'accélération de Coriolis.</p>' };
+};
+
+/* ---------- 4. Moments d'inertie usuels ---------- */
+const INER0 = [
+  ['Tige homogène de masse \\(m\\) et de longueur \\(L\\), axe perpendiculaire passant par son milieu', ['m', 'L'], v => v.m * v.L ** 2 / 12, '\\dfrac{mL^2}{12}'],
+  ['Disque (ou cylindre plein) homogène de masse \\(m\\) et de rayon \\(R\\), autour de son axe', ['m', 'R'], v => v.m * v.R ** 2 / 2, '\\dfrac{mR^2}{2}'],
+  ['Boule (sphère pleine) homogène de masse \\(m\\) et de rayon \\(R\\), axe passant par son centre', ['m', 'R'], v => 2 * v.m * v.R ** 2 / 5, '\\dfrac{2mR^2}{5}'],
+  ['Cerceau (anneau fin) de masse \\(m\\) et de rayon \\(R\\), autour de son axe', ['m', 'R'], v => v.m * v.R ** 2, 'mR^2']];
+const INER1 = [
+  ['Tige homogène de masse \\(m\\) et de longueur \\(2L\\) (la lame de la débroussailleuse), axe perpendiculaire passant par son centre G', ['m', 'L'], v => v.m * v.L ** 2 / 3, '\\dfrac{mL^2}{3}'],
+  ['Tige homogène de masse \\(m\\) et de longueur \\(L\\), axe perpendiculaire passant par une extrémité', ['m', 'L'], v => v.m * v.L ** 2 / 3, '\\dfrac{mL^2}{3}'],
+  ['Disque homogène de masse \\(m\\) et de rayon \\(R\\), autour d\'un diamètre', ['m', 'R'], v => v.m * v.R ** 2 / 4, '\\dfrac{mR^2}{4}'],
+  ['Sphère creuse (coque mince) de masse \\(m\\) et de rayon \\(R\\), axe passant par son centre', ['m', 'R'], v => 2 * v.m * v.R ** 2 / 3, '\\dfrac{2mR^2}{3}']];
+GEN.inertie = (d, g) => {
+  if (d < 2) {
+    const L = d === 0 ? INER0 : INER1, a = g.pick(L), b = g.pick(L.filter(x => x !== a));
+    return { title: 'Moments d\'inertie usuels', q: `<p>Donner le moment d'inertie de chaque solide par rapport à l'axe indiqué.</p><p>(1) ${a[0]}.</p><p>(2) ${b[0]}.</p>`,
+      items: [Ex('I_1', a[1], a[2], a[3]), Ex('I_2', b[1], b[2], b[3])],
+      corr: `<p>Définition : \\(I_\\Delta = \\int_S r^2\\,dm\\), \\(r\\) distance du point à l'axe. (1) \\(I_1 = ${a[3]}\\) ; (2) \\(I_2 = ${b[3]}\\).</p><p>À connaître : tige \\(\\frac{mL^2}{12}\\) au centre, \\(\\frac{mL^2}{3}\\) au bout ; disque \\(\\frac{mR^2}{2}\\) sur son axe, \\(\\frac{mR^2}{4}\\) sur un diamètre ; boule \\(\\frac{2mR^2}{5}\\) ; sphère creuse \\(\\frac{2mR^2}{3}\\) ; cerceau \\(mR^2\\).</p>` };
+  }
+  if (g.r() < .5) return { title: 'Calculer un moment d\'inertie par intégration', q: '<p>La lame AB est une tige homogène de masse \\(m\\), de longueur \\(2L\\), de section négligeable. Un point P de la lame est repéré par \\(\\overrightarrow{AP} = u\\,\\vec x_2\\), \\(u \\in [0, 2L]\\), avec \\(dm = \\dfrac{m}{2L}\\,du\\).</p><p>Calculer le moment d\'inertie de la lame par rapport à l\'axe \\((A, \\vec z)\\), puis par rapport à \\((G, \\vec z)\\), G milieu de AB.</p>',
+    items: [Ex('I_{(A,\\vec z)}', ['m', 'L'], v => 4 * v.m * v.L ** 2 / 3, '\\dfrac{4mL^2}{3}'), Ex('I_{(G,\\vec z)}', ['m', 'L'], v => v.m * v.L ** 2 / 3, '\\dfrac{mL^2}{3}')],
+    corr: '<p>\\(I_{(A,\\vec z)} = \\int_0^{2L} u^2\\,\\frac{m}{2L}\\,du = \\frac{m}{2L}\\cdot\\frac{(2L)^3}{3} = \\frac{4mL^2}{3}\\). Par Huygens : \\(I_{(G,\\vec z)} = I_{(A,\\vec z)} - mL^2 = \\frac{mL^2}{3}\\) (c\'est la valeur donnée dans la matrice d\'inertie du CC 2022-2023).</p>' };
+  return { title: 'Moment d\'inertie d\'un disque par intégration', q: '<p>Un disque homogène de masse \\(m\\), de rayon \\(R\\), d\'épaisseur négligeable. On le découpe en anneaux de rayon \\(r\\) et de largeur \\(dr\\), de masse \\(dm = \\dfrac{m}{\\pi R^2}\\,2\\pi r\\,dr\\).</p><p>Calculer \\(I\\) par rapport à son axe, puis par rapport à un diamètre (utiliser \\(I_x + I_y = I_z\\) pour une plaque plane, et la symétrie \\(I_x = I_y\\)).</p>',
+    items: [Ex('I_{\\text{axe}}', ['m', 'R'], v => v.m * v.R ** 2 / 2, '\\dfrac{mR^2}{2}'), Ex('I_{\\text{diamètre}}', ['m', 'R'], v => v.m * v.R ** 2 / 4, '\\dfrac{mR^2}{4}')],
+    corr: '<p>\\(I_z = \\int_0^R r^2\\,\\frac{2m}{R^2}\\,r\\,dr = \\frac{2m}{R^2}\\cdot\\frac{R^4}{4} = \\frac{mR^2}{2}\\). Plaque plane dans \\((x, y)\\) : \\(I_x = \\int y^2\\,dm\\), \\(I_y = \\int x^2\\,dm\\), donc \\(I_x + I_y = I_z\\) ; par symétrie \\(I_x = I_y = \\frac{mR^2}{4}\\).</p>' };
+};
+
+/* ---------- 5. Théorème de Huygens ---------- */
+GEN.huygens = (d, g) => {
+  if (d === 0) {
+    if (g.r() < .5) return { title: 'Théorème de Huygens : tige', q: '<p>Une tige homogène de masse \\(m\\), de longueur \\(L\\), a pour moment d\'inertie \\(\\dfrac{mL^2}{12}\\) par rapport à l\'axe perpendiculaire passant par son milieu G. Calculer son moment d\'inertie par rapport à l\'axe parallèle passant par une extrémité O.</p>',
+      items: [Ex('I_{(O,\\vec z)}', ['m', 'L'], v => v.m * v.L ** 2 / 3, '\\dfrac{mL^2}{3}')],
+      corr: '<p>Théorème de Huygens : \\(I_{(O,\\vec z)} = I_{(G,\\vec z)} + m\\,d^2\\) avec \\(d = OG = L/2\\) (distance entre les deux axes parallèles) : \\(\\frac{mL^2}{12} + \\frac{mL^2}{4} = \\frac{mL^2}{3}\\).</p>' };
+    return { title: 'Théorème de Huygens : disque', q: '<p>Un disque homogène de masse \\(m\\), de rayon \\(R\\) (moment \\(\\dfrac{mR^2}{2}\\) sur son axe) tourne autour d\'un axe parallèle à son axe et passant par un point de sa circonférence. Moment d\'inertie par rapport à cet axe ?</p>',
+      items: [Ex('I', ['m', 'R'], v => 1.5 * v.m * v.R ** 2, '\\dfrac{3mR^2}{2}')],
+      corr: '<p>Huygens avec \\(d = R\\) : \\(I = \\frac{mR^2}{2} + mR^2 = \\frac{3mR^2}{2}\\).</p>' };
+  }
+  if (d === 1) return { title: 'Pendule à bille homogène (CC1 2023-2024)', q: '<p>Le pendule est une bille pleine homogène de masse \\(M\\), de rayon \\(R\\), de centre B, au bout d\'une tige de masse négligeable : \\(\\overrightarrow{OA} = L\\,\\vec u\\), \\(\\overrightarrow{AB} = R\\,\\vec u\\). Au centre : \\(I_{(B,\\vec z)} = \\dfrac{2MR^2}{5}\\).</p><p>Moment d\'inertie du pendule par rapport à l\'axe de la pivot \\((O, \\vec z)\\) ?</p>', fig: figPend({ bille: true }),
+    items: [Ex('I_{(O,\\vec z)}', ['M', 'L', 'R'], v => v.M * (0.4 * v.R ** 2 + (v.L + v.R) ** 2), 'M\\left[\\dfrac{2}{5}R^2 + (L + R)^2\\right]'), Ch('Si on néglige le rayon de la bille devant L (masse concentrée en B) :', [['a', '\\(I_{(O,\\vec z)} \\approx ML^2\\)'], ['b', '\\(I_{(O,\\vec z)} \\approx \\frac{2}{5}ML^2\\)'], ['c', '\\(I_{(O,\\vec z)} \\approx 0\\)']], 'a')],
+    corr: '<p>Huygens avec \\(d = OB = L + R\\) : \\(I_{(O,\\vec z)} = \\frac{2}{5}MR^2 + M(L + R)^2\\). C\'est le coefficient de \\(\\ddot\\theta\\) dans le moment dynamique donné à la question 7 du CC1 : \\(\\vec\\delta_O = M\\left[\\frac{2}{5}R^2 + (L + R)^2\\right]\\ddot\\theta\\,\\vec z\\).</p>' };
+  return { title: 'Inertie d\'un ensemble de solides', q: '<p>Un pendule est formé d\'une tige homogène OA (masse \\(m\\), longueur \\(L\\)) et d\'une bille pleine homogène (masse \\(M\\), rayon \\(R\\)) de centre B soudée au bout : \\(\\overrightarrow{AB} = R\\,\\vec u\\). Moment d\'inertie de l\'ensemble par rapport à \\((O, \\vec z)\\) ?</p>', fig: figPend({ bille: true, tige: true }),
+    items: [Ex('I_{(O,\\vec z)}', ['m', 'M', 'L', 'R'], v => v.m * v.L ** 2 / 3 + v.M * (0.4 * v.R ** 2 + (v.L + v.R) ** 2), '\\dfrac{mL^2}{3} + \\dfrac{2MR^2}{5} + M(L + R)^2')],
+    corr: '<p>Les moments d\'inertie par rapport à un même axe s\'additionnent : tige \\(\\frac{mL^2}{3}\\) (axe en son extrémité) ; bille \\(\\frac{2MR^2}{5} + M(L + R)^2\\) (Huygens). Total : \\(\\frac{mL^2}{3} + \\frac{2MR^2}{5} + M(L + R)^2\\).</p>' };
+};
+
+/* ---------- 6. Matrice d'inertie et symétries ---------- */
+const MX = (a, b, c, d, e, f) => `\\begin{pmatrix} ${a} & ${f} & ${e} \\\\ ${f} & ${b} & ${d} \\\\ ${e} & ${d} & ${c} \\end{pmatrix}`;
+const MFORMS = {
+  yz: ['(O, \\vec y, \\vec z)', MX('A', 'B', 'C', '-D', '0', '0')], xz: ['(O, \\vec x, \\vec z)', MX('A', 'B', 'C', '0', '-E', '0')], xy: ['(O, \\vec x, \\vec y)', MX('A', 'B', 'C', '0', '0', '-F')],
+  two: [null, MX('A', 'B', 'C', '0', '0', '0')], rev: [null, MX('A', 'A', 'C', '0', '0', '0')], full: [null, MX('A', 'B', 'C', '-D', '-E', '-F')]
+};
+GEN.matinert = (d, g) => {
+  if (d === 0) {
+    const k = g.pick(['yz', 'xz', 'xy', 'rev', 'two']);
+    const txt = k === 'rev' ? 'Le solide est de révolution d\'axe \\((O, \\vec z)\\).' : k === 'two' ? 'Le solide admet deux plans de symétrie matérielle perpendiculaires, \\((O, \\vec x, \\vec z)\\) et \\((O, \\vec y, \\vec z)\\).' : `Le solide admet un seul plan de symétrie matérielle : \\(${MFORMS[k][0]}\\).`;
+    // distracteurs : jamais « deux plans » quand la réponse est « révolution » (elle en est un cas particulier)
+    const opts = g.shuffle(['yz', 'xz', 'xy', 'two', 'rev', 'full'].filter(x => x !== k && !(k === 'rev' && x === 'two'))).slice(0, 3).concat(k);
+    return { title: 'Forme de la matrice d\'inertie', q: `<p>${txt} Quelle est la forme de sa matrice d'inertie en O dans la base \\((\\vec x, \\vec y, \\vec z)\\) ?</p>`,
+      items: [Ch('Matrice d\'inertie \\((I_O(S))\\) :', g.shuffle(opts).map(x => [x, `\\(${MFORMS[x][1]}\\)`]), k)],
+      corr: `<p>Un plan de symétrie matérielle annule les deux produits d'inertie qui font intervenir l'axe perpendiculaire à ce plan (par exemple plan \\((O, \\vec y, \\vec z)\\) : \\(E = \\int xz\\,dm = 0\\) et \\(F = \\int xy\\,dm = 0\\), \\(\\vec x\\) est axe principal). Deux plans perpendiculaires : tous les produits sont nuls, la base est principale. Révolution d'axe \\(\\vec z\\) : de plus \\(A = B\\).</p><p>Réponse : \\(${MFORMS[k][1]}\\).</p>` };
+  }
+  if (d === 1) return { title: 'Matrice d\'inertie d\'une tige', q: '<p>La lame de la débroussailleuse est une tige de masse \\(m\\), de longueur \\(2L\\), de section négligeable, de centre G et d\'axe \\(\\vec x_2\\). Sa matrice d\'inertie en G dans \\((\\vec x_2, \\vec y_2, \\vec z)\\) est diagonale \\(\\mathrm{diag}(A, B, C)\\).</p><p>Donner \\(A\\), \\(B\\) et \\(C\\).</p>',
+    items: [Ex('A', ['m', 'L'], v => 0 * v.m, '0'), Ex('B', ['m', 'L'], v => v.m * v.L ** 2 / 3, '\\dfrac{mL^2}{3}'), Ex('C', ['m', 'L'], v => v.m * v.L ** 2 / 3, '\\dfrac{mL^2}{3}')],
+    corr: '<p>\\(A = \\int (y^2 + z^2)\\,dm = 0\\) : tous les points sont sur l\'axe \\(\\vec x_2\\) (section négligeable). \\(B = C = \\int_{-L}^{L} x^2\\,\\frac{m}{2L}\\,dx = \\frac{mL^2}{3}\\). Les produits sont nuls (deux plans de symétrie). C\'est la matrice donnée au CC2 2022-2023 : \\(\\mathrm{diag}\\left(0, \\frac{mL^2}{3}, \\frac{mL^2}{3}\\right)\\).</p>' };
+  return { title: 'Opérateur d\'inertie : \\(\\vec{\\mathcal J}_G(S, \\vec\\Omega)\\)', q: '<p>Un solide a pour matrice d\'inertie en G, dans la base \\((\\vec x_1, \\vec y_1, \\vec z)\\) liée au solide : \\(\\begin{pmatrix} A & 0 & 0 \\\\ 0 & B & -D \\\\ 0 & -D & C \\end{pmatrix}\\). Il tourne autour de \\(\\vec z\\) : \\(\\vec\\Omega(S/R) = \\dot\\theta\\,\\vec z\\).</p><p>Calculer \\(\\vec\\sigma_G(S/R) = \\vec{\\mathcal J}_G(S, \\vec\\Omega) = (I_G(S))\\cdot(\\vec\\Omega)\\).</p>',
+    items: [Ex('\\vec\\sigma_G\\cdot\\vec y_1', ['D', 'C', 'tp'], v => -v.D * v.tp, '-D\\dot\\theta'), Ex('\\vec\\sigma_G\\cdot\\vec z', ['D', 'C', 'tp'], v => v.C * v.tp, 'C\\dot\\theta'), Ch('Le moment cinétique est-il colinéaire à \\(\\vec\\Omega\\) ?', [['n', 'non, à cause du produit d\'inertie \\(D\\)'], ['o', 'oui, toujours'], ['c', 'oui, car G est le centre d\'inertie']], 'n')],
+    corr: '<p>Produit de la matrice par \\((0, 0, \\dot\\theta)\\) : \\(\\vec\\sigma_G = -D\\dot\\theta\\,\\vec y_1 + C\\dot\\theta\\,\\vec z\\). Le terme \\(-D\\dot\\theta\\,\\vec y_1\\) tourne avec le solide : c\'est lui qui crée des efforts dynamiques sur les paliers (équilibrage dynamique : il faut \\(D = E = 0\\)).</p>' };
+};
+
+/* ---------- 7. Moment cinétique ---------- */
+GEN.sigma = (d, g) => {
+  if (d === 0) {
+    const A = g.pick(ANGS), tige = g.r() < .5;
+    return { title: 'Moment cinétique d\'un solide en rotation autour d\'un axe fixe', q: `<p>${tige ? 'Une tige homogène de masse \\(m\\), de longueur \\(L\\), tourne autour de l\'axe fixe \\((O, \\vec z)\\) passant par une de ses extrémités' : 'Un disque homogène de masse \\(m\\), de rayon \\(R\\), tourne autour de son axe fixe \\((O, \\vec z)\\)'}, avec \\(\\vec\\Omega = ${dT(A)}\\,\\vec z\\).</p><p>Donner \\(\\vec\\sigma_O(S/R)\\cdot\\vec z\\).</p>`,
+      items: [Ex('\\vec\\sigma_O(S/R)\\cdot\\vec z', tige ? ['m', 'L', A.p] : ['m', 'R', A.p], v => (tige ? v.m * v.L ** 2 / 3 : v.m * v.R ** 2 / 2) * v[A.p], (tige ? '\\dfrac{mL^2}{3}' : '\\dfrac{mR^2}{2}') + dT(A))],
+      corr: `<p>O est fixe : \\(\\vec\\sigma_O = m\\overrightarrow{OG} \\wedge \\vec V(O) + \\vec{\\mathcal J}_O(S, \\vec\\Omega) = \\vec{\\mathcal J}_O(S, ${dT(A)}\\,\\vec z)\\). Sur \\(\\vec z\\) on lit le moment d'inertie par rapport à l'axe : \\(\\vec\\sigma_O\\cdot\\vec z = I_{(O,\\vec z)}${dT(A)} = ${tige ? '\\frac{mL^2}{3}' : '\\frac{mR^2}{2}'}${dT(A)}\\).</p>` };
+  }
+  if (d === 1) {
+    const A = g.pick(ANGS);
+    return { title: 'Torseur cinétique d\'un pendule à masse concentrée', q: `<p>La masse \\(M\\) du pendule est concentrée en B, avec \\(\\overrightarrow{OB} = (L + R)\\,\\vec u\\), \\(${A.T} = (\\vec x, \\vec u)\\) ; \\(${V_('B', 1, 'R')} = (L + R)${dT(A)}\\,\\vec v\\).</p><p>Donner le torseur cinétique en B, puis le moment cinétique en O.</p>`, fig: figPend({ bille: true }),
+      items: [Ex('M\\vec V(B)\\cdot\\vec v', ['M', 'L', 'R', A.p], v => v.M * (v.L + v.R) * v[A.p], `M(L + R)${dT(A)}`), Ch('\\(\\vec\\sigma_B(1/R)\\) vaut :', [['0', '\\(\\vec 0\\) (masse concentrée en B)'], ['i', '\\(\\frac{2}{5}MR^2' + dT(A) + '\\,\\vec z\\)'], ['l', '\\(ML^2' + dT(A) + '\\,\\vec z\\)']], '0'), Ex('\\vec\\sigma_O(1/R)\\cdot\\vec z', ['M', 'L', 'R', A.p], v => v.M * (v.L + v.R) ** 2 * v[A.p], `M(L + R)^2${dT(A)}`)],
+      corr: `<p>Masse concentrée en son centre d'inertie : \\(\\vec\\sigma_B = \\vec 0\\). \\(\\{\\mathcal C(1/R)\\} = \\left\\{\\begin{matrix} M(L + R)${dT(A)}\\,\\vec v \\\\ \\vec 0 \\end{matrix}\\right\\}_B\\).</p><p>Relation de changement de point : \\(\\vec\\sigma_O = \\vec\\sigma_B + \\overrightarrow{OB} \\wedge M\\vec V(B) = (L + R)\\,\\vec u \\wedge M(L + R)${dT(A)}\\,\\vec v = M(L + R)^2${dT(A)}\\,\\vec z\\).</p>` };
+  }
+  return { title: 'Moment cinétique de la lame (CC2 2022-2023)', q: '<p>Débroussailleuse : lame 2 (tige de masse \\(m\\), longueur \\(2L\\), centre G), \\(\\overrightarrow{AG} = L\\,\\vec x_2\\), \\(\\vec V(A\\in 2/R_0) = R\\dot\\alpha\\,\\vec y_1\\), \\(' + V_('G', 2) + ' = R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\alpha + \\dot\\theta)\\,\\vec y_2\\), \\(\\vec\\Omega(2/R_0) = (\\dot\\alpha + \\dot\\theta)\\,\\vec z\\). En G : \\((I_G(2)) = \\mathrm{diag}\\left(0, \\frac{mL^2}{3}, \\frac{mL^2}{3}\\right)_{(\\vec x_2, \\vec y_2, \\vec z)}\\).</p><p>Calculer \\(\\vec\\sigma_G(2/R_0)\\) puis \\(\\vec\\sigma_A(2/R_0)\\) (sur \\(\\vec z\\)).</p>', fig: figBrush(),
+    items: [Ex('\\vec\\sigma_G(2/R_0)\\cdot\\vec z', ['m', 'L', 'alp', 'tp'], v => v.m * v.L ** 2 / 3 * (v.alp + v.tp), '\\dfrac{mL^2}{3}(\\dot\\alpha + \\dot\\theta)'), Ex('\\vec\\sigma_A(2/R_0)\\cdot\\vec z', ['m', 'L', 'R', 'alp', 'tp', 't'], v => v.m * v.L * (v.R * v.alp * Math.cos(v.t) + 4 * v.L / 3 * (v.alp + v.tp)), 'mL\\left(R\\dot\\alpha\\cos\\theta + \\dfrac{4L}{3}(\\dot\\alpha + \\dot\\theta)\\right)')],
+    corr: '<p>En G : \\(\\vec\\sigma_G = \\vec{\\mathcal J}_G(2, \\vec\\Omega) = \\frac{mL^2}{3}(\\dot\\alpha + \\dot\\theta)\\,\\vec z\\).</p><p>Changement de point : \\(\\vec\\sigma_A = \\vec\\sigma_G + \\overrightarrow{AG} \\wedge m' + V_('G', 2) + '\\). Avec \\(\\vec x_2 \\wedge \\vec y_1 = \\cos\\theta\\,\\vec z\\) et \\(\\vec x_2 \\wedge \\vec y_2 = \\vec z\\) : \\(\\overrightarrow{AG} \\wedge m\\vec V(G) = mLR\\dot\\alpha\\cos\\theta\\,\\vec z + mL^2(\\dot\\alpha + \\dot\\theta)\\,\\vec z\\). Total : \\(\\vec\\sigma_A = mL\\left(R\\dot\\alpha\\cos\\theta + \\frac{4L}{3}(\\dot\\theta + \\dot\\alpha)\\right)\\vec z\\).</p>' };
+};
+
+/* ---------- 8. Moment dynamique ---------- */
+GEN.delta = (d, g) => {
+  if (d === 0) {
+    const A = g.pick(ANGS), tige = g.r() < .5;
+    return { title: 'Moment dynamique autour d\'un axe fixe', q: `<p>${tige ? 'Une tige homogène (masse \\(m\\), longueur \\(L\\)) tourne autour de l\'axe fixe \\((O, \\vec z)\\) passant par une extrémité' : 'Un disque homogène (masse \\(m\\), rayon \\(R\\)) tourne autour de son axe fixe \\((O, \\vec z)\\)'} : \\(\\vec\\Omega = ${dT(A)}\\,\\vec z\\), \\(\\vec\\sigma_O = I${dT(A)}\\,\\vec z\\).</p><p>Calculer \\(\\vec\\delta_O(S/R)\\cdot\\vec z\\).</p>`,
+      items: [Ex('\\vec\\delta_O(S/R)\\cdot\\vec z', tige ? ['m', 'L', A.pp] : ['m', 'R', A.pp], v => (tige ? v.m * v.L ** 2 / 3 : v.m * v.R ** 2 / 2) * v[A.pp], (tige ? '\\dfrac{mL^2}{3}' : '\\dfrac{mR^2}{2}') + ddT(A))],
+      corr: `<p>Relation entre moments dynamique et cinétique : \\(\\vec\\delta_O = \\left(\\frac{d\\vec\\sigma_O}{dt}\\right)_R + m\\vec V(O/R) \\wedge \\vec V(G)\\). O est fixe, le second terme est nul : \\(\\vec\\delta_O = I_{(O,\\vec z)}${ddT(A)}\\,\\vec z = ${tige ? '\\frac{mL^2}{3}' : '\\frac{mR^2}{2}'}${ddT(A)}\\,\\vec z\\).</p>` };
+  }
+  if (d === 1) {
+    const A = g.pick(ANGS);
+    return { title: 'Torseur dynamique d\'un pendule à masse concentrée', q: `<p>Masse \\(M\\) concentrée en B, \\(\\overrightarrow{OB} = (L + R)\\,\\vec u\\), \\(${A.T} = (\\vec x, \\vec u)\\).</p><p>Donner la résultante dynamique \\(M${G_('B', 1, 'R')}\\) puis \\(\\vec\\delta_O(1/R)\\).</p>`, fig: figPend({ bille: true }),
+      items: [Ex('M\\vec\\Gamma(B)\\cdot\\vec u', ['M', 'L', 'R', A.p], v => -v.M * (v.L + v.R) * v[A.p] ** 2, `-M(L + R)${dT(A)}^2`), Ex('M\\vec\\Gamma(B)\\cdot\\vec v', ['M', 'L', 'R', A.pp], v => v.M * (v.L + v.R) * v[A.pp], `M(L + R)${ddT(A)}`), Ex('\\vec\\delta_O(1/R)\\cdot\\vec z', ['M', 'L', 'R', A.pp], v => v.M * (v.L + v.R) ** 2 * v[A.pp], `M(L + R)^2${ddT(A)}`)],
+      corr: `<p>\\(${G_('B', 1, 'R')} = (L + R)(${ddT(A)}\\,\\vec v - ${dT(A)}^2\\,\\vec u)\\). Masse concentrée : \\(\\vec\\delta_B = \\vec 0\\). Changement de point : \\(\\vec\\delta_O = \\vec\\delta_B + \\overrightarrow{OB} \\wedge M\\vec\\Gamma(B) = M(L + R)^2${ddT(A)}\\,\\vec z\\) (le terme en \\(\\vec u\\) disparaît : \\(\\vec u \\wedge \\vec u = \\vec 0\\)).</p>` };
+  }
+  return { title: 'Moment dynamique de la lame (CC2 2022-2023)', q: '<p>Débroussailleuse : \\(\\vec\\sigma_A(2/R_0) = mL\\left(R\\dot\\alpha\\cos\\theta + \\frac{4L}{3}(\\dot\\theta + \\dot\\alpha)\\right)\\vec z\\), \\(\\vec V(A/R_0) = R\\dot\\alpha\\,\\vec y_1\\), \\(' + V_('G', 2) + ' = R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\alpha + \\dot\\theta)\\,\\vec y_2\\).</p><p>Calculer \\(\\vec\\delta_A(2/R_0) = \\left(\\frac{d\\vec\\sigma_A}{dt}\\right)_{R_0} + m\\vec V(A/R_0) \\wedge ' + V_('G', 2) + '\\) (sur \\(\\vec z\\)).</p>', fig: figBrush(),
+    items: [Ex('m\\vec V(A) \\wedge \\vec V(G)\\cdot\\vec z', ['m', 'L', 'R', 'alp', 'tp', 't'], v => v.m * v.R * v.L * v.alp * (v.alp + v.tp) * Math.sin(v.t), 'mRL\\dot\\alpha(\\dot\\alpha + \\dot\\theta)\\sin\\theta'), Ex('\\vec\\delta_A(2/R_0)\\cdot\\vec z', ['m', 'L', 'R', 'alp', 'alpp', 'tpp', 't'], v => v.m * v.L * (v.R * (v.alpp * Math.cos(v.t) + v.alp ** 2 * Math.sin(v.t)) + 4 * v.L / 3 * (v.tpp + v.alpp)), 'mL\\left(R(\\ddot\\alpha\\cos\\theta + \\dot\\alpha^2\\sin\\theta) + \\dfrac{4L}{3}(\\ddot\\theta + \\ddot\\alpha)\\right)')],
+    corr: '<p>\\(\\left(\\frac{d\\vec\\sigma_A}{dt}\\right)_{R_0} = mL\\left(R(\\ddot\\alpha\\cos\\theta - \\dot\\alpha\\dot\\theta\\sin\\theta) + \\frac{4L}{3}(\\ddot\\theta + \\ddot\\alpha)\\right)\\vec z\\) (\\(\\vec z\\) est fixe). \\(m R\\dot\\alpha\\,\\vec y_1 \\wedge (R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\theta + \\dot\\alpha)\\,\\vec y_2) = mRL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\sin\\theta\\,\\vec z\\) car \\(\\vec y_1 \\wedge \\vec y_2 = \\sin\\theta\\,\\vec z\\).</p><p>Somme : les termes \\(\\pm mRL\\dot\\alpha\\dot\\theta\\sin\\theta\\) se simplifient, \\(\\vec\\delta_A = mL\\left(R(\\ddot\\alpha\\cos\\theta + \\dot\\alpha^2\\sin\\theta) + \\frac{4L}{3}(\\ddot\\theta + \\ddot\\alpha)\\right)\\vec z\\).</p>' };
+};
+
+/* ---------- 9. Énergie cinétique ---------- */
+GEN.ec = (d, g) => {
+  if (d === 0) {
+    const A = g.pick(ANGS), tige = g.r() < .5;
+    return { title: 'Énergie cinétique d\'un solide en rotation', q: `<p>${tige ? 'Une tige homogène (masse \\(m\\), longueur \\(L\\)) tourne autour de l\'axe fixe \\((O, \\vec z)\\) passant par une extrémité' : 'Un disque homogène (masse \\(m\\), rayon \\(R\\)) tourne autour de son axe fixe'}, à la vitesse angulaire \\(${dT(A)}\\).</p><p>Énergie cinétique \\(E_c(S/R)\\) ?</p>`,
+      items: [Ex('E_c(S/R)', tige ? ['m', 'L', A.p] : ['m', 'R', A.p], v => (tige ? v.m * v.L ** 2 / 3 : v.m * v.R ** 2 / 2) * v[A.p] ** 2 / 2, (tige ? '\\dfrac{mL^2}{6}' : '\\dfrac{mR^2}{4}') + dT(A) + '^2')],
+      corr: `<p>Rotation autour d'un axe fixe : \\(E_c = \\frac12 I_\\Delta\\,\\omega^2 = \\frac12\\cdot${tige ? '\\frac{mL^2}{3}' : '\\frac{mR^2}{2}'}${dT(A)}^2 = ${tige ? '\\frac{mL^2}{6}' : '\\frac{mR^2}{4}'}${dT(A)}^2\\).</p>` };
+  }
+  if (d === 1) {
+    if (g.r() < .5) return { title: 'Énergie cinétique d\'un disque qui roule', q: '<p>Un disque homogène (masse \\(m\\), rayon \\(R\\)) roule sans glisser sur le sol : \\(\\vec V(C) = -R\\dot\\theta\\,\\vec x\\), \\(\\vec\\Omega = \\dot\\theta\\,\\vec z\\).</p><p>Calculer \\(E_c\\) avec le théorème de Koenig.</p>', fig: figRoll(),
+      items: [Ex('E_c', ['m', 'R', 'tp'], v => 0.75 * v.m * v.R ** 2 * v.tp ** 2, '\\dfrac{3}{4}mR^2\\dot\\theta^2')],
+      corr: '<p>Koenig : \\(E_c = \\frac12 mV(G)^2 + \\frac12\\vec\\Omega\\cdot\\vec{\\mathcal J}_G(S, \\vec\\Omega) = \\frac12 mR^2\\dot\\theta^2 + \\frac12\\cdot\\frac{mR^2}{2}\\dot\\theta^2 = \\frac34 mR^2\\dot\\theta^2\\). Ou, I est le centre instantané de rotation : \\(\\frac12 I_{(I,\\vec z)}\\dot\\theta^2\\) avec \\(I_{(I,\\vec z)} = \\frac{3}{2}mR^2\\) (Huygens).</p>' };
+    return { title: 'Énergie cinétique du pendule à bille', q: '<p>Pendule du CC1 2023-2024 : bille homogène (masse \\(M\\), rayon \\(R\\), centre B), tige de masse négligeable, \\(\\overrightarrow{OB} = (L + R)\\,\\vec u\\), pivot fixe en O, \\(\\vec\\Omega = \\dot\\theta\\,\\vec z\\).</p><p>Calculer \\(E_c(1/R)\\).</p>', fig: figPend({ bille: true }),
+      items: [Ex('E_c(1/R)', ['M', 'L', 'R', 'tp'], v => v.M * (0.4 * v.R ** 2 + (v.L + v.R) ** 2) * v.tp ** 2 / 2, '\\dfrac{M}{2}\\left[\\dfrac{2}{5}R^2 + (L + R)^2\\right]\\dot\\theta^2')],
+      corr: '<p>Rotation autour de l\'axe fixe \\((O, \\vec z)\\) : \\(E_c = \\frac12 I_{(O,\\vec z)}\\dot\\theta^2\\) avec \\(I_{(O,\\vec z)} = \\frac25 MR^2 + M(L + R)^2\\) (Huygens). On peut aussi utiliser \\(2E_c = \\{\\mathcal C\\}\\cdot\\{\\mathcal V\\}\\) (comoment).</p>' };
+  }
+  return { title: 'Énergie cinétique de la lame (CC2 2022-2023)', q: '<p>Débroussailleuse : un point P de la lame est repéré par \\(\\overrightarrow{AP} = u\\,\\vec x_2\\), \\(u \\in [0, 2L]\\), \\(dm = \\frac{m}{2L}du\\), et \\(\\vec V(P\\in 2/R_0) = R\\dot\\alpha\\,\\vec y_1 + u(\\dot\\theta + \\dot\\alpha)\\,\\vec y_2\\).</p><p>Calculer \\(E_c(2/R_0) = \\frac12\\int_2 \\vec V(P)^2\\,dm\\).</p>', fig: figBrush(),
+    items: [Ex('E_c(2/R_0)', ['m', 'L', 'R', 'alp', 'tp', 't'], v => v.m * ((v.R * v.alp) ** 2 / 2 + 2 * v.L ** 2 / 3 * (v.tp + v.alp) ** 2 + v.R * v.alp * v.L * (v.tp + v.alp) * Math.cos(v.t)), 'm\\left[\\dfrac{(R\\dot\\alpha)^2}{2} + \\dfrac{2L^2}{3}(\\dot\\theta + \\dot\\alpha)^2 + RL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\right]')],
+    corr: '<p>\\(\\vec V(P)^2 = (R\\dot\\alpha)^2 + u^2(\\dot\\theta + \\dot\\alpha)^2 + 2R\\dot\\alpha\\,u(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\) (\\(\\vec y_1\\cdot\\vec y_2 = \\cos\\theta\\)). On intègre de 0 à \\(2L\\) avec \\(dm = \\frac{m}{2L}du\\) : \\(E_c = \\frac{m}{4L}\\left[2L(R\\dot\\alpha)^2 + \\frac{8L^3}{3}(\\dot\\theta + \\dot\\alpha)^2 + 4L^2R\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\right]\\).</p><p>Résultat : \\(E_c = m\\left[\\frac{(R\\dot\\alpha)^2}{2} + \\frac{2L^2}{3}(\\dot\\theta + \\dot\\alpha)^2 + RL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\right]\\). Même résultat par le comoment \\(2E_c = \\{\\mathcal C(2/R_0)\\}\\cdot\\{\\mathcal V(2/R_0)\\}\\).</p>' };
+};
+
+/* ---------- 10. Équation du mouvement (théorème du moment dynamique) ---------- */
+GEN.pfd = (d, g) => {
+  if (d === 0) return { title: 'Équation du mouvement du pendule simple', q: '<p>Pendule de masse \\(m\\) concentrée en B, \\(\\overrightarrow{OB} = L\\,\\vec u\\), \\(\\theta = (\\vec x, \\vec u)\\). On a \\(\\vec\\delta_O(1/R) = mL^2\\ddot\\theta\\,\\vec z\\).</p><p>Calculer le moment en O du poids, puis l\'équation du mouvement (théorème du moment dynamique en O projeté sur \\(\\vec z\\)).</p>' + DATA_PEND, fig: figPend({}),
+    items: [Ex('\\vec M_O(\\text{pesanteur}\\to 1)\\cdot\\vec z', ['m', 'g', 'L', 't'], v => -v.m * v.g * v.L * Math.sin(v.t), '-mgL\\sin\\theta'), Ex('\\ddot\\theta', ['g', 'L', 't'], v => -v.g / v.L * Math.sin(v.t), '-\\dfrac{g}{L}\\sin\\theta')],
+    corr: '<p>\\(\\vec M_O = \\overrightarrow{OB} \\wedge mg\\,\\vec x = mgL\\,\\vec u \\wedge \\vec x = -mgL\\sin\\theta\\,\\vec z\\) (\\(\\vec u = \\cos\\theta\\,\\vec x + \\sin\\theta\\,\\vec y\\)). La pivot parfaite n\'a pas de moment sur \\(\\vec z\\) en O : c\'est pour cela qu\'on écrit le théorème en O. \\(mL^2\\ddot\\theta = -mgL\\sin\\theta\\), soit \\(\\ddot\\theta + \\frac{g}{L}\\sin\\theta = 0\\).</p>' };
+  if (d === 1) {
+    if (g.r() < .5) return { title: 'Pendule pesant : tige homogène', q: '<p>Le pendule est une tige homogène OA de masse \\(m\\), de longueur \\(L\\), articulée en O (pivot parfaite d\'axe \\((O, \\vec z)\\)), \\(\\theta = (\\vec x, \\vec u)\\), \\(\\overrightarrow{OA} = L\\,\\vec u\\).</p><p>Donner l\'équation du mouvement sous la forme \\(\\ddot\\theta = f(\\theta)\\).</p>' + DATA_PEND, fig: figPend({ tige: true, lab: 'A' }),
+      items: [Ex('\\vec\\delta_O\\cdot\\vec z', ['m', 'L', 'tpp'], v => v.m * v.L ** 2 / 3 * v.tpp, '\\dfrac{mL^2}{3}\\ddot\\theta'), Ex('\\ddot\\theta', ['g', 'L', 't'], v => -1.5 * v.g / v.L * Math.sin(v.t), '-\\dfrac{3g}{2L}\\sin\\theta')],
+      corr: '<p>\\(\\vec\\delta_O = I_{(O,\\vec z)}\\ddot\\theta\\,\\vec z = \\frac{mL^2}{3}\\ddot\\theta\\,\\vec z\\). Le poids s\'applique en G, \\(\\overrightarrow{OG} = \\frac{L}{2}\\vec u\\) : \\(\\vec M_O = -mg\\frac{L}{2}\\sin\\theta\\,\\vec z\\). Théorème du moment dynamique en O sur \\(\\vec z\\) : \\(\\frac{mL^2}{3}\\ddot\\theta = -\\frac{mgL}{2}\\sin\\theta\\), donc \\(\\ddot\\theta = -\\frac{3g}{2L}\\sin\\theta\\).</p>' };
+    return { title: 'Pendule à bille homogène (CC1 2023-2024, Q7)', q: '<p>Bille homogène (masse \\(M\\), rayon \\(R\\), centre B), tige de masse négligeable, \\(\\overrightarrow{OB} = (L + R)\\,\\vec u\\). Le moment dynamique en O est \\(\\vec\\delta_O(1/R) = M\\left[\\frac25R^2 + (L + R)^2\\right]\\ddot\\theta\\,\\vec z\\).</p><p>Déterminer l\'équation du mouvement.</p>' + DATA_PEND, fig: figPend({ bille: true }),
+      items: [Ex('\\ddot\\theta', ['g', 'L', 'R', 't'], v => -v.g * (v.L + v.R) * Math.sin(v.t) / (0.4 * v.R ** 2 + (v.L + v.R) ** 2), '-\\dfrac{g(L + R)\\sin\\theta}{\\frac25R^2 + (L + R)^2}')],
+      corr: '<p>Moment en O du poids (appliqué en B) : \\(\\overrightarrow{OB} \\wedge Mg\\,\\vec x = -Mg(L + R)\\sin\\theta\\,\\vec z\\). Théorème du moment dynamique en O, projeté sur \\(\\vec z\\) : \\(M\\left[\\frac25R^2 + (L + R)^2\\right]\\ddot\\theta = -Mg(L + R)\\sin\\theta\\). Si \\(R \\ll L\\), on retrouve \\(\\ddot\\theta = -\\frac{g}{L}\\sin\\theta\\) (première partie).</p>' };
+  }
+  return { title: 'Petites oscillations d\'un pendule pesant', q: '<p>Tige homogène OA (masse \\(m\\), longueur \\(L\\)) articulée en O ; l\'équation du mouvement est \\(\\frac{mL^2}{3}\\ddot\\theta = -\\frac{mgL}{2}\\sin\\theta\\).</p><p>Pour de petites oscillations (\\(\\sin\\theta \\approx \\theta\\)), donner la pulsation propre \\(\\omega_0\\) et la période \\(T_0\\). Application : \\(L = 0{,}60\\ \\mathrm m\\), \\(g = 9{,}81\\ \\mathrm{m\\,s^{-2}}\\).</p>' + DATA_PEND,
+    items: [Ex('\\omega_0', ['g', 'L'], v => Math.sqrt(1.5 * v.g / v.L), '\\sqrt{\\dfrac{3g}{2L}}'), Nn('T_0', 2 * Math.PI / Math.sqrt(1.5 * 9.81 / 0.6), 's')],
+    corr: '<p>\\(\\ddot\\theta + \\frac{3g}{2L}\\theta = 0\\) : oscillateur harmonique de pulsation \\(\\omega_0 = \\sqrt{\\frac{3g}{2L}}\\), période \\(T_0 = 2\\pi\\sqrt{\\frac{2L}{3g}} \\approx ' + nfmt(2 * Math.PI / Math.sqrt(1.5 * 9.81 / 0.6), 3, true) + '\\ \\mathrm s\\).</p>' };
+};
+
+/* ---------- 11. Puissance, théorème de l'énergie-puissance ---------- */
+GEN.tep = (d, g) => {
+  if (d === 0) return { title: 'Puissance des actions extérieures', q: '<p>Pendule de masse \\(m\\) concentrée en B, \\(\\overrightarrow{OB} = L\\,\\vec u\\), \\(\\theta = (\\vec x, \\vec u)\\), \\(\\vec V(B) = L\\dot\\theta\\,\\vec v\\), pesanteur \\(\\vec g = g\\,\\vec x\\), pivot parfaite en O.</p><p>Puissance du poids, puissance de l\'action de la pivot.</p>', fig: figPend({}),
+    items: [Ex('\\mathcal P(\\text{pesanteur}\\to 1/R)', ['m', 'g', 'L', 't', 'tp'], v => -v.m * v.g * v.L * v.tp * Math.sin(v.t), '-mgL\\dot\\theta\\sin\\theta'), Ch('\\(\\mathcal P(0 \\to 1/R)\\) (action de la pivot parfaite) :', [['0', '0'], ['n', 'négative (elle freine)'], ['p', 'égale à celle du poids, au signe près']], '0')],
+    corr: '<p>\\(\\mathcal P = \\vec R\\cdot\\vec V(B) = mg\\,\\vec x\\cdot L\\dot\\theta\\,\\vec v = -mgL\\dot\\theta\\sin\\theta\\) (\\(\\vec x\\cdot\\vec v = -\\sin\\theta\\)). Liaison parfaite : la puissance des actions mutuelles est nulle. Ici O est fixe et la pivot n\'a pas de moment sur \\(\\vec z\\) : \\(\\{\\mathcal T\\}\\cdot\\{\\mathcal V\\} = 0\\).</p>' };
+  if (d === 1) return { title: 'Théorème de l\'énergie-puissance : pendule pesant', q: '<p>Tige homogène OA (masse \\(m\\), longueur \\(L\\)) articulée en O, \\(\\theta = (\\vec x, \\vec u)\\), \\(\\vec g = g\\,\\vec x\\). \\(E_c = \\frac{mL^2}{6}\\dot\\theta^2\\).</p><p>Calculer la puissance du poids (appliqué en G, \\(\\overrightarrow{OG} = \\frac L2\\vec u\\)) puis l\'équation du mouvement par le théorème de l\'énergie-puissance.</p>', fig: figPend({ tige: true, lab: 'A' }),
+    items: [Ex('\\mathcal P(\\text{pesanteur}\\to 1/R)', ['m', 'g', 'L', 't', 'tp'], v => -v.m * v.g * v.L / 2 * v.tp * Math.sin(v.t), '-\\dfrac{mgL}{2}\\dot\\theta\\sin\\theta'), Ex('\\dfrac{dE_c}{dt}', ['m', 'L', 'tp', 'tpp'], v => v.m * v.L ** 2 / 3 * v.tp * v.tpp, '\\dfrac{mL^2}{3}\\dot\\theta\\ddot\\theta'), Ex('\\ddot\\theta', ['g', 'L', 't'], v => -1.5 * v.g / v.L * Math.sin(v.t), '-\\dfrac{3g}{2L}\\sin\\theta')],
+    corr: '<p>TEP : \\(\\frac{dE_c(1/R)}{dt} = \\mathcal P(\\bar 1 \\to 1/R)\\), somme des puissances extérieures. Pivot parfaite : 0. \\(\\frac{mL^2}{3}\\dot\\theta\\ddot\\theta = -\\frac{mgL}{2}\\dot\\theta\\sin\\theta\\) ; on simplifie par \\(\\dot\\theta\\) (mouvement non trivial) : \\(\\ddot\\theta = -\\frac{3g}{2L}\\sin\\theta\\), comme avec le théorème du moment dynamique.</p>' };
+  return { title: 'Disque qui roule sur un plan incliné', q: '<p>Un disque homogène (masse \\(m\\), rayon \\(R\\)) roule sans glisser sur un plan incliné d\'angle \\(\\beta\\). On note \\(x\\) l\'abscisse de son centre le long de la ligne de plus grande pente (vers le bas), \\(\\dot x = R\\,|\\dot\\theta|\\).</p><p>Énergie cinétique, puissance du poids, puis \\(\\ddot x\\) par le théorème de l\'énergie-puissance.</p>',
+    items: [Ex('E_c', ['m', 'xp'], v => 0.75 * v.m * v.xp ** 2, '\\dfrac34 m\\dot x^2'), Ex('\\mathcal P(\\text{poids})', ['m', 'g', 'be', 'xp'], v => v.m * v.g * Math.sin(v.be) * v.xp, 'mg\\dot x\\sin\\beta'), Ex('\\ddot x', ['g', 'be'], v => 2 / 3 * v.g * Math.sin(v.be), '\\dfrac23 g\\sin\\beta')],
+    corr: '<p>Koenig : \\(E_c = \\frac12 m\\dot x^2 + \\frac12\\cdot\\frac{mR^2}{2}\\cdot\\frac{\\dot x^2}{R^2} = \\frac34 m\\dot x^2\\). Poids : \\(\\mathcal P = m\\vec g\\cdot\\vec V(C) = mg\\dot x\\sin\\beta\\). Roulement sans glissement : la vitesse du point de contact est nulle, l\'action du plan ne travaille pas. TEP : \\(\\frac32 m\\dot x\\ddot x = mg\\dot x\\sin\\beta\\), d\'où \\(\\ddot x = \\frac23 g\\sin\\beta\\) (moins que \\(g\\sin\\beta\\) pour un glissement sans frottement : une partie de l\'énergie sert à la rotation).</p>' };
+};
+
+/* ---------- 12. Intégrales premières, conservation ---------- */
+GEN.integ = (d, g) => {
+  if (d === 0) {
+    const J1 = g.pick([3.2, 3.6, 4.0, 4.5]), J2 = g.pick([1.0, 1.2, 1.5]), w1 = g.pick([1.5, 2, 2.5]);
+    return { title: 'La pirouette du patineur (CC 2022-2023, toupie)', q: `<p>Un patineur tourne sur lui-même autour d'un axe vertical. Le moment des actions extérieures sur l'axe est nul, donc \\(C\\dot\\psi\\) est constant. Bras écartés : \\(C_1 = ${nfmt(J1, 3, true)}\\ \\mathrm{kg\\,m^2}\\), \\(${nfmt(w1, 3, true)}\\) tours par seconde. Bras repliés : \\(C_2 = ${nfmt(J2, 3, true)}\\ \\mathrm{kg\\,m^2}\\).</p><p>Nouvelle vitesse de rotation ?</p>`,
+      items: [Nn('\\dot\\psi_2', J1 * w1 / J2, 'tr/s', { tol: .02 }), Ch('Quand il replie les bras, sa vitesse de rotation :', [['up', 'augmente, car \\(C\\) diminue'], ['dn', 'diminue, car il perd de l\'énergie'], ['eq', 'ne change pas']], 'up')],
+      corr: `<p>\\(C_1\\dot\\psi_1 = C_2\\dot\\psi_2\\) : \\(\\dot\\psi_2 = \\frac{C_1}{C_2}\\dot\\psi_1 = ${nfmt(J1 * w1 / J2, 3, true)}\\) tours par seconde. Bras et jambes proches de l'axe : moment d'inertie plus petit, rotation plus rapide.</p>` };
+  }
+  if (d === 1) return { title: 'Intégrale première de l\'énergie', q: '<p>Pendule de masse \\(m\\) concentrée en B, \\(\\overrightarrow{OB} = L\\,\\vec u\\), \\(\\vec g = g\\,\\vec x\\) (x vertical descendant), pivot parfaite, lâché sans vitesse depuis \\(\\theta_0\\).</p><p>Exprimer \\(\\dot\\theta^2\\) en fonction de \\(\\theta\\), puis la vitesse de B au passage à la verticale (\\(\\theta = 0\\)).</p>', fig: figPend({}),
+    items: [Ex('\\dot\\theta^2', ['g', 'L', 't', 't0'], v => 2 * v.g / v.L * (Math.cos(v.t) - Math.cos(v.t0)), '\\dfrac{2g}{L}(\\cos\\theta - \\cos\\theta_0)'), Ex('V_B(\\theta = 0)', ['g', 'L', 't0'], v => Math.sqrt(2 * v.g * v.L * (1 - Math.cos(v.t0))), '\\sqrt{2gL(1 - \\cos\\theta_0)}')],
+    corr: '<p>Les seules actions qui travaillent dérivent d\'une énergie potentielle (pivot parfaite : puissance nulle) : \\(E_c + E_p\\) est constante. \\(E_c = \\frac12 mL^2\\dot\\theta^2\\), \\(E_p = -mgL\\cos\\theta\\) (x descendant). \\(\\frac12 mL^2\\dot\\theta^2 - mgL\\cos\\theta = -mgL\\cos\\theta_0\\). On obtient le même résultat en multipliant \\(\\ddot\\theta = -\\frac gL\\sin\\theta\\) par \\(\\dot\\theta\\) et en intégrant.</p>' };
+  return { title: 'Intégrale première : tige qui bascule', q: '<p>Tige homogène OA (masse \\(m\\), longueur \\(L\\)) articulée en O (pivot parfaite), lâchée sans vitesse depuis \\(\\theta_0\\), \\(\\vec g = g\\,\\vec x\\) (vertical descendant), \\(E_c = \\frac{mL^2}{6}\\dot\\theta^2\\).</p><p>Exprimer \\(\\dot\\theta^2\\), puis la vitesse de l\'extrémité A au passage à la verticale.</p>', fig: figPend({ tige: true, lab: 'A' }),
+    items: [Ex('\\dot\\theta^2', ['g', 'L', 't', 't0'], v => 3 * v.g / v.L * (Math.cos(v.t) - Math.cos(v.t0)), '\\dfrac{3g}{L}(\\cos\\theta - \\cos\\theta_0)'), Ex('V_A(\\theta = 0)', ['g', 'L', 't0'], v => Math.sqrt(3 * v.g * v.L * (1 - Math.cos(v.t0))), '\\sqrt{3gL(1 - \\cos\\theta_0)}')],
+    corr: '<p>Conservation de \\(E_c + E_p\\), avec \\(E_p = -mg\\frac{L}{2}\\cos\\theta\\) (G au milieu) : \\(\\frac{mL^2}{6}\\dot\\theta^2 = \\frac{mgL}{2}(\\cos\\theta - \\cos\\theta_0)\\), donc \\(\\dot\\theta^2 = \\frac{3g}{L}(\\cos\\theta - \\cos\\theta_0)\\). \\(V_A = L|\\dot\\theta|\\) : \\(\\sqrt{3gL(1 - \\cos\\theta_0)}\\).</p>' };
+};
+
+/* =====================================================================
+   VÉRIFICATION
+   ===================================================================== */
+function check(it, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (it.type === 'choice') return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' };
+  if (it.type === 'expr') { const r = checkExpr(raw, it); if (r.st === 'sign') return { st: 'bad', msg: 'au signe près : vérifie l\'orientation.' }; return r; }
+  const q = parseNum(raw, it.unit);
+  if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
+  const tol = Math.max((it.tol || 0.02) * Math.abs(it.val), 1e-9);
+  if (Math.abs(q.v - it.val) <= tol) return { st: 'ok' };
+  if (Math.abs(q.v + it.val) <= tol) return { st: 'bad', msg: 'attention au signe.' };
+  const ratio = q.v / it.val;
+  if (it.val && [1e3, 1e-3, 1e2, 1e-2, 1e6, 1e-6].some(f => Math.abs(ratio / f - 1) < 0.02)) return { st: 'bad', msg: 'bon nombre, mauvaise puissance de 10 : vérifie les unités.' };
+  return { st: 'bad' };
+}
+const fbHTML = r => PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+function itemHTML(it, id, val) {
+  if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
+  const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
+  if (it.type === 'expr') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="formule" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
+  return `<div class="it" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="valeur" value="${esc(val || '')}">${it.unit ? `<span class="unit">${esc(it.unit)}</span>` : ''}</div><div class="fb"></div></div>`;
+}
+const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
+function preview(inp) {
+  const pv = $(`[data-pv="${inp.dataset.id}"]`); if (!pv) return;
+  const it = findItem(inp.dataset.id); if (!it) return;
+  if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+  const P = parseF(inp.value, it.vars, false);
+  pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
+}
+const HELP = '<p class="fine" style="margin-top:12px">Formules : \\(\\dot\\theta\\) s\'écrit <code>tp</code> ou <code>θ\'</code>, \\(\\ddot\\theta\\) <code>tpp</code> ou <code>θ\'\'</code> ; de même <code>alp</code>, <code>alpp</code> pour \\(\\dot\\alpha\\), \\(\\ddot\\alpha\\) et <code>psp</code>, <code>pspp</code> pour \\(\\psi\\). Exemples : <code>-L*tp^2</code>, <code>m*L*(R*alp*cos(t) + 4*L/3*(alp + tp))</code>, <code>-3*g/(2*L)*sin(t)</code>. Fonctions <code>sin</code>, <code>cos</code>, <code>sqrt</code>. Mets des parenthèses en cas de doute : l\'aperçu montre comment ta formule est lue.</p>';
+
+/* =====================================================================
+   COMPÉTENCES ET PROGRESSION (mêmes règles que les autres matières)
+   ===================================================================== */
+const CH = ['Cinématique', 'Inertie', 'Torseurs cinétique et dynamique, énergie', 'Équation du mouvement et énergie'];
+const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, esc }) : {};
+const SK = [
+  { id: 'omega', ch: 0, name: 'Vecteur rotation, dérivée d\'un vecteur', fiche: 0 },
+  { id: 'vit', ch: 0, name: 'Vitesse d\'un point, torseur cinématique', fiche: 0 },
+  { id: 'acc', ch: 0, name: 'Accélération d\'un point', fiche: 0 },
+  { id: 'inertie', ch: 1, name: 'Moments d\'inertie usuels', fiche: 1 },
+  { id: 'huygens', ch: 1, name: 'Théorème de Huygens', fiche: 1 },
+  { id: 'matinert', ch: 1, name: 'Matrice et opérateur d\'inertie', fiche: 2 },
+  { id: 'sigma', ch: 2, name: 'Moment cinétique, torseur cinétique', fiche: 3 },
+  { id: 'delta', ch: 2, name: 'Moment dynamique, torseur dynamique', fiche: 4 },
+  { id: 'ec', ch: 2, name: 'Énergie cinétique', fiche: 6 },
+  { id: 'pfd', ch: 3, name: 'Équation du mouvement (moment dynamique)', fiche: 5 },
+  { id: 'tep', ch: 3, name: 'Puissance, théorème de l\'énergie-puissance', fiche: 6 },
+  { id: 'integ', ch: 3, name: 'Intégrales premières, conservation', fiche: 6 }
+];
+
+let CUR = null, EXAM = null;
+function findItem(id) {
+  if (CUR && CUR.ex) { const it = CUR.ex.items.find(x => x.id === id); if (it) return it; }
+  if (EXAM && EXAM.exs) for (const ex of EXAM.exs) for (const p of ex.parts) { const it = p.items.find(x => x.id === id); if (it) return it; }
+  return null;
+}
+function exHTML(ex) {
+  return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>${ex.fig || ''}
+    <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
+    ${ex.items.some(it => it.type === 'expr') ? HELP : ''}
+    <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
+    <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details></article>`;
+}
+function renderEx() {
+  const host = $('#exHost'); if (!host || !CUR) return;
+  if (E.lessonGate(host)) return;
+  const k = CUR.k, s = skS(pst(), k.id);
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+    + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
+    + exHTML(CUR.ex);
+  mathIn(host);
+  CUR.ex.items.forEach(it => { if (it.id in CUR.first) { const fb = $(`.it[data-id="${it.id}"] .fb`, host); if (fb) fb.innerHTML = fbHTML(check(it, valOf(host, it.id))); } });
+  $$('input[data-expr]', host).forEach(preview);
+  E.decorateEx(host);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function checkCur() {
+  if (!CUR || CUR.done) return;
+  const host = $('#exHost');
+  CUR.ex.items.forEach(it => {
+    const r = check(it, valOf(host, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, host);
+    if (fb) fb.innerHTML = fbHTML(r);
+    if (r.st !== 'empty' && r.st !== 'err' && !(it.id in CUR.first)) CUR.first[it.id] = r.st === 'ok' && !CUR.peek ? E.credit() : 0;
+  });
+  saveCur();
+  if (CUR.ex.items.every(it => it.id in CUR.first)) finish(CUR.ex.items.reduce((a, it) => a + CUR.first[it.id], 0) / CUR.ex.items.length);
+}
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+let VIEW = 'home';
+// date du CC : subjects.js (emploi du temps, sinon l'agenda général du cycle prépa 2)
+function nextCC() { return SiteSubjects.cc('mec3'); }
+function vHome() {
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, cc = nextCC();
+  const days = cc ? Math.round((new Date(new Date(cc).toDateString()) - new Date(new Date().toDateString())) / 864e5) : null;
+  const when = cc ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc) : 'date à confirmer';
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">MECA-S3 · Dynamique du solide · D. Loison</p><h1>Réussir le CC de mécanique</h1>
+    <p class="lede">Le CC dure <b>1 h 30</b>, sans document. Les trois sujets des années précédentes suivent la même trame : un système (pendule, débroussailleuse, toupie), puis dans l'ordre le <b>torseur cinématique</b>, la vitesse et l'accélération d'un point, le <b>torseur cinétique</b> (par la définition, puis avec la matrice d'inertie), le <b>torseur dynamique</b>, l'<b>énergie cinétique</b> et enfin l'<b>équation du mouvement</b>.</p></div>
+    <section class="card"><div class="count"><b>${days == null ? 'À confirmer' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>CC de mécanique : ${esc(when)}</span></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, de la dérivée d'un vecteur jusqu'à l'équation du mouvement, avec un schéma pour chaque système. La progression s'adapte à tes résultats.</p>
+        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
+      <section class="card"><h2>Sujet blanc (1 h 30)</h2><p class="sub">Un problème en trois parties noté sur 20 : cinématique (5 pts), torseurs cinétique et dynamique (7 pts), énergie et équation du mouvement (8 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
+    </div>
+    <section class="card"><h2>Les annales</h2><p class="sub">Trois CC retapés dans l'onglet Sujet blanc, avec la correction : le pendule à bille (CC1 2023-2024), la débroussailleuse (CC2 2022-2023, corrigé de M. Loison) et la toupie (CC 2022-2023, corrigé de M. Loison). Consigne de la débroussailleuse, à appliquer partout : <b>chaque formule utilisée doit être annoncée</b> (« d'après le théorème de… », « d'après la définition de… »), jamais « d'après le cours ».</p></section>`;
+  mathIn(app);
+}
+let FREE = { id: 'omega', d: 0 };
+function vExos() {
+  app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Le niveau 3 reprend les questions des CC (débroussailleuse, pendule à bille).</p></div>
+    <section class="card"><div class="seg">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div></section>
+    <div id="exHost" style="display:grid;gap:16px"></div>`;
+  startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+}
+
+/* ---------- Cours ---------- */
+const FICHES = [
+  ['1. Cinématique : rotation, vitesse, accélération', 'chap. III', `<ul><li>\\(\\vec\\Omega(R_1/R_0)\\) : rotation d'angle \\(\\alpha\\) autour de \\(\\vec z\\) donne \\(\\dot\\alpha\\,\\vec z\\). Composition : \\(\\vec\\Omega(R_2/R_0) = \\vec\\Omega(R_2/R_1) + \\vec\\Omega(R_1/R_0)\\).</li><li><b>Dérivation dans deux repères</b> : \\(\\left(\\frac{d\\vec U}{dt}\\right)_{R_0} = \\left(\\frac{d\\vec U}{dt}\\right)_{R_1} + \\vec\\Omega(R_1/R_0) \\wedge \\vec U\\). Pour un vecteur fixe dans \\(R_1\\) : \\(\\dot\\alpha\\,\\vec z \\wedge \\vec x_1 = \\dot\\alpha\\,\\vec y_1\\), \\(\\dot\\alpha\\,\\vec z \\wedge \\vec y_1 = -\\dot\\alpha\\,\\vec x_1\\).</li><li>\\(\\vec V(P/R) = \\left(\\frac{d\\overrightarrow{OP}}{dt}\\right)_R\\) (O fixe dans R), \\(\\vec\\Gamma(P/R) = \\left(\\frac{d\\vec V(P/R)}{dt}\\right)_R\\).</li><li><b>Torseur cinématique</b> \\(\\{\\mathcal V(S/R)\\} = \\left\\{\\begin{matrix} \\vec\\Omega(S/R) \\\\ \\vec V(A\\in S/R) \\end{matrix}\\right\\}_A\\) ; changement de point : \\(\\vec V(B\\in S) = \\vec V(A\\in S) + \\vec\\Omega(S/R) \\wedge \\overrightarrow{AB}\\).</li><li>Composition des vitesses : \\(\\vec V(P\\in S/R_0) = \\vec V(P\\in S/R_1) + \\vec V(P\\in R_1/R_0)\\). Roulement sans glissement en I : \\(\\vec V(I\\in S_1/S_2) = \\vec 0\\).</li></ul>
+    <div class="box key"><h5>Réflexe</h5>Pendule \\(\\overrightarrow{OB} = L\\vec u\\) : \\(\\vec V = L\\dot\\theta\\,\\vec v\\), \\(\\vec\\Gamma = L\\ddot\\theta\\,\\vec v - L\\dot\\theta^2\\,\\vec u\\). Débroussailleuse : \\(\\vec V(G) = R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\alpha + \\dot\\theta)\\,\\vec y_2\\).</div>
+    <div class="box warn"><h5>Pièges</h5>Le vecteur rotation de la lame par rapport au bâti est \\(\\dot\\alpha + \\dot\\theta\\), pas \\(\\dot\\theta\\) · dériver aussi les vecteurs de base, pas seulement les coefficients · \\(\\vec y_1\\cdot\\vec y_2 = \\cos\\theta\\), \\(\\vec y_1 \\wedge \\vec y_2 = \\sin\\theta\\,\\vec z\\).</div>`],
+  ['2. Masse, centre d\'inertie, moments d\'inertie', 'chap. V et VII', `<ul><li>Centre d'inertie : \\(\\int_S \\overrightarrow{GP}\\,dm = \\vec 0\\), \\(m\\overrightarrow{OG} = \\int_S \\overrightarrow{OP}\\,dm\\).</li><li>Moment d'inertie par rapport à un axe : \\(I_\\Delta = \\int_S r^2\\,dm\\), \\(r\\) distance à l'axe.</li><li><b>Valeurs à connaître</b> : tige \\(\\frac{mL^2}{12}\\) (milieu), \\(\\frac{mL^2}{3}\\) (bout) ; tige de longueur \\(2L\\) : \\(\\frac{mL^2}{3}\\) au centre ; disque ou cylindre plein \\(\\frac{mR^2}{2}\\) (axe), \\(\\frac{mR^2}{4}\\) (diamètre) ; boule \\(\\frac{2mR^2}{5}\\) ; sphère creuse \\(\\frac{2mR^2}{3}\\) ; cerceau \\(mR^2\\).</li><li><b>Huygens</b> : \\(I_\\Delta = I_{\\Delta_G} + m\\,d^2\\) pour deux axes parallèles, \\(\\Delta_G\\) passant par G, \\(d\\) leur distance.</li><li>Les moments d'inertie de plusieurs solides par rapport au même axe s'additionnent.</li></ul>
+    <div class="box warn"><h5>Pièges</h5>Huygens ne marche qu'à partir de l'axe qui passe par G · pour la bille au bout de la tige, la distance est \\(L + R\\), pas \\(L\\).</div>`],
+  ['3. Matrice et opérateur d\'inertie', 'chap. VII', `<ul><li>\\((I_O(S)) = \\begin{pmatrix} A & -F & -E \\\\ -F & B & -D \\\\ -E & -D & C \\end{pmatrix}\\) avec \\(A = \\int (y^2 + z^2)dm\\), \\(B = \\int (x^2 + z^2)dm\\), \\(C = \\int (x^2 + y^2)dm\\), \\(D = \\int yz\\,dm\\), \\(E = \\int xz\\,dm\\), \\(F = \\int xy\\,dm\\).</li><li>Opérateur d'inertie : \\(\\vec{\\mathcal J}_O(S, \\vec u) = (I_O(S))\\cdot(\\vec u)\\).</li><li><b>Symétries</b> : un plan de symétrie matérielle annule les deux produits qui contiennent l'axe perpendiculaire (plan \\((y, z)\\) : \\(E = F = 0\\)). Deux plans perpendiculaires : matrice diagonale (base principale). Révolution d'axe \\(\\vec z\\) : \\(\\mathrm{diag}(A, A, C)\\).</li><li>Tige de longueur \\(2L\\) d'axe \\(\\vec x_2\\), en G : \\(\\mathrm{diag}\\left(0, \\frac{mL^2}{3}, \\frac{mL^2}{3}\\right)\\).</li></ul>
+    <div class="box warn"><h5>Pièges</h5>La matrice dépend du point ET de la base : la donner dans une base liée au solide, sinon elle varie avec le temps · le signe moins devant D, E, F.</div>`],
+  ['4. Torseur cinétique', 'chap. VI et VIII', `<ul><li>\\(\\{\\mathcal C(S/R)\\} = \\left\\{\\begin{matrix} m\\vec V(G\\in S/R) \\\\ \\vec\\sigma_A(S/R) \\end{matrix}\\right\\}_A\\), avec par définition \\(\\vec\\sigma_A = \\int_S \\overrightarrow{AP} \\wedge \\vec V(P\\in S/R)\\,dm\\).</li><li>Changement de point : \\(\\vec\\sigma_B = \\vec\\sigma_A + \\overrightarrow{BA} \\wedge m\\vec V(G)\\).</li><li><b>Avec l'opérateur d'inertie</b> : \\(\\vec\\sigma_A = m\\overrightarrow{AG} \\wedge \\vec V(A\\in S/R) + \\vec{\\mathcal J}_A(S, \\vec\\Omega(S/R))\\). Cas simples : en G, \\(\\vec\\sigma_G = \\vec{\\mathcal J}_G(S, \\vec\\Omega)\\) ; en un point A fixe, \\(\\vec\\sigma_A = \\vec{\\mathcal J}_A(S, \\vec\\Omega)\\).</li><li>Masse concentrée en G : \\(\\vec\\sigma_G = \\vec 0\\).</li></ul>
+    <div class="box key"><h5>Question type (CC 2022-2023)</h5>« En utilisant la définition, montrer que… » : intégrer \\(\\overrightarrow{AP} \\wedge \\vec V(P)\\) le long de la tige (\\(\\overrightarrow{AP} = u\\vec x_2\\), \\(dm = \\frac{m}{2L}du\\)). « Par une autre méthode » : \\(\\vec\\sigma_A = \\vec\\sigma_G + \\overrightarrow{AG} \\wedge m\\vec V(G)\\) avec la matrice en G.</div>`],
+  ['5. Torseur dynamique', 'chap. IX', `<ul><li>\\(\\{\\mathcal D(S/R)\\} = \\left\\{\\begin{matrix} m\\vec\\Gamma(G\\in S/R) \\\\ \\vec\\delta_A(S/R) \\end{matrix}\\right\\}_A\\), \\(\\vec\\delta_A = \\int_S \\overrightarrow{AP} \\wedge \\vec\\Gamma(P)\\,dm\\). Changement de point : \\(\\vec\\delta_B = \\vec\\delta_A + \\overrightarrow{BA} \\wedge m\\vec\\Gamma(G)\\).</li><li><b>Relation fondamentale</b> : \\(\\vec\\delta_A(S/R) = \\left(\\frac{d\\vec\\sigma_A(S/R)}{dt}\\right)_R + m\\vec V(A/R) \\wedge \\vec V(G\\in S/R)\\).</li><li>Le second terme est nul si A est fixe, si A = G, ou si \\(\\vec V(A)\\) est parallèle à \\(\\vec V(G)\\) : alors \\(\\vec\\delta_A = \\left(\\frac{d\\vec\\sigma_A}{dt}\\right)_R\\).</li><li>Masse concentrée en G : \\(\\vec\\delta_G = \\vec 0\\).</li></ul>
+    <div class="box warn"><h5>Pièges</h5>\\(\\vec V(A/R)\\) est la vitesse du point géométrique A, pas forcément celle du point de S qui coïncide · ne pas oublier le terme \\(m\\vec V(A) \\wedge \\vec V(G)\\) quand A bouge (débroussailleuse).</div>`],
+  ['6. Principe fondamental de la dynamique', 'chap. X', `<ul><li>Dans un repère galiléen : \\(\\{\\mathcal D(S/R_g)\\} = \\{\\mathcal T(\\bar S \\to S)\\}\\), soit le <b>théorème de la résultante dynamique</b> \\(m\\vec\\Gamma(G\\in S/R_g) = \\vec R(\\bar S \\to S)\\) et le <b>théorème du moment dynamique</b> \\(\\vec\\delta_A(S/R_g) = \\vec M_A(\\bar S \\to S)\\) en tout point A.</li><li>Méthode : isoler S, faire le bilan des actions extérieures (poids, liaisons, couples), choisir le point et la projection qui éliminent les inconnues de liaison. Pivot parfaite d'axe \\((O, \\vec z)\\) : moment nul sur \\(\\vec z\\) en O, donc <b>théorème du moment dynamique en O projeté sur \\(\\vec z\\)</b> = équation du mouvement.</li><li>Poids appliqué en G : \\(\\vec M_O = \\overrightarrow{OG} \\wedge m\\vec g\\).</li><li>Petites oscillations : \\(\\sin\\theta \\approx \\theta\\), \\(\\ddot\\theta + \\omega_0^2\\theta = 0\\), \\(T_0 = 2\\pi/\\omega_0\\).</li></ul>
+    <div class="box key"><h5>CC1 2023-2024</h5>Masse concentrée : \\(M(L + R)^2\\ddot\\theta = -Mg(L + R)\\sin\\theta\\). Bille homogène : \\(M\\left[\\frac25R^2 + (L + R)^2\\right]\\ddot\\theta = -Mg(L + R)\\sin\\theta\\).</div>`],
+  ['7. Énergie cinétique, puissance, théorème de l\'énergie-puissance', 'chap. XI à XIV', `<ul><li>\\(E_c(S/R) = \\frac12\\int_S \\vec V(P\\in S/R)^2\\,dm\\). <b>Comoment</b> : \\(2E_c = \\{\\mathcal C(S/R)\\}\\cdot\\{\\mathcal V(S/R)\\} = m\\vec V(G)\\cdot\\vec V(A) + \\vec\\sigma_A\\cdot\\vec\\Omega\\).</li><li>Rotation autour d'un axe fixe : \\(E_c = \\frac12 I_\\Delta\\omega^2\\). Koenig : \\(E_c = \\frac12 mV(G)^2 + \\frac12\\vec\\Omega\\cdot\\vec{\\mathcal J}_G(S, \\vec\\Omega)\\).</li><li>Puissance d'une action : \\(\\mathcal P = \\{\\mathcal T\\}\\cdot\\{\\mathcal V\\} = \\vec R\\cdot\\vec V(A) + \\vec M_A\\cdot\\vec\\Omega\\). Force \\(\\vec F\\) en P : \\(\\vec F\\cdot\\vec V(P)\\) ; couple \\(C\\vec z\\) : \\(C\\omega\\). Liaison parfaite : puissance des actions mutuelles nulle.</li><li><b>Théorème de l'énergie-puissance</b> : \\(\\frac{dE_c(S/R_g)}{dt} = \\mathcal P(\\bar S \\to S/R_g)\\) (+ puissances intérieures pour un ensemble).</li><li>Intégrale première : si les actions qui travaillent dérivent d'une énergie potentielle, \\(E_c + E_p\\) est constante. Si le moment extérieur sur un axe fixe est nul, \\(\\vec\\sigma\\cdot\\vec z\\) est constant (toupie, patineur : \\(C\\dot\\psi\\) constant).</li></ul>
+    <div class="box warn"><h5>Pièges</h5>Un seul scalaire : le TEP donne <b>une</b> équation, utile quand il n'y a qu'un paramètre de mouvement · simplifier par \\(\\dot\\theta\\) suppose un mouvement non trivial.</div>`],
+  ['8. Méthode pour le CC', 'méthode', `<p>1 h 30, sans document, noté sur 20. Consigne écrite sur le sujet : <b>chaque formule utilisée doit être annoncée</b>, par exemple « d'après le théorème du moment dynamique… », « d'après la définition du moment cinétique… » ; « d'après le cours » n'est pas accepté.</p>
+    <ol><li>Faire les figures de changement de base (angles \\(\\alpha\\), \\(\\theta\\)) avant tout calcul : elles donnent les produits scalaires et vectoriels.</li><li>Torseur cinématique au point demandé, puis vitesse et accélération de G.</li><li>Torseur cinétique : définition, ou opérateur d'inertie + changement de point.</li><li>Torseur dynamique : \\(\\vec\\delta_A = \\frac{d\\vec\\sigma_A}{dt} + m\\vec V(A) \\wedge \\vec V(G)\\).</li><li>Énergie cinétique : intégrale ou comoment.</li><li>Équation du mouvement : isoler, bilan des actions, théorème du moment dynamique au point de la pivot (ou théorème de l'énergie-puissance), interprétation.</li></ol>
+    <div class="box key"><h5>Questions « montrer que »</h5>Le résultat est donné : il sert à continuer si tu bloques. Tous les points sont sur la démarche, donc détaille chaque étape.</div>`]
+];
+function vCours(open) {
+  app.innerHTML = `<div><p class="eyebrow">Dynamique du solide · CC de mécanique</p><h1>Le cours utile</h1><p class="lede">Le cours de M. Loison et son formulaire condensés en 8 fiches, de la cinématique au théorème de l'énergie-puissance.</p></div>
+    ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
+    ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
+  mathIn(app);
+  if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+
+/* ---------- Sujet blanc ---------- */
+const DUR = 5400;
+const EXAM_PLAN = [['Partie 1 · Cinématique', [['vit', 1], ['acc', 1]], 5], ['Partie 2 · Torseurs cinétique et dynamique', [['sigma', 2], ['delta', 2]], 7], ['Partie 3 · Énergie et équation du mouvement', [['ec', 2], ['pfd', 1], ['integ', 1]], 8]];
+/* =====================================================================
+   VRAIS CC RETAPÉS (moteur annCard / annRender de core.js)
+   Sujets de D. Loison (COURS_L2/SEMESTRE3/Méca-S3) : CC1 2023-2024 (pendule, 1 h, sans document, pas de corrigé :
+   réponses calculées), CC2 2022-2023 (débroussailleuse, 1 h 30, corrigé des Q5 et Q6), CC 2022-2023 (toupie, 1 h,
+   corrigé). Pas de barème sur les sujets : barème proposé. Sf = ce qui se rédige sur la feuille.
+   ===================================================================== */
+const Pt = (it, pts, sk) => Object.assign(it, { pts, sk });
+const Sf = (lab, sol, pts, sk) => ({ type: 'self', lab, sol, pts, sk });
+const ANN = [{
+  id: 'cc2-2023-debr', title: 'CC2 2022-2023 · Débroussailleuse', sub: 'Torseurs et énergie cinétique · 1 h 30', dur: 5400, help: HELP,
+  rules: 'Durée 1 h 30, noté sur 20 (barème proposé : le sujet n\'en donne pas). Chaque formule utilisée doit être annoncée (« d\'après le théorème de… », « d\'après la définition de… »), pas « d\'après le cours ». Expressions dans les cases, démonstrations sur ta feuille.',
+  exos: [{ title: 'Exercice · Lame de débroussailleuse', parts: [
+    { title: 'Questions 1 et 2 · Cinématique', q: '<p>Une débroussailleuse est constituée d\'un ensemble de roues de centre O, de rayon R, tournant autour de leur axe \\((O, \\vec z)\\). Trois lames sont articulées à chaque roue par une liaison pivot parfaite. Chaque lame \\(A_iB_i\\), de masse \\(m\\), de centre d\'inertie G, est assimilée à une tige rectiligne de longueur \\(2L\\), de section négligeable.</p><p>\\(R_0 = (O, \\vec x, \\vec y, \\vec z)\\) est lié au bâti ; \\(R_1 = (O, \\vec x_1, \\vec y_1, \\vec z)\\) est lié à la roue 1, \\(\\alpha = (\\vec x, \\vec x_1)\\), \\(\\overrightarrow{OA} = R\\,\\vec x_1\\) ; \\(R_2 = (A, \\vec x_2, \\vec y_2, \\vec z)\\) est lié à la lame, \\(\\theta = (\\vec x_1, \\vec x_2)\\), \\(\\overrightarrow{AG} = L\\,\\vec x_2\\).</p>' + figBrush() + '<p><b>Q1.</b> Écrire le torseur cinématique de la lame 2 dans son mouvement par rapport à \\(R_0\\), au point A.<br><b>Q2.</b> Calculer \\(' + V_('G', 2) + '\\) et \\(' + G_('G', 2) + '\\).</p>',
+      items: [
+        Pt(Ex('\\vec\\Omega(2/R_0)\\cdot\\vec z', ['alp', 'tp'], v => v.alp + v.tp, '\\dot\\alpha + \\dot\\theta'), 1, 'omega'),
+        Pt(Ex(V_('A', 2) + '\\cdot\\vec y_1', ['R', 'alp'], v => v.R * v.alp, 'R\\dot\\alpha'), 1, 'vit'),
+        Pt(Ex(V_('G', 2) + '\\text{ (sur } \\vec y_2)', ['L', 'alp', 'tp'], v => v.L * (v.alp + v.tp), 'L(\\dot\\alpha + \\dot\\theta)'), 1.5, 'vit'),
+        Pt(Ex(G_('G', 2) + '\\text{ (sur } \\vec x_1)', ['R', 'alp', 'alpp'], v => -v.R * v.alp ** 2, '-R\\dot\\alpha^2'), .75, 'acc'),
+        Pt(Ex(G_('G', 2) + '\\text{ (sur } \\vec y_1)', ['R', 'alp', 'alpp'], v => v.R * v.alpp, 'R\\ddot\\alpha'), .75, 'acc'),
+        Pt(Ex(G_('G', 2) + '\\text{ (sur } \\vec x_2)', ['L', 'alp', 'tp'], v => -v.L * (v.alp + v.tp) ** 2, '-L(\\dot\\alpha + \\dot\\theta)^2'), 1, 'acc'),
+        Pt(Ex(G_('G', 2) + '\\text{ (sur } \\vec y_2)', ['L', 'alpp', 'tpp'], v => v.L * (v.alpp + v.tpp), 'L(\\ddot\\alpha + \\ddot\\theta)'), 1, 'acc')],
+      corr: '<p>Q1. Composition : \\(\\vec\\Omega(2/R_0) = (\\dot\\theta + \\dot\\alpha)\\,\\vec z\\). A est fixe sur la roue : \\(\\vec V(A\\in 2/R_0) = \\left(\\frac{d\\,R\\vec x_1}{dt}\\right)_{R_0} = R\\dot\\alpha\\,\\vec y_1\\). \\(\\{\\mathcal V(2/R_0)\\} = \\left\\{\\begin{matrix} (\\dot\\theta + \\dot\\alpha)\\vec z \\\\ R\\dot\\alpha\\,\\vec y_1 \\end{matrix}\\right\\}_A\\).</p><p>Q2. \\(\\vec V(G) = \\vec V(A) + \\vec\\Omega \\wedge \\overrightarrow{AG} = R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\theta + \\dot\\alpha)\\,\\vec y_2\\). En dérivant (\\(\\dot{\\vec y_1} = -\\dot\\alpha\\,\\vec x_1\\), \\(\\dot{\\vec y_2} = -(\\dot\\theta + \\dot\\alpha)\\,\\vec x_2\\)) : \\(\\vec\\Gamma(G) = R(\\ddot\\alpha\\,\\vec y_1 - \\dot\\alpha^2\\,\\vec x_1) + L\\left((\\ddot\\theta + \\ddot\\alpha)\\,\\vec y_2 - (\\dot\\theta + \\dot\\alpha)^2\\,\\vec x_2\\right)\\).</p>' },
+    { title: 'Questions 3 à 6 · Torseurs cinétique et dynamique, énergie', q: '<p><b>Q3.</b> En utilisant la définition du moment cinétique (point P de la lame : \\(\\overrightarrow{AP} = u\\,\\vec x_2\\), \\(u \\in [0, 2L]\\)), montrer que \\(\\{\\mathcal C(2/R_0)\\} = \\left\\{\\begin{matrix} m(R\\dot\\alpha\\,\\vec y_1 + L(\\dot\\theta + \\dot\\alpha)\\,\\vec y_2) \\\\ mL\\left(R\\dot\\alpha\\cos\\theta + \\frac{4L}{3}(\\dot\\theta + \\dot\\alpha)\\right)\\vec z \\end{matrix}\\right\\}_A\\).</p><p><b>Q4.</b> La matrice d\'inertie en G de la tige étant \\(\\mathrm{diag}\\left(0, \\frac{mL^2}{3}, \\frac{mL^2}{3}\\right)_{(\\vec x_2, \\vec y_2, \\vec z)}\\), retrouver \\(\\vec\\sigma_A(2/R_0)\\) par une autre méthode que la définition.</p><p><b>Q5.</b> Montrer que \\(\\{\\mathcal D(2/R_0)\\} = \\left\\{\\begin{matrix} m\\left(R(\\ddot\\alpha\\,\\vec y_1 - \\dot\\alpha^2\\vec x_1) + L((\\ddot\\theta + \\ddot\\alpha)\\vec y_2 - (\\dot\\theta + \\dot\\alpha)^2\\vec x_2)\\right) \\\\ mL\\left(R(\\ddot\\alpha\\cos\\theta + \\dot\\alpha^2\\sin\\theta) + \\frac{4L}{3}(\\ddot\\theta + \\ddot\\alpha)\\right)\\vec z \\end{matrix}\\right\\}_A\\).</p><p><b>Q6.</b> Donner l\'énergie cinétique de la lame dans son mouvement par rapport à \\(R_0\\).</p>',
+      items: [
+        Sf('Q3. le moment cinétique par la définition', '\\(\\vec\\sigma_A = \\int_0^{2L} u\\vec x_2 \\wedge (R\\dot\\alpha\\,\\vec y_1 + u(\\dot\\theta + \\dot\\alpha)\\vec y_2)\\frac{m}{2L}du = \\frac{m}{2L}\\left[R\\dot\\alpha\\cos\\theta\\frac{(2L)^2}{2} + (\\dot\\theta + \\dot\\alpha)\\frac{(2L)^3}{3}\\right]\\vec z\\), ce qui donne le résultat.', 3, 'sigma'),
+        Pt(Ex('Q4.\\ \\vec\\sigma_G(2/R_0)\\cdot\\vec z', ['m', 'L', 'alp', 'tp'], v => v.m * v.L ** 2 / 3 * (v.alp + v.tp), '\\dfrac{mL^2}{3}(\\dot\\alpha + \\dot\\theta)'), 1.5, 'matinert'),
+        Sf('Q4. le changement de point', '\\(\\vec\\sigma_A = \\vec\\sigma_G + \\overrightarrow{AG} \\wedge m\\vec V(G) = \\frac{mL^2}{3}(\\dot\\theta + \\dot\\alpha)\\vec z + mLR\\dot\\alpha\\cos\\theta\\,\\vec z + mL^2(\\dot\\theta + \\dot\\alpha)\\vec z\\).', 1.5, 'sigma'),
+        Sf('Q5. le moment dynamique', '\\(\\vec\\delta_A = \\left(\\frac{d\\vec\\sigma_A}{dt}\\right)_{R_0} + m\\vec V(A/R_0) \\wedge \\vec V(G)\\) : \\(mL(R(\\ddot\\alpha\\cos\\theta - \\dot\\alpha\\dot\\theta\\sin\\theta) + \\frac{4L}{3}(\\ddot\\theta + \\ddot\\alpha))\\vec z + mRL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\sin\\theta\\,\\vec z\\).', 3, 'delta'),
+        Pt(Ex('Q6.\\ E_c(2/R_0)', ['m', 'L', 'R', 'alp', 'tp', 't'], v => v.m * ((v.R * v.alp) ** 2 / 2 + 2 * v.L ** 2 / 3 * (v.tp + v.alp) ** 2 + v.R * v.alp * v.L * (v.tp + v.alp) * Math.cos(v.t)), 'm\\left[\\dfrac{(R\\dot\\alpha)^2}{2} + \\dfrac{2L^2}{3}(\\dot\\theta + \\dot\\alpha)^2 + RL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\right]'), 4, 'ec')],
+      corr: '<p>Q4. En G : \\(\\vec\\sigma_G = \\vec{\\mathcal J}_G(2, \\vec\\Omega) = \\frac{mL^2}{3}(\\dot\\theta + \\dot\\alpha)\\vec z\\) ; avec \\(\\vec x_2 \\wedge \\vec y_1 = \\cos\\theta\\,\\vec z\\), on retrouve \\(mL\\left(R\\dot\\alpha\\cos\\theta + \\frac{4L}{3}(\\dot\\theta + \\dot\\alpha)\\right)\\vec z\\).</p><p>Q5 (corrigé de M. Loison). \\(m\\vec V(A) \\wedge \\vec V(G) = mRL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\sin\\theta\\,\\vec z\\) (\\(\\vec y_1 \\wedge \\vec y_2 = \\sin\\theta\\,\\vec z\\)) ; les termes en \\(\\dot\\alpha\\dot\\theta\\sin\\theta\\) se compensent : \\(\\vec\\delta_A = mL\\left(R(\\ddot\\alpha\\cos\\theta + \\dot\\alpha^2\\sin\\theta) + \\frac{4L}{3}(\\ddot\\theta + \\ddot\\alpha)\\right)\\vec z\\).</p><p>Q6. \\(E_c = \\frac12\\int_0^{2L}\\left[(R\\dot\\alpha)^2 + u^2(\\dot\\theta + \\dot\\alpha)^2 + 2R\\dot\\alpha u(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\right]\\frac{m}{2L}du = m\\left[\\frac{(R\\dot\\alpha)^2}{2} + \\frac{2L^2}{3}(\\dot\\theta + \\dot\\alpha)^2 + RL\\dot\\alpha(\\dot\\theta + \\dot\\alpha)\\cos\\theta\\right]\\). Même résultat par le comoment \\(2E_c = \\{\\mathcal C\\}\\cdot\\{\\mathcal V\\}\\).</p>' }] }]
+}, {
+  id: 'cc1-2024-pend', title: 'CC1 2023-2024 · Pendule à bille', sub: 'Torseurs et équation du mouvement · 1 h', dur: 3600, help: HELP,
+  rules: 'Durée 1 h, sans document, noté sur 20 (barème proposé). Expressions dans les cases, démarche sur ta feuille.',
+  exos: [{ title: 'Problème · Pendule', parts: [
+    { title: '1re partie · Masse concentrée en B', q: '<p>Un pendule (1) est une bille pleine de rayon R, de masse M, de centre B, au bout d\'une tige de longueur L de masse négligeable, articulé par une liaison pivot parfaite d\'axe \\((O, \\vec z)\\) sur le bâti (0). \\(R = (O, \\vec x, \\vec y, \\vec z)\\) est galiléen ; \\(R_1 = (O, \\vec u, \\vec v, \\vec z)\\) est lié au pendule, \\(\\theta = (\\vec x, \\vec u)\\) ; \\(\\overrightarrow{OA} = L\\,\\vec u\\), \\(\\overrightarrow{AB} = R\\,\\vec u\\), \\(\\vec\\Omega(1/0) = \\dot\\theta\\,\\vec z\\), \\(\\vec g = g\\,\\vec x\\).</p>' + figPend({ bille: true }) + '<p>Dans cette partie, la masse est concentrée en B. <b>Q1.</b> Torseur cinématique en B. <b>Q2.</b> Torseur cinétique en B. <b>Q3.</b> Torseur dynamique en B. <b>Q4.</b> Moment dynamique en O. <b>Q5.</b> Équation du mouvement par le théorème du moment dynamique en O projeté sur \\(\\vec z\\).</p>',
+      items: [
+        Pt(Ex('Q1.\\ ' + V_('B', 1, 'R') + '\\cdot\\vec v', ['L', 'R', 'tp'], v => (v.L + v.R) * v.tp, '(L + R)\\dot\\theta'), 3, 'vit'),
+        Pt(Ch('Q2. \\(\\vec\\sigma_B(1/R)\\) :', [['0', '\\(\\vec 0\\)'], ['i', '\\(\\frac25MR^2\\dot\\theta\\,\\vec z\\)'], ['l', '\\(M(L + R)^2\\dot\\theta\\,\\vec z\\)']], '0'), 1.5, 'sigma'),
+        Pt(Ex('Q2.\\ M\\vec V(B)\\cdot\\vec v', ['M', 'L', 'R', 'tp'], v => v.M * (v.L + v.R) * v.tp, 'M(L + R)\\dot\\theta'), 1.5, 'sigma'),
+        Pt(Ex('Q3.\\ M\\vec\\Gamma(B)\\cdot\\vec u', ['M', 'L', 'R', 'tp'], v => -v.M * (v.L + v.R) * v.tp ** 2, '-M(L + R)\\dot\\theta^2'), 1.5, 'acc'),
+        Pt(Ex('Q3.\\ M\\vec\\Gamma(B)\\cdot\\vec v', ['M', 'L', 'R', 'tpp'], v => v.M * (v.L + v.R) * v.tpp, 'M(L + R)\\ddot\\theta'), 1.5, 'delta'),
+        Pt(Ex('Q4.\\ \\vec\\delta_O(1/R)\\cdot\\vec z', ['M', 'L', 'R', 'tpp'], v => v.M * (v.L + v.R) ** 2 * v.tpp, 'M(L + R)^2\\ddot\\theta'), 3, 'delta'),
+        Pt(Ex('Q5.\\ \\ddot\\theta', ['g', 'L', 'R', 't'], v => -v.g / (v.L + v.R) * Math.sin(v.t), '-\\dfrac{g}{L + R}\\sin\\theta'), 3, 'pfd')],
+      corr: '<p>Q1. \\(\\{\\mathcal V(1/R)\\} = \\left\\{\\begin{matrix} \\dot\\theta\\vec z \\\\ (L + R)\\dot\\theta\\,\\vec v \\end{matrix}\\right\\}_B\\). Q2. \\(\\{\\mathcal C\\} = \\left\\{\\begin{matrix} M(L + R)\\dot\\theta\\,\\vec v \\\\ \\vec 0 \\end{matrix}\\right\\}_B\\) (masse concentrée). Q3. \\(\\{\\mathcal D\\} = \\left\\{\\begin{matrix} M(L + R)(\\ddot\\theta\\,\\vec v - \\dot\\theta^2\\vec u) \\\\ \\vec 0 \\end{matrix}\\right\\}_B\\).</p><p>Q4. \\(\\vec\\delta_O = \\vec\\delta_B + \\overrightarrow{OB} \\wedge M\\vec\\Gamma(B) = M(L + R)^2\\ddot\\theta\\,\\vec z\\). Q5. Bilan : poids en B, \\(\\vec M_O = (L + R)\\vec u \\wedge Mg\\,\\vec x = -Mg(L + R)\\sin\\theta\\,\\vec z\\) ; pivot parfaite, moment nul sur \\(\\vec z\\). D\'où \\(\\ddot\\theta + \\frac{g}{L + R}\\sin\\theta = 0\\).</p>' },
+    { title: '2e partie · Bille homogène', q: '<p>La masse de la bille est maintenant répartie de manière homogène dans son volume ; \\((I_B(S)) = \\mathrm{diag}\\left(\\frac{2MR^2}{5}, \\frac{2MR^2}{5}, \\frac{2MR^2}{5}\\right)\\).</p><p><b>Q6.</b> Sans calcul, expliquer la démarche (ordre des équations) qui donne le moment dynamique. <b>Q7.</b> Le moment dynamique en O est \\(\\vec\\delta_O(1/R) = M\\left[\\frac25R^2 + (L + R)^2\\right]\\ddot\\theta\\,\\vec z\\) ; déterminer l\'équation du mouvement.</p>',
+      items: [
+        Sf('Q6. la démarche', 'Torseur cinématique en B, puis \\(\\vec\\sigma_B = \\vec{\\mathcal J}_B(1, \\vec\\Omega) = \\frac25MR^2\\dot\\theta\\,\\vec z\\), changement de point vers O (\\(\\vec\\sigma_O = \\vec\\sigma_B + \\overrightarrow{OB} \\wedge M\\vec V(B)\\)), puis \\(\\vec\\delta_O = \\frac{d\\vec\\sigma_O}{dt}\\) car O est fixe.', 2, 'delta'),
+        Pt(Ex('Q7.\\ \\ddot\\theta', ['g', 'L', 'R', 't'], v => -v.g * (v.L + v.R) * Math.sin(v.t) / (0.4 * v.R ** 2 + (v.L + v.R) ** 2), '-\\dfrac{g(L + R)\\sin\\theta}{\\frac25R^2 + (L + R)^2}'), 3, 'pfd')],
+      corr: '<p>Q7. Même bilan qu\'en Q5 : \\(M\\left[\\frac25R^2 + (L + R)^2\\right]\\ddot\\theta = -Mg(L + R)\\sin\\theta\\). La période est un peu plus grande qu\'avec la masse concentrée : le terme \\(\\frac25R^2\\) augmente l\'inertie.</p>' }] }]
+}, {
+  id: 'cc-2023-toupie', title: 'CC 2022-2023 · Toupie', sub: 'Équation du mouvement et intégrale première · 1 h', dur: 3600, help: HELP,
+  rules: 'Durée 1 h, noté sur 20 (barème proposé). Les résultats de calcul sont donnés en fin de sujet : tout se joue sur la justification et la rédaction.',
+  exos: [{ title: 'Toupie et patineur', parts: [{ title: 'Questions 1 et 2', q: '<p>Une toupie (S) de masse \\(m\\), de centre d\'inertie G, d\'axe de symétrie matérielle \\((O, \\vec z)\\), a sa pointe O immobile sur le plan (π). \\(R = (O, \\vec x, \\vec y, \\vec z)\\) est galiléen, lié à (π), \\(\\vec z\\) vertical ascendant, \\(\\vec g = -g\\vec z\\). La liaison entre (π) et (S) est ponctuelle avec frottement, de normale \\((O, \\vec z)\\) : \\(\\{\\mathcal T(\\pi \\to S)\\} = \\left\\{\\begin{matrix} \\vec R \\\\ \\vec 0 \\end{matrix}\\right\\}_O\\). \\(R_1\\) est lié à (S), \\(\\psi = (\\vec x, \\vec x_1)\\), \\(\\overrightarrow{OG} = \\ell\\vec z\\). \\((I_O(S)) = \\mathrm{diag}(A, A, C)\\).</p><p class="fine">Données : \\(\\vec\\sigma_O(S/R) = C\\dot\\psi\\,\\vec z\\), \\(\\vec\\delta_O(S/R) = C\\ddot\\psi\\,\\vec z\\), \\(\\vec M_O(\\text{pesanteur} \\to S) = \\vec 0\\), \\(2E_c = C\\dot\\psi^2\\), \\(\\mathcal P(\\pi \\to S/R) = 0\\), \\(\\mathcal P(\\text{pesanteur} \\to S/R) = 0\\).</p><p><b>Q1.</b> En justifiant et en détaillant la méthode, montrer que l\'équation du mouvement est \\(\\ddot\\psi = 0\\). Interpréter.<br><b>Q2.</b> La toupie représente un patineur qui fait une pirouette autour d\'un axe vertical : \\(C\\dot\\psi\\) est constant. Expliquer l\'évolution de la vitesse de rotation selon la position du patineur (bras et jambes proches de l\'axe ou déployés).</p>',
+    items: [
+      Sf('Q1. la méthode', 'Isoler S. Bilan : pesanteur (moment nul en O, G sur l\'axe), action du plan (moment nul en O). Théorème du moment dynamique en O (point fixe) projeté sur \\(\\vec z\\) : \\(C\\ddot\\psi = 0\\). Ou théorème de l\'énergie-puissance : \\(\\frac{d}{dt}\\left(\\frac12C\\dot\\psi^2\\right) = C\\dot\\psi\\ddot\\psi = 0\\).', 8, 'pfd'),
+      Pt(Ch('Q1. \\(\\ddot\\psi = 0\\) signifie que la toupie :', [['u', 'tourne à vitesse angulaire constante (rotation uniforme)'], ['a', 's\'arrête progressivement'], ['p', 'a un angle \\(\\psi\\) constant']], 'u'), 4, 'integ'),
+      Sf('Q2. l\'explication', '\\(C\\dot\\psi\\) constant (moment cinétique conservé) : bras et jambes repliés près de l\'axe, \\(C = \\int r^2dm\\) diminue, donc \\(\\dot\\psi\\) augmente ; déployés, \\(C\\) augmente et la rotation ralentit.', 4, 'integ'),
+      Pt(Ch('Q2. Quand le patineur ramène les bras contre lui :', [['up', 'il tourne plus vite, car son moment d\'inertie diminue'], ['dn', 'il tourne moins vite, car il perd de l\'énergie'], ['eq', 'sa vitesse ne change pas']], 'up'), 4, 'integ')],
+    corr: '<p>Q1 (corrigé de M. Loison). On isole la toupie. Actions extérieures : pesanteur et action du plan, toutes deux de moment nul en O. O est fixe : \\(\\vec\\delta_O = \\left(\\frac{d\\vec\\sigma_O}{dt}\\right)_R = C\\ddot\\psi\\,\\vec z\\). Théorème du moment dynamique en O sur \\(\\vec z\\) : \\(C\\ddot\\psi = 0\\), donc \\(\\ddot\\psi = 0\\) : rotation uniforme, \\(\\dot\\psi\\) constant (pas de frottement qui freine autour de \\(\\vec z\\) dans ce modèle).</p><p>Q2. \\(C\\dot\\psi\\) est une intégrale première (conservation du moment cinétique sur l\'axe). \\(C = \\int_S (x^2 + y^2)dm\\) : plus la masse est près de l\'axe, plus \\(C\\) est petit et plus \\(\\dot\\psi\\) est grand.</p>' }] }]
+}];
+
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function vBlanc() {
+  const E = ls.get(EK, null);
+  if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
+  if (EXAM) return renderExam();
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 1 h 30 · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">Un problème en trois parties, comme les CC de M. Loison : cinématique (5 pts), torseurs cinétique et dynamique (7 pts), énergie et équation du mouvement (8 pts). Expressions littérales dans les cases.</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (1 h 30)</button>${weakButton()}<span class="fine">Au CC, aucun document : garde l'onglet Cours fermé.</span></div></section>
+    ${annCard()}
+    <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+}
+function renderExam() {
+  if (EXAM.ann) return annRender();   // vrai CC retapé (core.js)
+  EXAM.exs = examExos(EXAM.seed);
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : ''}Sujet blanc de mécanique</p><h1>CC · 1 h 30</h1></div>`
+    + EXAM.exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3><div class="q">${p.q}</div>${p.fig || ''}<div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}${p.items.filter(it => it.type === 'expr').map(it => `<p>Formule attendue : \\(${it.sol}\\)</p>`).join('')}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+    + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
+      : `<section class="card">${HELP}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
+  mathIn(app);
+  $$('input[data-expr]', app).forEach(preview);
+  if (EXAM.done && EXAM.fb) Object.entries(EXAM.fb).forEach(([id, h]) => { const fb = $(`.it[data-id="${id}"] .fb`, app); if (fb) fb.innerHTML = h; });
+  if (EXAM.done) hideCorr();   // corrigés des parties ratées masqués
+  startTick();
+}
+const saveExam = () => { const { exs, ...rest } = EXAM; ls.set(EK, rest); };
+function submitExam(auto) {
+  if (EXAM && EXAM.ann) return annSubmit(auto);
+  if (!EXAM || EXAM.done) return;
+  if (!auto && !confirm('Rendre la copie ?')) return;
+  stopTick();
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  for (const ex of exs) {
+    const its = [].concat(...ex.parts.map(p => p.items)); let got = 0;
+    for (const it of its) { const r = check(it, EXAM.ans[it.id] || ''); fb[it.id] = fbHTML(r); got += tally(it, r.st === 'ok' ? 1 : 0); }
+    note += ex.pts * got / its.length;
+  }
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), ...examRecord() }); ls.set(HK, H);
+  EXAM.closed = true; saveExam();   // gardé « rendu » : les autres appareils le retirent
+  if (auto) toast('Temps écoulé : copie rendue.');
+  renderExam(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+let saveT = 0;
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
+  const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
+  const fd = e.target.closest('[data-fd]'); if (fd) { FREE.d = +fd.dataset.fd; vExos(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'check') checkCur();
+  else if (act === 'next') nextPath();
+  else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
+  else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false }; saveExam(); renderExam(); }
+  else if (act === 'submit') submitExam(false);
+  else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input')) return;
+  const id = t.dataset.id || t.name; if (!id) return;
+  if (t.dataset.expr) preview(t);
+  if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }
+  else if (CUR && !CUR.done && VIEW !== 'blanc') { CUR.ans[id] = t.value; clearTimeout(saveT); saveT = setTimeout(saveCur, 400); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
+
+window.__MEC3 = { GEN, build, check, parseF, evF, texF, parseNum, SK, VD, FICHES, ANN, LEARN };   // tests
+E.start();
+})();
+</script>
+</body>
+</html>

@@ -247,13 +247,10 @@
     const el = document.getElementById('planBanner'); if (!el) return;
     const c = cache(), p = prefs();
     const ev = c && c.evs && c.url === p.url ? evalsOf(c.evs, p) : [];
-    const soon = c && c.url === p.url ? upcomingChanges(c).filter(x => x.s < Date.now() + 8 * 864e5) : [];
-    const alert = soon.length ? `<p class="pl-alert"><b>⚠ ${soon.length} changement${soon.length > 1 ? 's' : ''} dans ton emploi du temps</b> d'ici une semaine (${soon.slice(0, 2).map(x => esc(x.t.replace(/-S1|\s*GR\s*A/g, '')) + ' le ' + esc(dayLong(x.s))).join(', ')}${soon.length > 2 ? '…' : ''}). <button type="button" class="linkbtn" data-ht="plan">Voir</button></p>` : '';
-    if (!ev.length && !alert) { el.hidden = true; el.innerHTML = ''; return; }
+    if (!ev.length) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    if (!ev.length) { el.innerHTML = alert; return; }
     const e = ev[0], sj = subjOf(e), n = daysUntil(e.s);
-    el.innerHTML = alert + `<div><p class="eyebrow" style="margin-bottom:6px">Prochaine évaluation</p><b>${esc(kindOf(e))}${sj ? ' · ' + esc(SUBJ[sj]) : /QCM/i.test(e.t) ? ' · Maths' : ''}</b> <span>${esc(relDay(n))}, ${esc(dayLong(e.s))} à ${esc(hm(e.s))}</span></div>
+    el.innerHTML = `<div><p class="eyebrow" style="margin-bottom:6px">Prochaine évaluation</p><b>${esc(kindOf(e))}${sj ? ' · ' + esc(SUBJ[sj]) : /QCM/i.test(e.t) ? ' · Maths' : ''}</b> <span>${esc(relDay(n))}, ${esc(dayLong(e.s))} à ${esc(hm(e.s))}</span></div>
       <span class="sp"></span>${linkOf(e) ? `<a class="btn btn-primary" href="${linkOf(e)}">Réviser</a>` : ''}<button type="button" class="btn" data-ht="plan">Tout le planning</button>`;
   }
 

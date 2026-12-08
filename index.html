@@ -565,7 +565,6 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
         <p class="fine"><button type="button" class="linkbtn" data-acc="skip">Plus tard</button> : tu restes connecté, mais l'ancien mot de passe reste valable.</p>`;
     } else if (u) {
       box.innerHTML = `<div class="acc-row"><div><p class="eyebrow" style="margin-bottom:8px">Mon compte</p><h2>Connecté : ${esc(p ? p.pseudo : '…')}</h2></div><span class="sp"></span><span class="sync ${A.status}">${SYNC_TXT[A.status] || ''}</span></div>
-        <p class="sub">Ta progression d'élec (parcours, sujets blancs, stats) et tes contrôles et épreuves de maths sont enregistrés sur ton compte. Connecte-toi avec le même e-mail sur ta tablette ou ton téléphone pour tout retrouver.</p>
         ${A.status === 'notable' ? '<p class="acc-msg err">La base de données n\'a pas encore la table de synchronisation : il faut relancer <b>supabase.sql</b> dans Supabase (SQL Editor). En attendant, la progression reste sur cet appareil.</p>' : ''}
         <div class="acc-row"><span class="fine">${esc(u.email || '')}</span><span class="sp"></span><button type="button" class="btn" data-acc="sync">Synchroniser maintenant</button><button type="button" class="btn" data-acc="out">Me déconnecter</button></div>`;
     } else {

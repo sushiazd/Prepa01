@@ -11,7 +11,7 @@
 <script defer src="../account.js"></script>
 <script defer src="../gemini.js?v=2026120301"></script>
 <script src="../maths/elo.js?v=2026102801"></script>
-<script src="../subjects.js?v=2026120203"></script>
+<script src="../subjects.js?v=2026120801"></script>
 <style>
 :root{
   color-scheme:light;
@@ -317,7 +317,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
   function subjectsHTML(members) {
     const R = SITE.subjects;
     if (!Array.isArray(R)) return `<section class="card"><h2>Autres matières</h2><p class="sub">La base n'envoie pas encore la progression des autres matières : relance <b>supabase.sql</b> dans Supabase (SQL Editor), puis recharge cette page.</p></section>`;
-    const subs = SiteSubjects.list.filter(s => s.id !== 'maths'), by = {};
+    const subs = SiteSubjects.list.filter(s => s.id !== 'maths' && s.page), by = {};
     R.forEach(r => { by[r.user_id + '|' + r.key] = r; });
     const get = (m, s, k) => by[m.id + '|' + s.id + '.' + k + '.v1'];
     const nf = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
@@ -434,7 +434,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     });
 
     // autres matières
-    const subs = (window.SiteSubjects ? SiteSubjects.list : []).filter(z => z.id !== 'maths');
+    const subs = (window.SiteSubjects ? SiteSubjects.list : []).filter(z => z.id !== 'maths' && z.page);
     const subj = subs.map(z => {
       const p = (SITE.subjects || []).find(r => r.user_id === m.id && r.key === z.id + '.path.v1'), h = (SITE.subjects || []).find(r => r.user_id === m.id && r.key === z.id + '.hist.v1');
       if (!p && !(h && h.n)) return '';

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maths S3 · Algèbre linéaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="../subjects.js?v=2026120801"></script>
+<script src="../core.js?v=2026120702"></script>
+<script defer src="../account.js" data-lazy></script>
+<script defer src="../gemini.js?v=2026120301"></script>
+<link rel="stylesheet" href="../core.css?v=2026120702">
+<style>
+:root{
+  --accent:var(--phys); --accent-soft:var(--phys-soft);
+  --phys:#0f766e; --phys-soft:#e3f4f1;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --phys:#2dd4bf; --phys-soft:#12302c;
+  }
+}
+:root[data-theme="dark"]{
+  --phys:#2dd4bf; --phys-soft:#12302c;
+}
+code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1px 5px;border-radius:5px;border:1px solid var(--rule)}
+.katex{font-size:1.05em}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--phys);color:#fff;display:grid;place-items:center;font:italic 700 17px/1 var(--serif)}
+.lede{font:italic 18px/1.5 var(--serif);color:var(--ink-2);margin-top:10px;max-width:720px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);padding:24px;min-width:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.part{background:var(--warn-soft);color:var(--warn)}
+.bar.mid>i{background:var(--warn)} .bar.low>i{background:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14.5px;font-weight:600}
+.count span{color:var(--ink-2)}
+/* exercices */
+.ex .q{font:17px/1.6 var(--serif);margin-top:8px}
+.ex .q p+p{margin-top:8px}
+.it{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:4px 12px;align-items:center}
+.it-lab{text-align:right;font:16px/1.3 var(--serif);overflow-wrap:anywhere}
+.it-lab.w{font:15px/1.4 var(--sans);text-align:left}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.it.full .fb,.it.full .pv,.it.full .vh{grid-column:1}
+.it-in input[type=text]{flex:1;min-width:0;width:100%;max-width:340px;font:15px/1.3 var(--mono);font-variant-ligatures:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-strong);border-radius:9px;padding:9px 12px;min-height:42px}
+.it.ex-expr .it-in input[type=text]{max-width:none}
+.unit{font:15px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pv,.vh{grid-column:2;min-width:0;overflow-x:auto;overflow-y:hidden}
+.pv{padding:3px 0}
+.pv{font-size:15px;color:var(--ink-2);min-height:0}
+.pv:empty{display:none}
+.vh{font-size:12.5px;color:var(--muted)}
+.fb{grid-column:2;font-size:14px;color:var(--ink-2);min-width:0;overflow-x:auto;overflow-y:hidden}
+.fb:empty{display:none}
+.ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--rule-strong);background:var(--sheet);cursor:pointer;font-size:14.5px}
+.ch:has(input:checked){border-color:var(--pen);background:var(--pen-soft)}
+.expl{margin-top:8px;padding:14px 18px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule);font:16px/1.6 var(--serif);overflow-x:auto}
+.expl p+p,.expl ul{margin-top:8px}
+.expl ul{padding-left:20px}
+.lvl i{width:8px;height:8px;border-radius:50%;background:var(--rule-strong)} .lvl i.on{background:var(--phys)}
+.res{border-color:color-mix(in srgb,var(--pen) 40%,transparent)}
+/* cours */
+.fiche{background:var(--sheet);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.fiche>summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 22px;cursor:pointer;list-style:none;font:600 18px/1.3 var(--serif)}
+.fiche>summary::-webkit-details-marker{display:none}
+.fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
+.fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
+.fiche .body ul,.fiche .body ol{padding-left:22px}
+table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
+table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
+@media (max-width:760px){
+  .card{padding:18px}
+  .it{grid-template-columns:1fr}
+  .it-lab{text-align:left}
+  .fb,.pv,.vh{grid-column:1}
+  .psk{grid-template-columns:24px minmax(0,1fr) auto} .psk .bar{display:none}
+  .fiche .body{padding:4px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">M</span><div><strong>Maths S3 : algèbre linéaire</strong><small>L2 · examen de Maths 3</small></div></a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <button type="button" class="tab" data-tab="home">Accueil</button>
+    <button type="button" class="tab" data-tab="path">Parcours</button>
+    <button type="button" class="tab" data-tab="cours">Cours</button>
+    <button type="button" class="tab" data-tab="exos">Exos</button>
+    <button type="button" class="tab" data-tab="blanc">Sujet blanc</button>
+  </nav>
+  <span class="clock" id="clock" hidden></span>
+  <button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+// Moteur commun (core.js) : parcours, maîtrise, onglets, chrono et synchronisation du sujet blanc
+const E = SiteCore({ get ANN() { return ANN; }, id: 'm3', get LEARN() { return LEARN; }, get lesson() { return { itemHTML, check: check, valOf, fbHTML }; }, typeset: el => mathIn(el), get DUR() { return DUR; },
+  get CH() { return CH; }, get SK() { return SK; }, get GEN() { return GEN; },
+  get CUR() { return CUR; }, set CUR(v) { CUR = v; }, get EXAM() { return EXAM; }, set EXAM(v) { EXAM = v; }, get VIEW() { return VIEW; }, set VIEW(v) { VIEW = v; },
+  views: { home: () => vHome(), cours: () => vCours(), exos: () => vExos(), blanc: () => vBlanc() },
+  renderEx: () => renderEx(), renderExam: () => renderExam(), submitExam: auto => submitExam(auto),
+  exam: () => examExos(EXAM.seed, EXAM.plan),
+  examItems: () => [].concat(...examExos(EXAM.seed, EXAM.plan).map(x => [].concat(...x.parts.map(q => q.items)))), check: (it, raw) => check(it, raw), valOf: (r, id) => valOf(r, id), fbHTML: r => fbHTML(r) });
+const { $, $$, app, esc, ls, toast, rng, G, newSeed, PILL, PK, HK, EK, VAL, MMAX, skById, pst, skS, isVal, levelOf, frontier, pickNext, build,
+  startEx, saveCur, finish, setTab, renderPathTop, renderMap, nextPath, vPath, startTick, stopTick, tally, examRecord, examPlan, annCard, annExos, annRender, annSubmit, weakButton, hideCorr, copyTag } = E;
+function tx(s, disp) { if (window.katex) { try { return katex.renderToString(s, { throwOnError: false, displayMode: !!disp }); } catch (e) { /* repli */ } } return '<code>' + esc(s) + '</code>'; }
+function mathIn(el) { if (el && window.renderMathInElement) renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); }
+
+/* ---------- nombres et unités ---------- */
+function nfmt(x, s = 3, tex = false) {
+  if (!isFinite(x)) return '?';
+  if (Math.abs(x) < 1e-12) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  if (e >= 6 || e <= -3) {
+    let m = +(x / Math.pow(10, e)).toPrecision(s), ee = e; if (Math.abs(m) >= 10) { m /= 10; ee++; }
+    const ms = String(+m.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+    return tex ? `${ms} \\times 10^{${ee}}` : `${ms} × 10^${ee}`;
+  }
+  return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
+}
+const tN = (x, s = 3) => nfmt(x, s, true);
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
+const UN = {
+  'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
+  's': { s: 1, ms: 1e-3, 'µs': 1e-6, 'μs': 1e-6, us: 1e-6, min: 60, mn: 60, h: 3600, j: 86400, jour: 86400, jours: 86400 },
+  'm/s': { 'm/s': 1, 'm.s-1': 1, 'ms-1': 1, 'km/h': 1 / 3.6, 'km.h-1': 1 / 3.6, 'km/s': 1e3, 'km.s-1': 1e3, 'cm/s': .01, 'µm/s': 1e-6, 'μm/s': 1e-6, 'um/s': 1e-6 },
+  'm/s²': { 'm/s2': 1, 'm.s-2': 1, 'ms-2': 1 },
+  'N': { N: 1, kN: 1e3, mN: 1e-3 },
+  'J': { J: 1, kJ: 1e3, mJ: 1e-3, MJ: 1e6, GJ: 1e9 },
+  'W': { W: 1, kW: 1e3 },
+  'rad/s': { 'rad/s': 1, 'rad.s-1': 1, 's-1': 1, '/s': 1, '1/s': 1 },
+  's⁻¹': { 's-1': 1, '/s': 1, '1/s': 1, 'rad/s': 1 },
+  'kg': { kg: 1, g: 1e-3, mg: 1e-6, t: 1e3 },
+  '°': { '°': 1, deg: 1, 'degrés': 1, degres: 1 },
+  'kg·m²/s': { 'kg.m2/s': 1, 'kg.m2.s-1': 1, 'J.s': 1, Js: 1, 'kgm2/s': 1 },
+  'N·m': { 'N.m': 1, Nm: 1, 'm.N': 1 },
+  'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
+  '': {}
+};
+function parseNum(raw, unit) {
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  if (!s) return { err: '' };
+  const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
+  if (m) {
+    const v = parseFloat(m[1]) * Math.pow(10, +(m[2] || m[3] || 0));
+    const u = m[4].replace(/\s+/g, '').replace(/[·*]/g, '.').replace(/⁻¹/g, '-1').replace(/⁻²/g, '-2').replace(/²/g, '2').replace(/\^/g, '');
+    if (!u) return { v };
+    if (unit) {
+      const f = (UN[unit] || {})[u];
+      if (f === undefined) return { err: 'unité attendue : ' + unit };
+      return { v: v * f };
+    }
+  }
+  if (!unit) {
+    for (const std of [false, true]) {
+      const P = parseF(raw, [], std);
+      if (P.err === undefined) { const v = evF(P.ast, {}); if (isFinite(v)) return { v }; }
+    }
+  }
+  return { err: unit ? 'écris un nombre (ex : 2,5 ou 4,2e-3), éventuellement suivi de l\'unité' : 'écris un nombre ou un calcul (ex : 2,5, 6!, 1/3!)' };
+}
+
+/* ---------- formules littérales ---------- */
+// nom : [TeX, min, max (tirage pour la vérification), autres écritures acceptées]
+const VD = { x: ['x', .3, .9], m: ['m', -2.7, 2.9], k: ['k', -1.7, 2.9], l: ['\lambda', -2.7, 2.9, ['λ', 'lambda']], a: ['a', -3, 3], b: ['b', -3, 3], c: ['c', -3, 3], t: ['t', -2, 2] };
+const FUNCS = { arctan: Math.atan, atan: Math.atan, sqrt: Math.sqrt, '√': Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, ln: Math.log };
+const FTEX = { arctan: '\\arctan', atan: '\\arctan', sin: '\\sin', cos: '\\cos', tan: '\\tan', ln: '\\ln' };
+function factVal(x) { if (!isFinite(x) || x < 0 || x > 170 || Math.abs(x - Math.round(x)) > 1e-9) return NaN; let p = 1; for (let i = 2, n = Math.round(x); i <= n; i++) p *= i; return p; }
+function parseF(src, vars, std) {
+  let s = String(src);
+  if (s.includes('=')) s = s.split('=').pop();
+  s = s.replace(/\\(left|right)/g, '').replace(/\\[,;:! ]/g, '').replace(/[−–—]/g, '-').replace(/[×·∙⋅]/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/\\(cdot|times)/g, '*');
+  s = s.replace(/\\[dt]?frac\s*(\\[A-Za-z]+|[0-9A-Za-z])\s*(\\[A-Za-z]+|[0-9A-Za-z])/g, '($1)/($2)');
+  for (let k = 0; k < 6 && /[{}]/.test(s); k++) s = s.replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/_\{([^{}]*)\}/g, '$1').replace(/\^\{([^{}]*)\}/g, '^($1)');
+  s = s.replace(/\\/g, '')
+    .replace(/[{\[]/g, '(').replace(/[}\]]/g, ')').replace(/_/g, '').replace(/\s+/g, '');
+  if (!s) return { err: '' };
+  const cands = [];
+  vars.forEach(v => { cands.push([v, 'var', v]); (VD[v][3] || []).forEach(a => cands.push([a, 'var', v])); });
+  Object.keys(FUNCS).forEach(f => cands.push([f, 'fn', f === '√' ? 'sqrt' : f]));
+  cands.push(['pi', 'pi'], ['π', 'pi']); if (!vars.includes('e')) cands.push(['e', 'ec']);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++; const t = s.slice(i, j); if (t === '.' || (t.match(/\./g) || []).length > 1) return { err: 'nombre mal écrit : ' + t }; toks.push({ t: 'num', v: parseFloat(t), s: t }); i = j; continue; }
+    if ('+-*/^()!'.includes(ch)) { toks.push({ t: ch }); i++; continue; }
+    const c = cands.find(c => c[1] === 'fn' || c[1] === 'pi' ? s.slice(i, i + c[0].length).toLowerCase() === c[0] : s.startsWith(c[0], i));
+    if (!c) return { err: 'lettre inconnue : « ' + ch + ' »' };
+    toks.push(c[1] === 'var' ? { t: 'var', n: c[2] } : c[1] === 'fn' ? { t: 'fn', f: c[2] } : { t: c[1] });
+    i += c[0].length;
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  const start = k => k && (k.t === 'num' || k.t === 'var' || k.t === '(' || k.t === 'fn' || k.t === 'pi' || k.t === 'ec');
+  function expr() { let a = term(); while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: term() }; } return a; }
+  function term() {
+    let a = jux();
+    for (;;) {
+      if (peek() && (peek().t === '*' || peek().t === '/')) { const op = toks[p++].t; a = { t: 'bin', op, a, b: jux() }; }
+      else if (std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() };
+      else return a;
+    }
+  }
+  function jux() { let a = unary(); while (!std && start(peek())) a = { t: 'bin', op: 'j', a, b: power() }; return a; }
+  function unary() { const k = peek(); if (k && k.t === '-') { p++; return { t: 'neg', a: unary() }; } if (k && k.t === '+') { p++; return unary(); } return power(); }
+  function power() { let a = post(); if (peek() && peek().t === '^') { p++; a = { t: 'bin', op: '^', a, b: unary() }; } return a; }
+  function post() { let a = atom(); while (peek() && peek().t === '!') { p++; a = { t: 'fact', a }; } return a; }
+  function atom() {
+    const k = toks[p++]; if (!k) throw 'formule incomplète';
+    if (k.t === 'num') return { t: 'num', v: k.v, s: k.s };
+    if (k.t === 'var') return { t: 'var', n: k.n };
+    if (k.t === 'pi') return { t: 'pi' }; if (k.t === 'ec') return { t: 'ec' };
+    if (k.t === 'fn') { let e = null; if (peek() && peek().t === '^') { p++; e = atom(); } let a; if (peek() && peek().t === '(') { p++; a = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; } else a = std ? power() : jux(); const f = { t: 'fn', f: k.f, a }; return e ? { t: 'bin', op: '^', a: f, b: e } : f; }
+    if (k.t === '(') { const e = expr(); if (!peek() || peek().t !== ')') throw 'parenthèse non fermée'; p++; return e; }
+    throw 'symbole « ' + k.t + ' » mal placé';
+  }
+  try { const ast = expr(); if (p < toks.length) throw 'symbole « ' + toks[p].t + ' » mal placé'; return { ast }; }
+  catch (e) { return { err: String(e) }; }
+}
+function evF(n, v) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return v[n.n];
+    case 'pi': return Math.PI; case 'ec': return Math.E;
+    case 'neg': return -evF(n.a, v);
+    case 'fact': return factVal(evF(n.a, v));
+    case 'fn': return FUNCS[n.f](evF(n.a, v));
+    default: { const a = evF(n.a, v), b = evF(n.b, v); return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '/' ? a / b : n.op === '^' ? Math.pow(a, b) : a * b; }
+  }
+}
+function texF(n) {
+  const isSum = x => x.t === 'neg' || (x.t === 'bin' && (x.op === '+' || x.op === '-'));
+  const wrap = x => isSum(x) ? '\\left(' + texF(x) + '\\right)' : texF(x);
+  switch (n.t) {
+    case 'num': return n.s.replace('.', '{,}');
+    case 'var': return VD[n.n][0];
+    case 'pi': return '\\pi'; case 'ec': return 'e';
+    case 'neg': return '-' + wrap(n.a);
+    case 'fact': return (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' || n.a.t === 'fact' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '!';
+    case 'fn': return n.f === 'sqrt' ? '\\sqrt{' + texF(n.a) + '}' : n.f === 'exp' ? 'e^{' + texF(n.a) + '}' : FTEX[n.f] + '\\left(' + texF(n.a) + '\\right)';
+    default:
+      if (n.op === '/') return '\\dfrac{' + texF(n.a) + '}{' + texF(n.b) + '}';
+      if (n.op === '+') return texF(n.a) + ' + ' + texF(n.b);
+      if (n.op === '-') return texF(n.a) + ' - ' + wrap(n.b);
+      if (n.op === '^') return '{' + (n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'fn' ? '\\left(' + texF(n.a) + '\\right)' : texF(n.a)) + '}^{' + texF(n.b) + '}';
+      { const A = n.a.t === 'neg' ? texF(n.a) : wrap(n.a), B = wrap(n.b); return A + (/^[0-9]/.test(B) ? ' \\times ' : '\\,') + B; }
+  }
+}
+function checkExpr1(P, it) {
+  if (P.err !== undefined) return { st: P.err === '' ? 'empty' : 'err', msg: P.err };
+  let ok = true, opp = true;
+  for (let t = 0, gd = 0; t < 8 && gd < 80; t++, gd++) {
+    const v = {}; it.vars.forEach(k => { const d = VD[k]; v[k] = d[4] === 'int' ? Math.round(d[1] + Math.random() * (d[2] - d[1])) : d[1] + Math.random() * (d[2] - d[1]); });
+    const r = it.ref(v), u = evF(P.ast, v);
+    if (!isFinite(r)) { t--; continue; }
+    if (!isFinite(u)) { ok = opp = false; break; }
+    const tol = 1e-6 * Math.max(1, Math.abs(r));
+    if (Math.abs(u - r) > tol) ok = false;
+    if (Math.abs(u + r) > tol || Math.abs(r) < 1e-9) opp = false;
+  }
+  return { st: ok ? 'ok' : opp ? 'sign' : 'bad' };
+}
+function checkExpr(raw, it) {
+  const a = checkExpr1(parseF(raw, it.vars, false), it);
+  if (a.st === 'ok' || a.st === 'empty' || a.st === 'err') return a;
+  const b = checkExpr1(parseF(raw, it.vars, true), it);   // autre lecture de « v0^2/2g »
+  return b.st === 'ok' ? b : a;
+}
+const varsHint = vs => !vs.length ? '' : 'avec ' + vs.map(v => { const al = (VD[v][3] || [])[0]; return '<code>' + esc(v) + '</code>' + (al && al.length === 1 && /[^a-zA-Z]/.test(al) ? ' ou ' + esc(al) : ''); }).join(', ');
+
+/* =====================================================================
+   OUTILS : matrices (calcul en flottants, affichage en fractions exactes)
+   ===================================================================== */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const eye = n => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+const mmul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
+const mvec = (A, v) => A.map(r => { const s = r.reduce((t, x, k) => t + x * v[k], 0); return Math.abs(s) < 1e-12 ? 0 : s; });
+const msub = (A, B) => A.map((r, i) => r.map((x, j) => x - B[i][j]));
+const mround = A => A.map(r => r.map(x => Math.round(x) || 0));
+const cols = vs => vs[0].map((_, i) => vs.map(v => v[i]));          // vecteurs → matrice dont ce sont les colonnes
+const colOf = (A, j) => A.map(r => r[j]);
+function det(A) { const n = A.length; if (n === 1) return A[0][0]; let s = 0; for (let j = 0; j < n; j++) if (A[0][j]) s += (j % 2 ? -1 : 1) * A[0][j] * det(A.slice(1).map(r => r.filter((_, k) => k !== j))); return s; }
+function rref(A) {
+  const M = A.map(r => r.slice()), n = M.length, p = M[0].length, piv = []; let r = 0;
+  for (let c = 0; c < p && r < n; c++) {
+    let k = r; for (let i = r; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[k][c])) k = i;
+    if (Math.abs(M[k][c]) < 1e-9) continue;
+    [M[r], M[k]] = [M[k], M[r]]; const d = M[r][c]; M[r] = M[r].map(x => x / d);
+    for (let i = 0; i < n; i++) if (i !== r && Math.abs(M[i][c]) > 1e-12) { const f = M[i][c]; M[i] = M[i].map((x, j) => x - f * M[r][j]); }
+    piv.push(c); r++;
+  }
+  return { M, piv };
+}
+const rank = A => rref(A).piv.length;
+const intVec = v => { for (let q = 1; q <= 60; q++) if (v.every(x => Math.abs(x * q - Math.round(x * q)) < 1e-9)) { let w = v.map(x => Math.round(x * q)); const g0 = w.reduce((a, x) => gcd(a, x), 0) || 1; w = w.map(x => x / g0 || 0); const f = w.find(x => x); return f < 0 ? w.map(x => -x || 0) : w; } return v; };
+function kernel(A) { const { M, piv } = rref(A), p = A[0].length, free = [...Array(p).keys()].filter(c => !piv.includes(c)); return free.map(f => { const v = Array(p).fill(0); v[f] = 1; piv.forEach((c, i) => { v[c] = -M[i][f]; }); return intVec(v); }); }
+function inv(A) { const n = A.length, { M } = rref(A.map((r, i) => r.concat(eye(n)[i]))); return M.map(r => r.slice(n).map(x => Math.abs(x) < 1e-12 ? 0 : x)); }
+// polynôme caractéristique det(λI − A) (Faddeev-Le Verrier) : c[k] = coefficient de λ^k
+function charP(A) { const n = A.length, c = Array(n + 1).fill(0); c[n] = 1; let M = A.map(r => r.map(() => 0)); for (let k = 1; k <= n; k++) { M = mmul(A, M).map((r, i) => r.map((x, j) => x + (i === j ? c[n - k + 1] : 0))); const AM = mmul(A, M); c[n - k] = -AM.reduce((s, r, i) => s + r[i], 0) / k; } return c.map(x => Math.round(x * 1e6) / 1e6); }
+const pev = (c, x) => c.reduce((s, a, k) => s + a * x ** k, 0);
+// matrice entière de déterminant ±1 (inverse entière) : produit de deux triangulaires unipotentes, lignes permutées
+function unimod(g, n, big = 3) {
+  for (let t = 0; t < 400; t++) {
+    const L = eye(n), U = eye(n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (i > j) L[i][j] = g.int(-1, 1); if (i < j) U[i][j] = g.int(-1, 1); }
+    const P0 = mmul(L, U), Q = g.shuffle([...Array(n).keys()]).map(i => P0[i]), fl = Q.flat();
+    if (fl.filter(x => x).length > n + 1 && Math.max(...fl.map(Math.abs)) <= big) return Q;
+  }
+  return eye(n);
+}
+const conj = (P, T) => mround(mmul(mmul(P, T), inv(P)));   // P T P⁻¹ (entière quand det P = ±1)
+
+/* ---------- affichage ---------- */
+function fr(x) { if (Math.abs(x) < 1e-12) return '0'; for (let q = 1; q <= 120; q++) { const p = Math.round(x * q); if (Math.abs(x * q - p) < 1e-9) return q === 1 ? String(p) : `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{${q}}`; } return nfmt(x, 4, true); }
+function frT(x) { if (Math.abs(x) < 1e-12) return '0'; for (let q = 1; q <= 120; q++) { const p = Math.round(x * q); if (Math.abs(x * q - p) < 1e-9) return q === 1 ? String(p) : `${p}/${q}`; } return String(+x.toPrecision(6)); }
+const mtex = A => `\\begin{pmatrix}${A.map(r => r.map(x => typeof x === 'string' ? x : fr(x)).join(' & ')).join(' \\\\ ')}\\end{pmatrix}`;
+const vtex = v => mtex(v.map(x => [x]));
+const vrow = v => `(${v.map(x => typeof x === 'string' ? x : fr(x)).join(',\\ ')})`;
+const mtyp = A => A.map(r => r.map(frT).join(', ')).join('; ');
+const vtyp = v => '(' + v.map(frT).join(', ') + ')';
+// polynôme : c[k] coefficient de v^k
+function ptex(c, v = 'm') {
+  const t = [];
+  for (let k = c.length - 1; k >= 0; k--) { const a = c[k]; if (Math.abs(a) < 1e-12) continue; const mono = k === 0 ? '' : k === 1 ? v : `${v}^{${k}}`, A = Math.abs(a); t.push((a < 0 ? '- ' : '+ ') + (k && A === 1 ? '' : fr(A)) + mono); }
+  return t.length ? t.join(' ').replace(/^\+ /, '').replace(/^- /, '-') : '0';
+}
+const lin = (c0, c1, v = 'm') => ptex([c0, c1], v);       // c0 + c1·v
+const sgnTerm = (c, s) => c === 0 ? '' : (c < 0 ? ' - ' : ' + ') + (Math.abs(c) === 1 && s ? '' : Math.abs(c)) + s;
+// système linéaire affiché : lignes de coefficients (nombres ou TeX), seconds membres
+function systex(A, b, vars = ['x', 'y', 'z', 't']) {
+  return `\\left\\{\\begin{array}{${'r'.repeat(A[0].length + 1)}}${A.map((r, i) => r.map((a, j) => {
+    const s = typeof a === 'string' ? a : null;
+    if (s) return `${j ? '+' : ''}(${s})${vars[j]} &`;
+    if (!a) return '&';
+    const first = !r.slice(0, j).some(x => typeof x === 'string' || x);
+    return `${a < 0 ? '-' : first ? '' : '+'}${Math.abs(a) === 1 ? '' : Math.abs(a)}${vars[j]} &`;
+  }).join(' ') + ` = ${typeof b[i] === 'string' ? b[i] : fr(b[i])}`).join(' \\\\ ')}\\end{array}\\right.`;
+}
+
+/* ---------- lecture des réponses : vecteurs et matrices ---------- */
+function splitTop(s, seps) { const out = []; let dp = 0, cur = ''; for (const ch of s) { if ('([{'.includes(ch)) dp++; if (')]}'.includes(ch)) dp--; if (!dp && seps.includes(ch)) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out.map(x => x.trim()); }
+function unwrap(s) {
+  s = s.trim();
+  while (/^[(\[]/.test(s) && /[)\]]$/.test(s)) { let dp = 0, ok = true; for (let i = 0; i < s.length; i++) { if ('(['.includes(s[i])) dp++; if (')]'.includes(s[i])) dp--; if (dp === 0 && i < s.length - 1) { ok = false; break; } } if (!ok) break; s = s.slice(1, -1).trim(); }
+  return s;
+}
+const numOf = s => { if (!String(s).trim()) return NaN; const P = parseF(s, [], false); return P.err !== undefined ? NaN : evF(P.ast, {}); };
+function readVec(raw) {
+  const s = unwrap(String(raw).replace(/[−–]/g, '-')); if (!s) return { err: '' };
+  const v = splitTop(s, ',;').map(numOf);
+  return v.some(x => !isFinite(x)) ? { err: 'coordonnées séparées par des virgules, ex. (1, -2, 1/2)' } : { v };
+}
+function readMat(raw, n, p) {
+  let s = String(raw).replace(/[−–]/g, '-').trim(); if (!s) return { err: '' };
+  s = unwrap(s);
+  let rows = splitTop(s, ';\n').filter(r => r.trim()).map(r => splitTop(unwrap(r), ',').map(numOf));
+  if (rows.length === 1 && rows[0].length === n * p && n > 1) rows = Array.from({ length: n }, (_, i) => rows[0].slice(i * p, i * p + p));
+  if (rows.some(r => r.some(x => !isFinite(x)))) return { err: 'un coefficient est illisible (ex. 1, 2; 0, e^2)' };
+  if (rows.length !== n || rows.some(r => r.length !== p)) return { err: `il faut ${n} ligne${n > 1 ? 's' : ''} de ${p} coefficient${p > 1 ? 's' : ''}, lignes séparées par « ; »` };
+  return { m: rows };
+}
+const near = (a, b) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b));
+const CHECKX = {
+  vec: (it, raw) => { const r = readVec(raw); if (r.err !== undefined) return { st: r.err ? 'err' : 'empty', msg: r.err }; if (r.v.length !== it.val.length) return { st: 'bad', msg: `il faut ${it.val.length} coordonnées.` }; return { st: r.v.every((x, i) => near(x, it.val[i])) ? 'ok' : 'bad' }; },
+  // vecteur non nul, défini à un facteur près (générateur d'une droite : noyau, vecteur propre)
+  line: (it, raw) => {
+    const r = readVec(raw); if (r.err !== undefined) return { st: r.err ? 'err' : 'empty', msg: r.err };
+    if (r.v.length !== it.val.length) return { st: 'bad', msg: `il faut ${it.val.length} coordonnées.` };
+    if (r.v.every(x => Math.abs(x) < 1e-12)) return { st: 'bad', msg: 'le vecteur nul ne convient pas : il en faut un non nul.' };
+    let i = 0; it.val.forEach((x, j) => { if (Math.abs(x) > Math.abs(it.val[i])) i = j; });
+    const k = r.v[i] / it.val[i];
+    return { st: Math.abs(k) > 1e-12 && r.v.every((x, j) => near(x, k * it.val[j])) ? 'ok' : 'bad' };
+  },
+  // une solution quelconque de M·u = rhs (it.nz : non nulle)
+  sol: (it, raw) => {
+    const r = readVec(raw); if (r.err !== undefined) return { st: r.err ? 'err' : 'empty', msg: r.err };
+    if (r.v.length !== it.M[0].length) return { st: 'bad', msg: `il faut ${it.M[0].length} coordonnées.` };
+    if (it.nz && r.v.every(x => Math.abs(x) < 1e-12)) return { st: 'bad', msg: 'il faut un vecteur non nul.' };
+    return { st: mvec(it.M, r.v).every((x, i) => near(x, it.rhs[i])) ? 'ok' : 'bad' };
+  },
+  mat: (it, raw) => { const r = readMat(raw, it.val.length, it.val[0].length); if (r.err !== undefined) return { st: r.err ? 'err' : 'empty', msg: r.err }; return { st: r.m.every((row, i) => row.every((x, j) => near(x, it.val[i][j]))) ? 'ok' : 'bad' }; },
+  // liste avec répétitions, ordre indifférent (valeurs propres comptées avec leur multiplicité)
+  mset: (it, raw) => {
+    const s = unwrap(String(raw).replace(/[−–]/g, '-')); if (!s) return { st: 'empty' };
+    const v = splitTop(s, ',;').map(numOf); if (v.some(x => !isFinite(x))) return { st: 'err', msg: 'valeurs séparées par des virgules, ex. 2, 2, -1' };
+    const a = v.slice().sort((x, y) => x - y), b = it.val.slice().sort((x, y) => x - y);
+    if (a.length !== b.length) { const sa = [...new Set(a.map(x => +x.toFixed(9)))], sb = [...new Set(b.map(x => +x.toFixed(9)))]; return { st: 'bad', msg: sa.length === sb.length && sa.every((x, i) => near(x, sb[i])) ? 'les bonnes valeurs, mais répète chacune autant de fois que sa multiplicité.' : `il faut ${b.length} valeurs (avec répétitions).` }; }
+    return { st: a.every((x, i) => near(x, b[i])) ? 'ok' : 'bad' };
+  },
+  // polynôme caractéristique : det(A − λI) ou det(λI − A), les deux conventions acceptées
+  polc: (it, raw) => { const r = checkExpr(raw, it); return r.st === 'sign' ? { st: 'ok' } : r; }
+};
+const PH = { vec: 'ex. (1, -2, 1/2)', line: 'ex. (1, 0, -1)', sol: 'ex. (1, 0, -1)', mat: 'ex. 1, 2; 3, 4', mset: 'ex. 2, 2, -1', polc: 'ex. l^2 - 3l + 2' };
+
+/* =====================================================================
+   GÉNÉRATEURS D'EXERCICES
+   ===================================================================== */
+const K = (lab, val, sol, typed) => ({ type: 'expr', lab, vars: [], ref: () => val, sol, typed });
+const Ex = (lab, vars, ref, sol) => ({ type: 'expr', lab, vars, ref, sol });
+const Nn = (lab, val, unit, o) => Object.assign({ type: 'num', lab, val, unit: unit || '', tol: 1e-9 }, o || {});
+const Ch = (lab, opts, ans) => ({ type: 'choice', lab, opts: opts.map(([v, t]) => ({ v, t })), ans });
+const Vc = (lab, val, sol) => ({ type: 'vec', lab, val, sol: sol || vrow(val) });
+const Ln = (lab, val, sol) => ({ type: 'line', lab, val, sol: sol || vrow(val) });
+const So = (lab, M, rhs, sol, nz) => ({ type: 'sol', lab, M, rhs, sol, nz });
+const Mt = (lab, val, sol) => ({ type: 'mat', lab, val, sol: sol || mtex(val) });
+const Ms = (lab, val) => ({ type: 'mset', lab, val, sol: val.map(fr).join(',\\ ') });
+const Pc = (lab, c) => ({ type: 'polc', lab, vars: ['l'], ref: v => pev(c, v.l), sol: ptex(c, '\\lambda') });
+const YN = [['o', 'oui'], ['n', 'non']];
+const GEN = {};
+const nz = (g, a = -3, b = 3) => { let x; do x = g.int(a, b); while (!x); return x; };
+const rv = (g, n, a = -3, b = 3) => { let v; do v = Array.from({ length: n }, () => g.int(a, b)); while (v.every(x => !x)); return v; };
+const E_ = n => `e_${n}`;
+const aI = l => l === 0 ? 'A' : `A ${l < 0 ? '+' : '-'} ${Math.abs(l) === 1 ? '' : Math.abs(l)}I`;   // A - λI bien écrit
+const basisTex = n => `(${[...Array(n).keys()].map(i => E_(i + 1)).join(', ')})`;
+
+/* ---------- 1. familles libres, bases ---------- */
+GEN.famille = (d, g) => {
+  if (d === 0) {
+    const u = rv(g, 2); let v = g.int(0, 9) < 3 ? (k => [-k * u[1], k * u[0]])(nz(g, -2, 2)) : g.int(0, 9) < 2 ? u.map(x => 2 * x) : rv(g, 2);
+    const D = det(cols([u, v])), dot = u[0] * v[0] + u[1] * v[1];
+    return { title: 'Base du plan, orthogonalité', q: `<p>Dans le plan de base orthonormée \\(\\mathcal B = (e_1, e_2)\\), on pose \\(u_1 = ${vrow(u)}\\) et \\(u_2 = ${vrow(v)}\\).</p>`,
+      items: [K('\\det_{\\mathcal B}(u_1, u_2)', D, fr(D)), Ch('\\((u_1, u_2)\\) est une base du plan ?', YN, D ? 'o' : 'n'), Ch('\\(u_1\\) et \\(u_2\\) sont orthogonaux ?', YN, dot ? 'n' : 'o')],
+      corr: `<p>\\(\\det(u_1, u_2) = ${fr(u[0])}\\times${fr(v[1])} - ${fr(u[1])}\\times${fr(v[0])} = ${D}\\). ${D ? 'Non nul : la famille est libre, et deux vecteurs libres en dimension 2 forment une base.' : 'Nul : les vecteurs sont colinéaires, ce n\'est pas une base.'}</p><p>Produit scalaire : \\(u_1\\cdot u_2 = ${dot}\\), ${dot ? 'non nul, donc pas orthogonaux' : 'nul, donc orthogonaux'}.</p>` };
+  }
+  const n = d === 1 ? 3 : 4, vs = [];
+  for (let i = 0; i < n - 1; i++) vs.push(rv(g, n, -2, 2));
+  const lie = g.int(0, 9) < 4, a = nz(g, -2, 2), b = g.int(-1, 1);
+  vs.push(lie ? vs[0].map((x, i) => a * x + b * vs[1][i]) : rv(g, n, -2, 2));
+  const A = cols(vs), D = Math.round(det(A)), r = rank(A), nm = vs.map((_, i) => `v_${i + 1}`);
+  return { title: n === 3 ? 'Famille de trois vecteurs' : 'Rang d\'une famille de R⁴', q: `<p>Dans \\(\\mathbb R^${n}\\), on considère ${vs.map((v, i) => `\\(${nm[i]} = ${vrow(v)}\\)`).join(', ')}.</p>`,
+    items: [K(`\\det(${nm.join(', ')})`, D, String(D)), K(`\\mathrm{rg}(${nm.join(', ')})`, r, String(r)), Ch(`La famille est une base de \\(\\mathbb R^${n}\\) ?`, YN, D ? 'o' : 'n')],
+    corr: `<p>On met les vecteurs en colonnes et on calcule le déterminant (développement selon une ligne ou une colonne, ou Gauss) : \\(\\det = ${D}\\).</p><p>${D ? `Non nul : les ${n} vecteurs sont libres, donc forment une base de \\(\\mathbb R^${n}\\) (rang ${n}).` : `Nul : la famille est liée${lie ? `, par exemple \\(${nm[n - 1]} = ${ptex([0, a], nm[0])}${b ? sgnTerm(b, nm[1]) : ''}\\)` : ''}. Méthode des zéros échelonnés : le rang vaut ${r}.`}</p>` };
+};
+
+/* ---------- 2. coordonnées dans une autre base ---------- */
+GEN.coords = (d, g) => {
+  if (d === 2) {
+    const a = nz(g, -2, 2), p = [g.int(-3, 3), g.int(-3, 3), nz(g, -2, 2)];
+    const P1 = v => p[0] + p[1] * v + p[2] * v * v, c = [P1(a), p[1] + 2 * p[2] * a, p[2]];
+    const ptx = ptex(p, 'X'), sh = `(X ${a < 0 ? '+' : '-'} ${Math.abs(a)})`;
+    return { title: 'Coordonnées d\'un polynôme', q: `<p>Dans \\(\\mathbb R_2[X]\\), on considère la base \\(\\mathcal B' = (1,\\ ${sh},\\ ${sh}^2)\\). Donner les coordonnées de \\(P = ${ptx}\\) dans \\(\\mathcal B'\\).</p>`,
+      items: [Vc('(\\alpha, \\beta, \\gamma)', c)],
+      corr: `<p>On cherche \\(P = \\alpha + \\beta${sh} + \\gamma${sh}^2\\). Formule de Taylor en \\(${a}\\) : \\(\\alpha = P(${a}) = ${c[0]}\\), \\(\\beta = P'(${a}) = ${c[1]}\\), \\(\\gamma = \\dfrac{P''(${a})}{2} = ${c[2]}\\) (identifier les coefficients marche aussi).</p>` };
+  }
+  const n = d === 0 ? 2 : 3;
+  let P0, c;
+  if (n === 2) { do P0 = [[g.int(-3, 3), g.int(-3, 3)], [g.int(-3, 3), g.int(-3, 3)]]; while (Math.abs(det(P0)) < 1 || Math.abs(det(P0)) > 7); c = null; }
+  else P0 = unimod(g, 3);
+  const w = n === 2 ? rv(g, 2) : mvec(P0, rv(g, 3, -2, 2)), x = mvec(inv(P0), w), U = [...Array(n).keys()].map(j => colOf(P0, j));
+  return { title: 'Coordonnées dans une nouvelle base', q: `<p>Dans \\(\\mathbb R^${n}\\) de base canonique \\(\\mathcal B\\), on note ${U.map((u, i) => `\\(u_${i + 1} = ${vrow(u)}\\)`).join(', ')}. On admet que \\(\\mathcal B' = (${U.map((_, i) => 'u_' + (i + 1)).join(', ')})\\) est une base. Donner les coordonnées de \\(w = ${vrow(w)}\\) dans \\(\\mathcal B'\\) (fractions acceptées).</p>`,
+    items: [Vc(n === 2 ? '(x\', y\')' : '(x\', y\', z\')', x)],
+    corr: `<p>On résout \\(${U.map((_, i) => ['x\'', 'y\'', 'z\''][i] + 'u_' + (i + 1)).join(' + ')} = w\\), soit le système de matrice \\(P = ${mtex(P0)}\\) (les \\(u_i\\) en colonnes) : \\(X' = P^{-1}X\\).</p><p>Résultat : \\(${vrow(x)}\\). Vérification : \\(${x.map((t, i) => `${fr(t)}\\,u_${i + 1}`).join(' + ')} = ${vrow(w)}\\).</p>` };
+};
+
+/* ---------- 3. sous-espaces supplémentaires ---------- */
+GEN.supp = (d, g) => {
+  if (d === 2) {
+    const a = nz(g, -3, 3), sh = `(X ${a < 0 ? '+' : '-'} ${Math.abs(a)})`, two = g.int(0, 1) === 0;
+    if (two) return { title: 'Polynômes qui s\'annulent avec leur dérivée', q: `<p>Soit \\(E = \\{P \\in \\mathbb R_2[X] \\mid P(${a}) = P'(${a}) = 0\\}\\), sous-espace vectoriel de \\(\\mathbb R_2[X]\\).</p>`,
+      items: [K('\\dim E', 1, '1'), Ch('Une base de \\(E\\)', g.shuffle([['a', `\\((${sh}^2)\\)`], ['b', `\\((${sh},\\ ${sh}^2)\\)`], ['c', `\\((X^2 - ${a * a})\\)`]]), 'a'), Ch('Un supplémentaire de \\(E\\) dans \\(\\mathbb R_2[X]\\)', g.shuffle([['a', '\\(\\mathrm{Vect}(1, X)\\)'], ['b', `\\(\\mathrm{Vect}(1, ${sh}^2)\\)`], ['c', '\\(\\mathrm{Vect}(X^2)\\)']]), 'a')],
+      corr: `<p>\\(${a}\\) est racine au moins double de \\(P\\) : \\(P = \\lambda${sh}^2\\). Donc \\(E = \\mathrm{Vect}(${sh}^2)\\), de dimension 1.</p><p>Un supplémentaire est de dimension \\(3 - 1 = 2\\) et ne doit rencontrer \\(E\\) qu'en 0 : \\(\\mathrm{Vect}(1, X)\\) (polynômes de degré au plus 1) convient, car un polynôme non nul de \\(E\\) est de degré 2. \\(\\mathrm{Vect}(1, ${sh}^2)\\) contient \\(E\\) : non.</p>` };
+    return { title: 'Polynômes qui s\'annulent en un point', q: `<p>Soit \\(E = \\{P \\in \\mathbb R_2[X] \\mid P(${a}) = 0\\}\\).</p>`,
+      items: [K('\\dim E', 2, '2'), Ch('Une base de \\(E\\)', g.shuffle([['a', `\\((${sh},\\ X${sh})\\)`], ['b', `\\((${sh})\\)`], ['c', `\\((1,\\ ${sh})\\)`]]), 'a'), Ch('Un supplémentaire de \\(E\\)', g.shuffle([['a', '\\(\\mathrm{Vect}(1)\\)'], ['b', `\\(\\mathrm{Vect}(${sh})\\)`], ['c', '\\(\\mathrm{Vect}(X, X^2)\\)']]), 'a')],
+      corr: `<p>\\(P(${a}) = 0\\) équivaut à \\(P = ${sh}Q\\) avec \\(\\deg Q \\leq 1\\) : \\(E = \\mathrm{Vect}(${sh}, X${sh})\\), de dimension 2 (c'est le noyau de \\(P \\mapsto P(${a})\\), forme linéaire non nulle : théorème du rang).</p><p>Supplémentaire de dimension 1 : les constantes, car une constante non nulle ne s'annule pas en \\(${a}\\).</p>` };
+  }
+  const n = d === 0 ? 3 : 4;
+  let vs, A;
+  do {
+    vs = [...Array(n)].map(() => rv(g, n, -2, 2));
+    if (g.int(0, 9) < 4) vs[n - 1] = vs[0].map((x, i) => x + nz(g, -1, 1) * vs[1][i]);
+    A = cols(vs);
+  } while (n === 3 ? rank(cols([vs[1], vs[2]])) < 2 : (rank(cols([vs[0], vs[1]])) < 2 || rank(cols([vs[2], vs[3]])) < 2));
+  const D = Math.round(det(A)), r = rank(A);
+  const F = n === 3 ? 'v_1' : 'v_1, v_2', Gs = n === 3 ? 'v_2, v_3' : 'v_3, v_4';
+  return { title: 'Sommes directes', q: `<p>Dans \\(\\mathbb R^${n}\\), soient ${vs.map((v, i) => `\\(v_${i + 1} = ${vrow(v)}\\)`).join(', ')}, \\(F = \\mathrm{Vect}(${F})\\) et \\(G = \\mathrm{Vect}(${Gs})\\).</p>`,
+    items: [K(`\\dim(F + G)`, r, String(r)), K('\\dim(F \\cap G)', (n === 3 ? 3 : 4) - r, String(n - r)), Ch('\\(F\\) et \\(G\\) sont supplémentaires dans \\(\\mathbb R^' + n + '\\) ?', YN, D ? 'o' : 'n')],
+    corr: `<p>\\(F + G = \\mathrm{Vect}(v_1, \\dots, v_${n})\\) : sa dimension est le rang de la famille, ici \\(${r}\\) (\\(\\det = ${D}\\)). Formule de Grassmann : \\(\\dim(F\\cap G) = \\dim F + \\dim G - \\dim(F + G) = ${n} - ${r} = ${n - r}\\).</p><p>${D ? `\\(F + G = \\mathbb R^${n}\\) et \\(F \\cap G = \\{0\\}\\) : supplémentaires.` : 'Le déterminant est nul : la réunion des bases n\'est pas une base, donc pas supplémentaires.'}</p>` };
+};
+
+/* ---------- 4. matrice d'une application linéaire ---------- */
+GEN.matf = (d, g) => {
+  if (d === 2) {
+    const al = g.pick([-1, 0, 1, 2]), be = nz(g, -2, 2);
+    const M = [[al, be, 0], [0, al - 1, 2 * be], [0, 0, al - 2]], r = rank(M);
+    const gtx = `${al === 0 ? '' : al === 1 ? 'P + ' : al === -1 ? '-P + ' : al + 'P + '}(${be} - X)P'`;
+    return { title: 'Endomorphisme de polynômes', q: `<p>Soit \\(g : \\mathbb R_2[X] \\to \\mathbb R[X]\\) définie par \\(g(P) = ${gtx}\\), et \\(\\mathcal B = (1, X, X^2)\\).</p><p>Calculer \\(g(1)\\), \\(g(X)\\), \\(g(X^2)\\), puis la matrice de \\(g\\) dans \\(\\mathcal B\\) (colonnes = coordonnées des images).</p>`,
+      items: [Ch('\\(g\\) est un endomorphisme de \\(\\mathbb R_2[X]\\) ?', YN, 'o'), Mt('M_{\\mathcal B}(g)', M), K('\\mathrm{rg}(g)', r, String(r))],
+      corr: `<p>\\(g\\) est linéaire (la dérivation l'est) et \\(\\deg g(P) \\leq 2\\) car le terme en \\(X^2\\) de \\(-XP'\\) compense : c'est un endomorphisme de \\(\\mathbb R_2[X]\\).</p><p>\\(g(1) = ${ptex([al], 'X')}\\), \\(g(X) = ${ptex([be, al - 1], 'X')}\\), \\(g(X^2) = ${ptex([0, 2 * be, al - 2], 'X')}\\), d'où \\(M = ${mtex(M)}\\), de rang \\(${r}\\).</p>` };
+  }
+  const p = d === 0 ? 2 : 3, vs = [rv(g, p), rv(g, p)], A = cols(vs), w = [nz(g), g.int(-3, 3)], fw = mvec(A, w);
+  const sp = d === 0 ? '\\mathbb R^2' : '\\mathbb R^3';
+  return { title: d === 0 ? 'Matrice dans la base canonique' : 'Application de R² dans R³', q: `<p>Soit \\(f : \\mathbb R^2 \\to ${sp}\\) linéaire telle que \\(f(e_1) = ${vrow(vs[0])}\\) et \\(f(e_2) = ${vrow(vs[1])}\\) (bases canoniques).</p><p>Donner la matrice \\(A\\) de \\(f\\), puis l'image de \\(w = ${vrow(w)}\\).</p>`,
+    items: [Mt('A', A), Vc('f(w)', fw)],
+    corr: `<p>Les colonnes de \\(A\\) sont les coordonnées de \\(f(e_1)\\) et \\(f(e_2)\\) : \\(A = ${mtex(A)}\\). Pour \\((x, y)\\) : \\(f(x, y) = x f(e_1) + y f(e_2)\\).</p><p>\\(f(w) = A${vtex(w)} = ${vrow(fw)}\\).</p>` };
+};
+
+/* ---------- 5. noyau, image, rang ---------- */
+GEN.noyim = (d, g) => {
+  const n = d === 0 ? 2 : d === 1 ? 3 : 4;
+  let A, r;
+  do {
+    const rr = n === 2 ? 1 : n === 3 ? 2 : g.pick([2, 3]);
+    const B = [...Array(n)].map(() => rv(g, rr, -2, 2)), C = [...Array(rr)].map(() => rv(g, n, -1, 1));
+    A = mmul(B, C); r = rank(A);
+  } while (r !== (n === 2 ? 1 : n === 3 ? 2 : r) || r < 1 || r >= n || Math.max(...A.flat().map(Math.abs)) > 6);
+  const ker = kernel(A), dk = n - r, piv = rref(A).piv, imB = piv.map(j => colOf(A, j));
+  const sup = rank(cols(ker.concat(imB))) === n;
+  const items = [K('\\mathrm{rg}(f)', r, String(r)), K('\\dim\\ker f', dk, String(dk))];
+  if (dk === 1) items.push(Ln('\\text{un vecteur non nul de }\\ker f', ker[0]));
+  if (r === 1) items.push(Ln('\\text{un vecteur non nul de }\\mathrm{Im} f', imB[0]));
+  if (n > 2) items.push(Ch('\\(\\ker f\\) et \\(\\mathrm{Im} f\\) sont supplémentaires ?', YN, sup ? 'o' : 'n'));
+  return { title: 'Noyau, image et rang', q: `<p>Soit \\(f\\) l'endomorphisme de \\(\\mathbb R^${n}\\) de matrice dans la base canonique</p>\\[A = ${mtex(A)}.\\]`,
+    items,
+    corr: `<p>Gauss sur \\(A\\) : ${r} pivot${r > 1 ? 's' : ''}, donc \\(\\mathrm{rg} f = ${r}\\) et, par le théorème du rang, \\(\\dim\\ker f = ${n} - ${r} = ${dk}\\).</p><p>\\(\\ker f = \\mathrm{Vect}(${ker.map(vrow).join(', ')})\\) (solutions de \\(AX = 0\\)) ; \\(\\mathrm{Im} f\\) est engendrée par les colonnes de \\(A\\) : \\(\\mathrm{Im} f = \\mathrm{Vect}(${imB.map(vrow).join(', ')})\\) (les colonnes des pivots).</p>${n > 2 ? `<p>Les dimensions s'ajoutent toujours (\\(${dk} + ${r} = ${n}\\)) : supplémentaires si et seulement si \\(\\ker f \\cap \\mathrm{Im} f = \\{0\\}\\), c'est-à-dire si la réunion des deux bases est une base. Ici : ${sup ? 'oui' : 'non, elle est liée'}.</p>` : ''}` };
+};
+
+/* ---------- 6. changement de base ---------- */
+GEN.passage = (d, g) => {
+  if (d === 0) {
+    const P = unimod(g, 2, 3), A = [[g.int(-3, 3), g.int(-3, 3)], [g.int(-3, 3), g.int(-3, 3)]], Ap = mround(mmul(mmul(inv(P), A), P));
+    return { title: 'Matrice dans une nouvelle base', q: `<p>\\(f\\) a pour matrice \\(A = ${mtex(A)}\\) dans la base canonique \\(\\mathcal B\\). On pose \\(u_1 = ${vrow(colOf(P, 0))}\\), \\(u_2 = ${vrow(colOf(P, 1))}\\) et \\(\\mathcal B' = (u_1, u_2)\\).</p>`,
+      items: [Mt('P_{\\mathcal B\\to\\mathcal B\'}', P), Mt('P^{-1}', mround(inv(P))), Mt('A\' = M_{\\mathcal B\'}(f)', Ap)],
+      corr: `<p>La matrice de passage a pour colonnes les nouveaux vecteurs : \\(P = ${mtex(P)}\\), \\(\\det P = ${Math.round(det(P))}\\), \\(P^{-1} = ${mtex(inv(P))}\\).</p><p>Relation \\(A' = P^{-1}AP = ${mtex(Ap)}\\).</p>` };
+  }
+  const P = unimod(g, 3), lam = g.shuffle([g.int(-2, 3), g.int(-2, 3), g.int(-2, 3)]), D = [[lam[0], 0, 0], [0, lam[1], 0], [0, 0, lam[2]]], A = conj(P, D);
+  if (d === 1) return { title: 'Base de vecteurs propres', q: `<p>Soit \\(A = ${mtex(A)}\\) et \\(u_1 = ${vrow(colOf(P, 0))}\\), \\(u_2 = ${vrow(colOf(P, 1))}\\), \\(u_3 = ${vrow(colOf(P, 2))}\\). Calculer \\(Au_1\\), \\(Au_2\\), \\(Au_3\\) et en déduire la matrice de l'endomorphisme dans la base \\(\\mathcal B' = (u_1, u_2, u_3)\\).</p>`,
+    items: [Mt('A\'', D)],
+    corr: `<p>\\(Au_1 = ${lam[0]}u_1\\), \\(Au_2 = ${lam[1]}u_2\\), \\(Au_3 = ${lam[2]}u_3\\) : chaque colonne de \\(A'\\) donne les coordonnées de l'image dans \\(\\mathcal B'\\). \\(A' = ${mtex(D)} = P^{-1}AP\\).</p>` };
+  const w = rv(g, 3), Pi = mround(inv(P));
+  return { title: 'Inverse d\'une matrice de passage', q: `<p>Soit \\(P = ${mtex(P)}\\), matrice de passage de la base canonique \\(\\mathcal B\\) vers \\(\\mathcal B'\\).</p><p>Calculer \\(P^{-1}\\) (Gauss-Jordan sur \\((P \\mid I)\\)), puis les coordonnées dans \\(\\mathcal B'\\) du vecteur \\(w = ${vrow(w)}_{\\mathcal B}\\).</p>`,
+    items: [Mt('P^{-1}', Pi), Vc('w_{\\mathcal B\'}', mvec(Pi, w))],
+    corr: `<p>\\(\\det P = ${Math.round(det(P))}\\) : \\(P\\) est inversible et \\(P^{-1} = ${mtex(Pi)}\\). Vérification : \\(PP^{-1} = I\\).</p><p>\\(X = PX'\\) donc \\(X' = P^{-1}X = ${vrow(mvec(Pi, w))}\\).</p>` };
+};
+
+/* ---------- 7. déterminants ---------- */
+// A(m) = L·U(m) avec U = [[1, u12, u13], [0, m − r1, u23], [0, 0, m − r2]] : coefficients affines en m
+function paramMat(g) {
+  let r1, r2; do { r1 = g.int(-3, 3); r2 = g.int(-3, 3); } while (r1 === r2);
+  const L = [[1, 0, 0], [g.int(-2, 2), 1, 0], [g.int(-2, 2), g.int(-1, 1), 1]], u12 = g.int(-2, 2), u13 = g.int(-2, 2), s = nz(g, -1, 1), u23 = s * (r1 - r2);
+  // U en polynômes [c0, c1]
+  const U = [[[1, 0], [u12, 0], [u13, 0]], [[0, 0], [-r1, 1], [u23, 0]], [[0, 0], [0, 0], [-r2, 1]]];
+  const A = L.map(row => [0, 1, 2].map(j => row.reduce((acc, l, k) => [acc[0] + l * U[k][j][0], acc[1] + l * U[k][j][1]], [0, 0])));
+  const at = m => A.map(r => r.map(([c0, c1]) => c0 + c1 * m));
+  return { L, U, A, at, r1, r2, u12, u13, u23, s };
+}
+const atex = ([c0, c1]) => c1 ? lin(c0, c1) : fr(c0);
+GEN.det = (d, g) => {
+  if (d === 0) {
+    const A2 = [[g.int(-4, 4), g.int(-4, 4)], [g.int(-4, 4), g.int(-4, 4)]], A3 = [...Array(3)].map(() => [g.int(-3, 3), g.int(-3, 3), g.int(-3, 3)]), D2 = det(A2), D3 = Math.round(det(A3));
+    return { title: 'Calcul de déterminants', q: `<p>Calculer \\(\\det A\\) et \\(\\det B\\) pour \\(A = ${mtex(A2)}\\) et \\(B = ${mtex(A3)}\\).</p>`,
+      items: [K('\\det A', D2, String(D2)), K('\\det B', D3, String(D3))],
+      corr: `<p>\\(\\det A = ${fr(A2[0][0])}\\times${fr(A2[1][1])} - ${fr(A2[0][1])}\\times${fr(A2[1][0])} = ${D2}\\).</p><p>\\(B\\) : règle de Sarrus ou développement selon la première ligne, \\(\\det B = ${A3[0].map((a, j) => `${j % 2 ? '-' : j ? '+' : ''}(${a})\\Delta_{1${j + 1}}`).join(' ')} = ${D3}\\).</p>` };
+  }
+  if (d === 1) {
+    const M = paramMat(g), c = [M.r1 * M.r2, -(M.r1 + M.r2), 1];
+    return { title: 'Déterminant avec un paramètre', q: `<p>Soit \\(m \\in \\mathbb R\\) et \\(A(m) = ${mtex(M.A.map(r => r.map(atex)))}\\).</p><p>Calculer \\(\\det A(m)\\) (factoriser), puis les valeurs de \\(m\\) pour lesquelles \\(A(m)\\) n'est pas inversible.</p>`,
+      items: [Ex('\\det A(m)', ['m'], v => (v.m - M.r1) * (v.m - M.r2), ptex(c)), Ms('m \\text{ (toutes les valeurs)}', [M.r1, M.r2])],
+      corr: `<p>Opérations sur les lignes (Gauss, sans changer le déterminant) : on se ramène à une matrice triangulaire de diagonale \\(1\\), \\(${lin(-M.r1, 1)}\\), \\(${lin(-M.r2, 1)}\\). Donc \\(\\det A(m) = (${lin(-M.r1, 1)})(${lin(-M.r2, 1)}) = ${ptex(c)}\\).</p><p>\\(A(m)\\) est inversible si et seulement si \\(\\det A(m) \\neq 0\\) : elle ne l'est pas pour \\(m = ${M.r1}\\) et \\(m = ${M.r2}\\).</p>` };
+  }
+  const B1 = [[g.int(-3, 3), g.int(-3, 3)], [g.int(-3, 3), g.int(-3, 3)]], B2 = [[g.int(-3, 3), g.int(-3, 3)], [g.int(-3, 3), g.int(-3, 3)]], C = [[g.int(-2, 2), g.int(-2, 2)], [g.int(-2, 2), g.int(-2, 2)]];
+  const A = [[...B1[0], ...C[0]], [...B1[1], ...C[1]], [0, 0, ...B2[0]], [0, 0, ...B2[1]]], D = Math.round(det(A));
+  return { title: 'Déterminant 4 × 4 par blocs', q: `<p>Calculer le déterminant de \\(A = ${mtex(A)}\\).</p>`,
+    items: [K('\\det A', D, String(D))],
+    corr: `<p>Matrice triangulaire par blocs : \\(\\det A = \\det${mtex(B1)}\\times\\det${mtex(B2)} = ${det(B1)}\\times${det(B2)} = ${D}\\) (le bloc en haut à droite ne compte pas).</p>` };
+};
+
+/* ---------- 8. systèmes : méthode de Gauss ---------- */
+GEN.gauss = (d, g) => {
+  if (d === 0) {
+    const L = [[1, 0, 0], [g.int(-2, 2), 1, 0], [g.int(-2, 2), g.int(-2, 2), 1]], U = [[1, g.int(-2, 2), g.int(-2, 2)], [0, g.pick([-1, 1, 2]), g.int(-2, 2)], [0, 0, g.pick([-1, 1, 2, -2])]];
+    const A = mmul(L, U), x = rv(g, 3), b = mvec(A, x), c = mvec(U, x);
+    return { title: 'Résolution par la méthode de Gauss', q: `<p>Résoudre par la méthode de Gauss :</p>\\[${systex(A, b)}\\]`,
+      items: [K('x', x[0], String(x[0])), K('y', x[1], String(x[1])), K('z', x[2], String(x[2]))],
+      corr: `<p>On élimine \\(x\\) des lignes 2 et 3 avec la ligne 1, puis \\(y\\) de la ligne 3 avec la ligne 2. Système triangulaire supérieur :</p>\\[${systex(U, c)}\\]<p>Remontée : \\(z = ${x[2]}\\), puis \\(y = ${x[1]}\\), puis \\(x = ${x[0]}\\).</p>` };
+  }
+  const M = paramMat(g), c1 = g.int(-3, 3), c3 = nz(g, -3, 3), c2 = M.s * c3, cc = [c1, c2, c3];
+  const b = mvec(M.L, cc);
+  // solution pour m ∉ {r1, r2} : z = c3/(m − r2), y = s·c3/(m − r2), x = c1 − u12·y − u13·z
+  const z = v => c3 / (v.m - M.r2), y = v => M.s * c3 / (v.m - M.r2), x = v => c1 - M.u12 * y(v) - M.u13 * z(v);
+  const den = `m ${M.r2 < 0 ? '+' : '-'} ${Math.abs(M.r2)}`.replace('m - 0', 'm').replace('m + 0', 'm');
+  const xn = c1 === 0 ? '' : String(c1), kx = -(M.u12 * M.s + M.u13) * c3;
+  const xs = kx === 0 ? String(c1) : `${xn}${xn ? (kx < 0 ? ' - ' : ' + ') : kx < 0 ? '-' : ''}\\dfrac{${Math.abs(kx)}}{${den}}`;
+  const Uat = m => M.U.map(r => r.map(([a0, a1]) => a0 + a1 * m));
+  const items = [Ex('z', ['m'], z, `\\dfrac{${c3}}{${den}}`), Ex('y', ['m'], y, `\\dfrac{${M.s * c3}}{${den}}`), Ex('x', ['m'], x, xs),
+    Ch(`Pour \\(m = ${M.r1}\\), le système a`, [['0', 'aucune solution'], ['1', 'une seule solution'], ['d', 'une infinité de solutions (une droite)'], ['p', 'une infinité de solutions (un plan)']], 'd'),
+    Ch(`Pour \\(m = ${M.r2}\\), le système a`, [['0', 'aucune solution'], ['1', 'une seule solution'], ['d', 'une infinité de solutions (une droite)'], ['p', 'une infinité de solutions (un plan)']], '0')];
+  if (d === 2) items.push(K(`\\mathrm{rg}\\,A(${M.r1})`, rank(M.at(M.r1)), String(rank(M.at(M.r1)))));
+  return { title: 'Système avec un paramètre', q: `<p>Soit \\(m \\in \\mathbb R\\). Résoudre selon les valeurs de \\(m\\) :</p>\\[${systex(M.A.map(r => r.map(([a0, a1]) => a1 ? lin(a0, a1) : a0)), b)}\\]<p>Pour \\(m\\) général, donner \\(x\\), \\(y\\), \\(z\\) en fonction de \\(m\\) (par exemple <code>3/(m-1)</code>).</p>`,
+    items,
+    corr: `<p>Gauss (\\(L_2 \\leftarrow L_2 - ${M.L[1][0]}L_1\\), \\(L_3 \\leftarrow L_3 - ${M.L[2][0]}L_1\\), puis \\(L_3 \\leftarrow L_3 - ${M.L[2][1]}L_2\\)) donne le système triangulaire :</p>\\[${systex(M.U.map(r => r.map(([a0, a1]) => a1 ? lin(a0, a1) : a0)), cc)}\\]
+      <p>Si \\(m \\neq ${M.r1}\\) et \\(m \\neq ${M.r2}\\) : les trois pivots sont non nuls, solution unique (intersection de trois plans en un point) : \\(z = \\dfrac{${c3}}{${den}}\\), \\(y = \\dfrac{${M.s * c3}}{${den}}\\), \\(x = ${xs}\\).</p>
+      <p>Si \\(m = ${M.r2}\\) : la dernière ligne devient \\(0 = ${c3}\\), impossible : aucune solution.</p>
+      <p>Si \\(m = ${M.r1}\\) : les lignes 2 et 3 deviennent \\(${M.u23}z = ${c2}\\) et \\(${M.r1 - M.r2}z = ${c3}\\), compatibles (\\(z = ${fr(c3 / (M.r1 - M.r2))}\\)) ; \\(y\\) est libre : une infinité de solutions, une droite affine. Le rang de \\(A(${M.r1})\\) vaut \\(${rank(M.at(M.r1))}\\) (\\(${mtex(Uat(M.r1))}\\) une fois échelonnée).</p>` };
+};
+
+/* ---------- 9. factorisation LU (Crout) ---------- */
+GEN.lu = (d, g) => {
+  const n = d === 0 ? 2 : 3, L = eye(n), U = eye(n).map(r => r.map(() => 0));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (i > j) L[i][j] = g.int(-2, 2); if (i <= j) U[i][j] = i === j ? g.pick([-2, -1, 1, 2, 3]) : g.int(-2, 2); }
+  const A = mmul(L, U), items = [Mt('L', L), Mt('U', U)];
+  let extra = '', corrx = '';
+  if (d === 2) { const x = rv(g, 3), b = mvec(A, x), y = mvec(inv(L), b); items.push(Vc('\\text{solution } X \\text{ de } AX = b', x)); extra = `<p>Résoudre ensuite \\(AX = b\\) avec \\(b = ${vrow(b)}\\) : descente \\(LY = b\\), puis remontée \\(UX = Y\\).</p>`; corrx = `<p>Descente : \\(Y = ${vrow(y)}\\). Remontée : \\(X = ${vrow(x)}\\).</p>`; }
+  return { title: 'Factorisation de Crout (LU)', q: `<p>Calculer la factorisation \\(A = LU\\), avec \\(L\\) triangulaire inférieure à diagonale de 1 et \\(U\\) triangulaire supérieure, de</p>\\[A = ${mtex(A)}.\\]${extra}`,
+    items,
+    corr: `<p>C'est la méthode de Gauss écrite en matrices : \\(U\\) est la matrice échelonnée obtenue, et sous la diagonale de \\(L\\) on range les multiplicateurs (\\(\\ell_{ij} = \\) coefficient éliminé / pivot).</p><p>\\(L = ${mtex(L)}\\), \\(U = ${mtex(U)}\\).</p>${corrx}` };
+};
+
+/* ---------- 10. polynôme caractéristique, valeurs propres ---------- */
+function spectralMat(g, n, kind) {
+  // kind : 'diag' (valeurs distinctes), 'double' (une valeur double, diagonalisable ou non), 'jordan'
+  let lam = [], T;
+  if (n === 2) {
+    if (kind === 'jordan') { const l = g.int(-2, 3); lam = [l, l]; T = [[l, 1], [0, l]]; }
+    else { do lam = [g.int(-3, 4), g.int(-3, 4)]; while (lam[0] === lam[1]); T = [[lam[0], 0], [0, lam[1]]]; }
+  } else {
+    let a, b; do { a = g.int(-2, 3); b = g.int(-2, 3); } while (a === b);
+    if (kind === 'diag') { let c; do c = g.int(-2, 3); while (c === a || c === b); lam = [a, b, c]; T = [[a, 0, 0], [0, b, 0], [0, 0, c]]; }
+    else if (kind === 'jordan3') { lam = [a, a, a]; T = [[a, 1, 0], [0, a, 1], [0, 0, a]]; }
+    else { lam = [a, a, b]; T = [[a, kind === 'jordan' ? 1 : 0, 0], [0, a, 0], [0, 0, b]]; }
+  }
+  const P = unimod(g, n, n === 2 ? 2 : 2), A = conj(P, T);
+  return { A, P, T, lam };
+}
+GEN.polcar = (d, g) => {
+  const n = d === 0 ? 2 : 3, S = spectralMat(g, n, d === 0 ? g.pick(['diag', 'diag', 'jordan']) : d === 1 ? g.pick(['double', 'jordan', 'diag']) : g.pick(['jordan', 'double', 'jordan3']));
+  const c = charP(S.A), tr = S.A.reduce((s, r, i) => s + r[i], 0), vals = [...new Set(S.lam)];
+  const items = [Pc('\\chi_A(\\lambda)', c), Ms('\\text{valeurs propres (avec multiplicité)}', S.lam)];
+  if (d > 0) items.splice(1, 0, K('\\mathrm{tr}\\,A', tr, String(tr)));
+  return { title: 'Polynôme caractéristique et spectre', q: `<p>Soit \\(A = ${mtex(S.A)}\\). Calculer son polynôme caractéristique \\(\\chi_A(\\lambda) = \\det(A - \\lambda I)\\) (écrire \\(\\lambda\\) avec <code>l</code>), puis ses valeurs propres, chacune répétée selon sa multiplicité algébrique.</p>`,
+    items,
+    corr: `<p>\\(\\det(A - \\lambda I) = ${ptex(n % 2 ? c.map(x => -x) : c, '\\lambda')} = ${n % 2 ? '-' : ''}${vals.map(l => { const k = S.lam.filter(x => x === l).length; return `(\\lambda ${l < 0 ? '+' : '-'} ${Math.abs(l)})${k > 1 ? '^' + k : ''}`; }).join('')}\\).</p><p>Spectre : ${vals.map(l => `\\(${l}\\) (multiplicité algébrique ${S.lam.filter(x => x === l).length})`).join(', ')}. Vérifications : la somme des valeurs propres vaut la trace (\\(${tr}\\)), leur produit le déterminant (\\(${Math.round(det(S.A))}\\)).</p>` };
+};
+
+/* ---------- 11. sous-espaces propres, diagonalisation ---------- */
+GEN.espropre = (d, g) => {
+  if (d === 0) {
+    const S = spectralMat(g, 2, 'diag'), [l1, l2] = S.lam, v1 = intVec(colOf(S.P, 0)), v2 = intVec(colOf(S.P, 1));
+    return { title: 'Vecteurs propres d\'une matrice 2 × 2', q: `<p>Les valeurs propres de \\(A = ${mtex(S.A)}\\) sont \\(${l1}\\) et \\(${l2}\\). Donner un vecteur propre pour chacune.</p>`,
+      items: [Ln(`\\text{vecteur propre pour } ${l1}`, v1), Ln(`\\text{vecteur propre pour } ${l2}`, v2), Ch('\\(A\\) est diagonalisable ?', YN, 'o')],
+      corr: `<p>\\(E_{${l1}} = \\ker(${aI(l1)}) = \\mathrm{Vect}${vrow(v1)}\\), \\(E_{${l2}} = \\ker(${aI(l2)}) = \\mathrm{Vect}${vrow(v2)}\\). Deux valeurs propres distinctes en dimension 2 : diagonalisable, \\(A = PDP^{-1}\\) avec \\(P = ${mtex(cols([v1, v2]))}\\).</p>` };
+  }
+  if (d === 2) {
+    // matrices triangulaires lisibles, comme à l'examen de 2022
+    const a = g.int(1, 4); let b; do b = g.int(1, 5); while (b === a);
+    const kind = g.int(0, 2), T = [[a, kind === 0 ? nz(g, -2, 2) : 0, 0, 0], [0, a, 0, 0], [0, 0, b, kind === 1 ? nz(g, -2, 2) : 0], [0, 0, 0, kind === 2 ? b : b + 1]];
+    if (kind === 1) T[3][3] = b;
+    const lam = T.map((r, i) => r[i]), vals = [...new Set(lam)], geo = l => 4 - rank(msub(T, eye(4).map(r => r.map(x => x * l)))), diag = vals.every(l => geo(l) === lam.filter(x => x === l).length);
+    return { title: 'Diagonalisable ou pas ?', q: `<p>Soit \\(A = ${mtex(T)}\\).</p><p>Pour chaque valeur propre, comparer multiplicité algébrique et géométrique.</p>`,
+      items: [K(`\\dim E_{${a}}`, geo(a), String(geo(a))), K(`\\dim E_{${b}}`, geo(b), String(geo(b))), Ch('\\(A\\) est diagonalisable ?', YN, diag ? 'o' : 'n')],
+      corr: `<p>Triangulaire : les valeurs propres sont sur la diagonale, ${vals.map(l => `\\(${l}\\) (alg. ${lam.filter(x => x === l).length})`).join(', ')}. \\(\\dim E_\\lambda = 4 - \\mathrm{rg}(A - \\lambda I)\\) : \\(\\dim E_{${a}} = ${geo(a)}\\), \\(\\dim E_{${b}} = ${geo(b)}\\).</p><p>Diagonalisable si et seulement si chaque multiplicité géométrique égale l'algébrique : ${diag ? 'oui' : 'non, un coefficient hors diagonale dans un bloc de valeur propre répétée fait chuter la dimension'}.</p>` };
+  }
+  const S = spectralMat(g, 3, g.pick(['double', 'jordan'])), a = S.lam[0], b = S.lam[2], geo = 3 - rank(msub(S.A, eye(3).map(r => r.map(x => x * a)))), vb = intVec(colOf(S.P, 2));
+  return { title: 'Valeur propre double', q: `<p>Soit \\(A = ${mtex(S.A)}\\), de valeurs propres \\(${a}\\) (double) et \\(${b}\\) (simple).</p>`,
+    items: [K(`\\dim E_{${a}}`, geo, String(geo)), Ln(`\\text{vecteur propre pour } ${b}`, vb), Ch('\\(A\\) est diagonalisable ?', YN, geo === 2 ? 'o' : 'n')],
+    corr: `<p>\\(\\mathrm{rg}(${aI(a)}) = ${3 - geo}\\), donc \\(\\dim E_{${a}} = 3 - ${3 - geo} = ${geo}\\). \\(E_{${b}} = \\mathrm{Vect}${vrow(vb)}\\).</p><p>${geo === 2 ? 'Les multiplicités géométriques (2 et 1) égalent les algébriques : diagonalisable.' : `\\(\\dim E_{${a}} = 1 < 2\\) : pas diagonalisable (seulement trigonalisable, forme de Jordan).`}</p>` };
+};
+
+/* ---------- 12. forme de Jordan ---------- */
+GEN.jordan = (d, g) => {
+  const n = d === 0 ? 2 : 3, S = spectralMat(g, n, d === 0 ? 'jordan' : d === 1 ? 'jordan' : 'jordan3'), l = S.lam[0];
+  const N = msub(S.A, eye(n).map(r => r.map(x => x * l))), w1 = colOf(S.P, 0);
+  const items = [Ln(`\\text{un vecteur propre pour } ${l}`, intVec(w1)), So('w_2', N, w1, '')];
+  if (n === 3) items.push(Mt('J \\text{ (forme de Jordan' + (d === 1 ? ', bloc de } ' + l + '\\text{ en premier)}' : ')}'), S.T));
+  const w2 = colOf(S.P, 1);
+  return { title: 'Forme réduite de Jordan', q: `<p>Soit \\(A = ${mtex(S.A)}\\). ${n === 2 ? `Sa seule valeur propre est \\(${l}\\) (double) et \\(A\\) n'est pas diagonalisable.` : d === 1 ? `Ses valeurs propres sont \\(${l}\\) (double, \\(\\dim E_{${l}} = 1\\)) et \\(${S.lam[2]}\\).` : `Sa seule valeur propre est \\(${l}\\) (triple) et \\(\\dim E_{${l}} = 1\\).`}</p><p>On pose \\(w_1 = ${vrow(w1)}\\). Donner un vecteur propre, puis un vecteur \\(w_2\\) tel que \\((${aI(l)})w_2 = w_1\\)${n === 3 ? ', puis la forme de Jordan \\(J\\)' : ''}.</p>`,
+    items,
+    corr: `<p>\\(${aI(l)} = ${mtex(N)}\\). \\(w_1\\) est dans le noyau : c'est un vecteur propre. On résout \\((${aI(l)})w_2 = w_1\\) : par exemple \\(w_2 = ${vrow(w2)}\\) (toute solution \\(w_2 + tw_1\\) convient).</p><p>Dans une base \\((w_1, w_2${n === 3 ? ', w_3' : ''})\\) adaptée, \\(f(w_1) = ${l}w_1\\) et \\(f(w_2) = w_1 + ${l}w_2\\) : le 1 au-dessus de la diagonale. \\(J = ${mtex(S.T)} = P^{-1}AP\\), \\(P = ${mtex(S.P)}\\).</p>` };
+};
+
+/* ---------- 13. exponentielle de matrice ---------- */
+const eT = k => k === 0 ? '1' : k === 1 ? 'e' : `e^{${k}}`;
+function combTex(terms) { // [[coef, k]] → Σ coef·e^k
+  const t = terms.filter(([c]) => Math.abs(c) > 1e-12); if (!t.length) return '0';
+  return t.map(([c, k], i) => { const A = Math.abs(c), s = c < 0 ? '-' : i ? '+' : ''; return s + (A === 1 && k !== 0 ? '' : fr(A)) + (k === 0 ? '' : eT(k)); }).join(' ');
+}
+GEN.expm = (d, g) => {
+  if (d === 0) {
+    const n = g.pick([2, 3]), lam = [...Array(n)].map(() => g.int(-2, 3)), D = lam.map((l, i) => lam.map((_, j) => i === j ? l : 0)), E = D.map((r, i) => r.map((_, j) => i === j ? Math.exp(lam[i]) : 0));
+    return { title: 'Exponentielle d\'une matrice diagonale', q: `<p>Calculer \\(\\exp(D)\\) pour \\(D = ${mtex(D)}\\) (écrire par exemple <code>e^2</code>, <code>e^(-1)</code>, <code>1</code>).</p>`,
+      items: [Mt('\\exp(D)', E, mtex(lam.map((l, i) => lam.map((_, j) => i === j ? eT(l) : '0'))))],
+      corr: `<p>\\(D^k\\) est diagonale de coefficients \\(\\lambda_i^k\\), donc \\(\\exp(D) = \\sum \\frac{D^k}{k!}\\) a pour diagonale \\(e^{\\lambda_i}\\) : \\(${mtex(lam.map((l, i) => lam.map((_, j) => i === j ? eT(l) : '0')))}\\). Attention, \\(e^0 = 1\\).</p>` };
+  }
+  if (d === 1) {
+    const n = g.pick([2, 3]), l = g.int(-2, 2), J = n === 2 ? [[l, 1], [0, l]] : [[l, 1, 0], [0, l, 1], [0, 0, l]];
+    const B = n === 2 ? [[1, 1], [0, 1]] : [[1, 1, .5], [0, 1, 1], [0, 0, 1]], E = B.map(r => r.map(x => x * Math.exp(l)));
+    const BT = B.map(r => r.map(x => x === 0 ? '0' : (x === .5 ? '\\frac{1}{2}' : '') + (l === 0 ? (x === .5 ? '' : '1') : eT(l))));
+    return { title: 'Exponentielle d\'un bloc de Jordan', q: `<p>Calculer \\(\\exp(J)\\) pour \\(J = ${mtex(J)}\\). On écrira \\(J = ${l}I + N\\) avec \\(N\\) nilpotente.</p>`,
+      items: [Mt('\\exp(J)', E, mtex(BT))],
+      corr: `<p>\\(${l}I\\) et \\(N\\) commutent, donc \\(\\exp(J) = e^{${l}}\\exp(N)\\). \\(N^${n} = 0\\) : \\(\\exp(N) = I + N${n === 3 ? ' + \\frac{N^2}{2}' : ''} = ${mtex(B)}\\).</p><p>\\(\\exp(J) = ${mtex(BT)}\\).</p>` };
+  }
+  const S = spectralMat(g, 2, 'diag'), Pi = inv(S.P), [a, b] = S.lam;
+  const coef = (i, j) => [[S.P[i][0] * Pi[0][j], a], [S.P[i][1] * Pi[1][j], b]];
+  const E = [0, 1].map(i => [0, 1].map(j => coef(i, j).reduce((s, [c, k]) => s + c * Math.exp(k), 0)));
+  const ET = [0, 1].map(i => [0, 1].map(j => combTex(coef(i, j))));
+  return { title: 'Exponentielle d\'une matrice diagonalisable', q: `<p>Soit \\(A = ${mtex(S.A)}\\), de valeurs propres \\(${a}\\) et \\(${b}\\), avec \\(A = PDP^{-1}\\), \\(P = ${mtex(S.P)}\\). Calculer \\(\\exp(A)\\) (coefficients du type <code>2e^3 - e</code>).</p>`,
+    items: [Mt('\\exp(A)', E, mtex(ET))],
+    corr: `<p>\\(\\exp(A) = P\\exp(D)P^{-1}\\), avec \\(\\exp(D) = \\mathrm{diag}(${eT(a)}, ${eT(b)})\\) et \\(P^{-1} = ${mtex(Pi)}\\).</p><p>\\(\\exp(A) = ${mtex(ET)}\\).</p>` };
+};
+
+/* ---------- 14. isométries ---------- */
+const TRIG = [[Math.PI / 2, '\\frac{\\pi}{2}', '0', '1'], [Math.PI, '\\pi', '-1', '0'], [-Math.PI / 2, '-\\frac{\\pi}{2}', '0', '-1'], [Math.PI / 3, '\\frac{\\pi}{3}', '\\frac{1}{2}', '\\frac{\\sqrt3}{2}'], [Math.PI / 6, '\\frac{\\pi}{6}', '\\frac{\\sqrt3}{2}', '\\frac{1}{2}'], [Math.PI / 4, '\\frac{\\pi}{4}', '\\frac{\\sqrt2}{2}', '\\frac{\\sqrt2}{2}']];
+const neg = s => s === '0' ? '0' : s.startsWith('-') ? s.slice(1) : '-' + s;
+GEN.isom = (d, g) => {
+  if (d === 0) {
+    const [t, tt, cs, sn] = g.pick(TRIG), R = [[Math.cos(t), -Math.sin(t)], [Math.sin(t), Math.cos(t)]].map(r => r.map(x => Math.abs(x) < 1e-12 ? 0 : x));
+    return { title: 'Rotation du plan', q: `<p>Donner la matrice, dans une base orthonormée directe, de la rotation vectorielle d'angle \\(${tt}\\) (écrire <code>sqrt(3)/2</code> par exemple).</p>`,
+      items: [Mt('R', R, mtex([[cs, neg(sn)], [sn, cs]])), K('\\det R', 1, '1')],
+      corr: `<p>\\(R_\\theta = \\begin{pmatrix}\\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix} = ${mtex([[cs, neg(sn)], [sn, cs]])}\\) : l'image de \\(e_1\\) est \\((\\cos\\theta, \\sin\\theta)\\). Une rotation a pour déterminant 1.</p>` };
+  }
+  if (d === 1) {
+    const k = g.int(0, 2), [t, tt] = g.pick(TRIG.slice(0, 3)), c = Math.round(Math.cos(t)), s = Math.round(Math.sin(t));
+    const o = [(k + 1) % 3, (k + 2) % 3], F = eye(3), Gm = eye(3).map((r, i) => r.map(x => i === k ? x : -x));
+    F[o[0]][o[0]] = c; F[o[0]][o[1]] = -s; F[o[1]][o[0]] = s; F[o[1]][o[1]] = c;
+    const FG = mround(mmul(F, Gm));
+    return { title: 'Rotation et symétrie de l\'espace', q: `<p>Dans \\(\\mathbb R^3\\) muni de la base orthonormée \\(\\mathcal B = (e_1, e_2, e_3)\\), soit \\(D = \\mathrm{Vect}(e_${k + 1})\\), \\(f\\) la rotation d'axe \\(D\\) et d'angle \\(${tt}\\) (orientée par \\(e_${k + 1}\\)) et \\(g\\) la symétrie orthogonale d'axe \\(D\\).</p>`,
+      items: [Mt('M_{\\mathcal B}(f)', F), Mt('M_{\\mathcal B}(g)', Gm), Mt('M_{\\mathcal B}(f\\circ g)', FG)],
+      corr: `<p>\\(f(e_${k + 1}) = e_${k + 1}\\), et dans le plan \\((e_${o[0] + 1}, e_${o[1] + 1})\\) \\(f\\) agit comme la rotation plane d'angle \\(${tt}\\) : \\(M(f) = ${mtex(F)}\\).</p><p>La symétrie d'axe \\(D\\) garde \\(e_${k + 1}\\) et change le signe des vecteurs orthogonaux : \\(M(g) = ${mtex(Gm)}\\).</p><p>\\(M(f\\circ g) = M(f)M(g) = ${mtex(FG)}\\), produit de matrices orthogonales, donc orthogonale : \\(f\\circ g\\) est une isométrie.</p>` };
+  }
+  const perm = g.shuffle([0, 1, 2]), sg = [g.pick([-1, 1]), g.pick([-1, 1]), g.pick([-1, 1])], ortho = g.int(0, 9) < 7;
+  const Q = [0, 1, 2].map(i => [0, 1, 2].map(j => j === perm[i] ? sg[i] : 0));
+  if (!ortho) Q[0][(perm[0] + 1) % 3] = g.pick([-1, 1]);
+  const D = Math.round(det(Q)), QtQ = mmul(Q[0].map((_, j) => Q.map(r => r[j])), Q), isO = QtQ.every((r, i) => r.every((x, j) => near(x, +(i === j))));
+  return { title: 'Matrice orthogonale ?', q: `<p>Soit \\(Q = ${mtex(Q)}\\).</p>`,
+    items: [Ch('\\(Q\\) est orthogonale (\\({}^tQQ = I\\)) ?', YN, isO ? 'o' : 'n'), K('\\det Q', D, String(D)), Ch('L\'endomorphisme associé est', [['r', 'une rotation (isométrie de déterminant 1)'], ['s', 'une isométrie de déterminant −1'], ['n', 'pas une isométrie']], !isO ? 'n' : D === 1 ? 'r' : 's')],
+    corr: `<p>Orthogonale si et seulement si ses colonnes forment une base orthonormée : ${isO ? 'ici chaque colonne a un seul coefficient ±1, à des places différentes : oui' : 'ici deux colonnes ne sont pas orthogonales (ou pas de norme 1) : non'}. \\(\\det Q = ${D}\\).</p><p>${isO ? (D === 1 ? 'Isométrie de déterminant 1 : une rotation.' : 'Isométrie de déterminant −1 : elle renverse l\'orientation (symétrie, ou rotation composée avec une symétrie).') : 'Une matrice non orthogonale ne conserve pas la norme : pas une isométrie.'}</p>` };
+};
+
+/* =====================================================================
+   VÉRIFICATION
+   ===================================================================== */
+function check(it, raw) {
+  raw = raw == null ? '' : String(raw);
+  if (CHECKX[it.type]) return CHECKX[it.type](it, raw);
+  if (it.type === 'choice') return raw ? { st: raw === it.ans ? 'ok' : 'bad' } : { st: 'empty' };
+  if (it.type === 'expr') { const r = checkExpr(raw, it); if (r.st === 'sign') return { st: 'bad', msg: 'au signe près.' }; return r; }
+  const q = parseNum(raw, it.unit);
+  if (q.err !== undefined) return { st: q.err === '' ? 'empty' : 'err', msg: q.err };
+  return { st: Math.abs(q.v - it.val) <= Math.max((it.tol || 1e-9) * Math.abs(it.val), 1e-9) ? 'ok' : 'bad' };
+}
+const fbHTML = r => PILL[r.st] + (r.msg ? ' <span>' + esc(r.msg) + '</span>' : '');
+const MX = { vec: 1, line: 1, sol: 1, mat: 1 };
+function itemHTML(it, id, val) {
+  if (it.type === 'choice') return `<div class="it full" data-id="${id}"><span class="it-lab w">${it.lab}</span><div class="it-in">${it.opts.map(o => `<label class="ch"><input type="radio" name="${id}" value="${esc(o.v)}"${val === o.v ? ' checked' : ''}><span>${o.t}</span></label>`).join('')}</div><div class="fb"></div></div>`;
+  const lab = `<span class="it-lab">${tx(it.lab + ' =')}</span>`;
+  if (it.type === 'expr' || it.type === 'polc') return `<div class="it ex-expr" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}" data-expr="1" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${PH[it.type] || 'formule'}" value="${esc(val || '')}"></div><div class="vh">${varsHint(it.vars)}</div><div class="pv" data-pv="${id}"></div><div class="fb"></div></div>`;
+  return `<div class="it${MX[it.type] ? ' ex-expr' : ''}" data-id="${id}">${lab}<div class="it-in"><input type="text" data-id="${id}"${MX[it.type] ? ' data-mx="1"' : ''} autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${PH[it.type] || 'valeur'}" value="${esc(val || '')}"></div>${MX[it.type] ? `<div class="pv" data-pv="${id}"></div>` : ''}<div class="fb"></div></div>`;
+}
+const valOf = (root, id) => { const r = $(`input[name="${id}"]:checked`, root); if (r) return r.value; const t = $(`input[type=text][data-id="${id}"]`, root); return t ? t.value : ''; };
+// aperçu de ce qui est lu : formule, ou vecteur / matrice mis en forme
+function preview(inp) {
+  const pv = $(`[data-pv="${inp.dataset.id}"]`); if (!pv) return;
+  const it = findItem(inp.dataset.id); if (!it) return;
+  if (!inp.value.trim()) { pv.innerHTML = ''; return; }
+  if (it.type === 'mat') { const r = readMat(inp.value, it.val.length, it.val[0].length); pv.innerHTML = r.err !== undefined ? '<span class="fine">' + esc(r.err) + '</span>' : 'lu : ' + tx(mtex(r.m)); return; }
+  if (MX[it.type]) { const r = readVec(inp.value); pv.innerHTML = r.err !== undefined ? '<span class="fine">' + esc(r.err) + '</span>' : 'lu : ' + tx(vrow(r.v)); return; }
+  const P = parseF(inp.value, it.vars, false);
+  pv.innerHTML = P.err !== undefined ? '<span class="fine">' + esc(P.err) + '</span>' : 'lu : ' + tx(texF(P.ast));
+}
+const HELP = '<p class="fine" style="margin-top:12px">Écriture : vecteur <code>(1, -2, 1/2)</code> ; matrice ligne par ligne, lignes séparées par <code>;</code> : <code>1, 2; 3, 4</code> ; fractions <code>3/2</code> plutôt que des virgules décimales ; \\(\\lambda\\) s\'écrit <code>l</code> ; exponentielle <code>e^2</code>, <code>e^(-1)</code>, <code>2e^3 - e</code>. Un vecteur propre ou un générateur de noyau est accepté à un facteur près.</p>';
+
+/* =====================================================================
+   COMPÉTENCES ET PROGRESSION (mêmes règles que les autres matières)
+   ===================================================================== */
+const CH = ['Espaces vectoriels', 'Applications linéaires et matrices', 'Déterminants et systèmes', 'Réduction et isométries'];
+const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, K, esc }) : {};
+const SK = [
+  { id: 'famille', ch: 0, name: 'Famille libre, base, rang', fiche: 0 },
+  { id: 'coords', ch: 0, name: 'Coordonnées dans une base', fiche: 0 },
+  { id: 'supp', ch: 0, name: 'Sous-espaces supplémentaires', fiche: 0 },
+  { id: 'matf', ch: 1, name: 'Matrice d\'une application linéaire', fiche: 1 },
+  { id: 'noyim', ch: 1, name: 'Noyau, image, théorème du rang', fiche: 1 },
+  { id: 'passage', ch: 1, name: 'Changement de base', fiche: 2 },
+  { id: 'det', ch: 2, name: 'Déterminants', fiche: 3 },
+  { id: 'gauss', ch: 2, name: 'Système avec paramètre (Gauss)', fiche: 4 },
+  { id: 'lu', ch: 2, name: 'Factorisation LU (Crout)', fiche: 4 },
+  { id: 'polcar', ch: 3, name: 'Polynôme caractéristique, spectre', fiche: 5 },
+  { id: 'espropre', ch: 3, name: 'Sous-espaces propres, diagonalisation', fiche: 5 },
+  { id: 'jordan', ch: 3, name: 'Forme de Jordan', fiche: 6 },
+  { id: 'expm', ch: 3, name: 'Exponentielle de matrice', fiche: 6 },
+  { id: 'isom', ch: 3, name: 'Isométries, matrices orthogonales', fiche: 7 }
+];
+
+let CUR = null, EXAM = null;
+function findItem(id) {
+  if (CUR && CUR.ex) { const it = CUR.ex.items.find(x => x.id === id); if (it) return it; }
+  if (EXAM && EXAM.exs) for (const ex of EXAM.exs) for (const p of ex.parts) { const it = p.items.find(x => x.id === id); if (it) return it; }
+  return null;
+}
+const ANS = it => it.type === 'expr' || it.type === 'polc' ? `<p>Formule attendue : \\(${it.sol}\\)</p>` : (MX[it.type] || it.type === 'mset') && it.sol ? `<p>Réponse attendue pour \\(${it.lab}\\) : \\(${it.sol}\\)${it.type === 'line' ? ' (ou un multiple non nul)' : ''}</p>` : '';
+function exHTML(ex) {
+  return `<article class="card ex"><h2>${esc(ex.title)}</h2><div class="q">${ex.q}</div>
+    <div class="items">${ex.items.map(it => itemHTML(it, it.id, (CUR && CUR.ans[it.id]) || '')).join('')}</div>
+    ${ex.items.some(it => it.type !== 'choice') ? HELP : ''}
+    <div class="actions"><button type="button" class="btn btn-primary" data-act="check">Vérifier</button></div>
+    <details class="corr"><summary>Correction</summary><div class="expl">${ex.corr}${ex.items.map(ANS).join('')}</div></details></article>`;
+}
+function renderEx() {
+  const host = $('#exHost'); if (!host || !CUR) return;
+  if (E.lessonGate(host)) return;
+  const k = CUR.k, s = skS(pst(), k.id);
+  host.innerHTML = (CUR.mode === 'path' ? `<div class="strip"><span class="fine">${esc(CH[k.ch])}</span><b>${esc(k.name)}</b><span class="lvl">${[0, 1, 2].map(i => `<i class="${i <= CUR.d ? 'on' : ''}"></i>`).join('')} niveau ${CUR.d + 1}/3</span>${CUR.review ? '<span class="tag-rev">Révision</span>' : ''}<span style="flex:1"></span>${E.learnBtn(k)}<button type="button" class="btn btn-ghost" data-fiche="${k.fiche}">Fiche du cours</button></div>`
+    + (s.ko >= 2 && !CUR.review ? '<div class="card" style="padding:14px 18px;background:var(--warn-soft)"><b>On ralentit.</b> Les deux derniers essais n\'étaient pas bons : exercice plus simple. Relis la fiche du cours, puis la correction si tu bloques.</div>' : '') : '')
+    + exHTML(CUR.ex);
+  mathIn(host);
+  CUR.ex.items.forEach(it => { if (it.id in CUR.first) { const fb = $(`.it[data-id="${it.id}"] .fb`, host); if (fb) fb.innerHTML = fbHTML(check(it, valOf(host, it.id))); } });
+  $$('input[data-expr], input[data-mx]', host).forEach(preview);
+  E.decorateEx(host);
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function checkCur() {
+  if (!CUR || CUR.done) return;
+  const host = $('#exHost');
+  CUR.ex.items.forEach(it => {
+    const r = check(it, valOf(host, it.id)), fb = $(`.it[data-id="${it.id}"] .fb`, host);
+    if (fb) fb.innerHTML = fbHTML(r);
+    if (r.st !== 'empty' && r.st !== 'err' && !(it.id in CUR.first)) CUR.first[it.id] = r.st === 'ok' && !CUR.peek ? E.credit() : 0;
+  });
+  saveCur();
+  if (CUR.ex.items.every(it => it.id in CUR.first)) finish(CUR.ex.items.reduce((a, it) => a + CUR.first[it.id], 0) / CUR.ex.items.length);
+}
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+let VIEW = 'home';
+// date du CC : subjects.js (emploi du temps, sinon l'agenda général du cycle prépa 2)
+function nextCC() { return SiteSubjects.cc('m3'); }
+function vHome() {
+  const P = pst(), done = SK.filter(k => isVal(skS(P, k.id))).length, cc = nextCC();
+  const days = cc ? Math.round((new Date(new Date(cc).toDateString()) - new Date(new Date().toDateString())) / 864e5) : null;
+  const when = cc ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc) : 'date à confirmer';
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">MATH-S3 · Algèbre linéaire · F. Mahé</p><h1>Réussir l'examen d'algèbre linéaire</h1>
+    <p class="lede">L'examen de Maths 3 dure <b>2 h</b>. Les quatre sujets de 2022 à 2025 ont tous la même forme : une <b>grosse étude de matrice</b> (noyau, image, polynôme caractéristique, sous-espaces propres, diagonalisation, forme de Jordan, exponentielle), une <b>application linéaire</b> (matrice, changement de base, polynômes de \\(\\mathbb R_2[X]\\), rotations et symétries) et un <b>système avec paramètre</b> résolu par Gauss, souvent suivi d'une factorisation LU.</p></div>
+    <section class="card"><div class="count"><b>${days == null ? 'À confirmer' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>Examen de Maths 3 : ${esc(when)}</span></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, des bases d'espaces vectoriels jusqu'à la forme de Jordan. La progression s'adapte à tes résultats.</p>
+        <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
+      <section class="card"><h2>Sujet blanc (2 h)</h2><p class="sub">3 exercices notés sur 20, au format des annales : réduction d'une matrice (10 pts), application linéaire (5 pts), système et LU (5 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+        <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
+    </div>
+    <section class="card"><h2>Les annales</h2><p class="sub">Les examens du 16/12/2022, du 21/12/2023, du 16/12/2024 et du 18/12/2025. Celui de 2025 est repris en entier dans l'onglet Sujet blanc, avec la correction : matrice 4 × 4 avec deux blocs de Jordan, matrice compagnon, \\(\\exp(T)\\), endomorphisme \\(P \\mapsto P + (1 - X)P'\\) et deux systèmes de Gauss.</p></section>`;
+  mathIn(app);
+}
+let FREE = { id: 'famille', d: 0 };
+function vExos() {
+  app.innerHTML = `<div><p class="eyebrow">Entraînement libre</p><h1>Exercices par type</h1><p class="lede">Choisis un type d'exercice et un niveau. Les matrices et les valeurs changent à chaque fois.</p></div>
+    <section class="card"><div class="seg">${SK.map(k => `<button type="button" data-ft="${k.id}" aria-pressed="${k.id === FREE.id}">${esc(k.name)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:12px"><div class="seg">${[0, 1, 2].map(d => `<button type="button" data-fd="${d}" aria-pressed="${d === FREE.d}">Niveau ${d + 1}</button>`).join('')}</div><span class="sp"></span><button type="button" class="btn btn-primary" data-act="again">Nouvel exercice</button></div></section>
+    <div id="exHost" style="display:grid;gap:16px"></div>`;
+  startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+}
+
+/* ---------- Cours ---------- */
+const FICHES = [
+  ['1. Espaces vectoriels, bases, sommes directes', 'chap. 3', `<ul><li><b>Sous-espace vectoriel</b> : contient 0 et stable par combinaison linéaire (\\(\\lambda u + v \\in F\\)). Exemple d'examen : \\(\\{f \\mid f(2022) = 0\\}\\) en est un ; \\(\\{f \\mid f(0) = 1\\}\\) non (ne contient pas 0).</li><li><b>Famille libre</b> : \\(\\sum\\lambda_iu_i = 0 \\Rightarrow\\) tous les \\(\\lambda_i = 0\\). <b>Base</b> : libre et génératrice. En dimension \\(n\\), \\(n\\) vecteurs libres forment une base ; \\(n\\) vecteurs de \\(\\mathbb R^n\\) forment une base si et seulement si leur déterminant est non nul.</li><li><b>Rang</b> d'une famille = dimension de l'espace engendré, calculé par les « zéros échelonnés » (Gauss sur les vecteurs).</li><li><b>Coordonnées</b> de \\(w\\) dans \\((u_1, \\dots, u_n)\\) : résoudre \\(\\sum x_iu_i = w\\).</li><li><b>Supplémentaires</b> : \\(E = F \\oplus G\\) si \\(F + G = E\\) et \\(F \\cap G = \\{0\\}\\). En dimension finie : \\(\\dim F + \\dim G = \\dim E\\) et la réunion des bases est une base. Grassmann : \\(\\dim(F + G) = \\dim F + \\dim G - \\dim(F \\cap G)\\).</li><li>\\(\\mathbb R_n[X]\\) : dimension \\(n + 1\\), base canonique \\((1, X, \\dots, X^n)\\). \\(P(a) = P'(a) = 0\\) : \\(a\\) racine double, \\(P = (X - a)^2Q\\).</li></ul>
+    <div class="box key"><h5>À savoir faire</h5>Montrer qu'une famille est une base (déterminant), donner les coordonnées d'un vecteur, dire si deux sous-espaces sont supplémentaires, donner une base d'un sous-espace de polynômes et d'un supplémentaire.</div>
+    <div class="box warn"><h5>Pièges</h5>Deux sous-espaces dont les dimensions s'ajoutent bien ne sont pas forcément supplémentaires : il faut aussi \\(F \\cap G = \\{0\\}\\) · un supplémentaire n'est pas unique, et ce n'est pas le complémentaire ensembliste.</div>`],
+  ['2. Applications linéaires : matrice, noyau, image', 'chap. 4 et 5', `<ul><li>\\(f\\) linéaire : \\(f(\\lambda u + v) = \\lambda f(u) + f(v)\\). Elle est déterminée par les images d'une base.</li><li><b>Matrice</b> dans une base : la colonne \\(j\\) contient les coordonnées de \\(f(e_j)\\). Pour des polynômes : calculer \\(g(1)\\), \\(g(X)\\), \\(g(X^2)\\).</li><li>\\(\\ker f = \\{u \\mid f(u) = 0\\}\\) : résoudre \\(AX = 0\\). \\(\\mathrm{Im} f = \\mathrm{Vect}(f(e_1), \\dots, f(e_n))\\) : engendré par les colonnes de \\(A\\) (garder celles des pivots).</li><li><b>Théorème du rang</b> : \\(\\dim E = \\dim\\ker f + \\mathrm{rg} f\\).</li><li>\\(f\\) endomorphisme en dimension finie : injectif \\(\\iff\\) surjectif \\(\\iff\\) bijectif (automorphisme) \\(\\iff \\det A \\neq 0 \\iff \\ker f = \\{0\\}\\).</li></ul>
+    <div class="box key"><h5>À savoir faire</h5>Écrire la matrice à partir de \\(f(e_1) = u_1\\), \\(f(e_2) = u_2\\) ; trouver un vecteur \\(a\\) tel que \\(\\ker f = \\mathrm{Vect}(a)\\) ; trouver \\(b\\) tel que \\(f(b) = a\\) (résoudre \\(AX = a\\)) ; dire si \\(\\ker f\\) et \\(\\mathrm{Im} f\\) sont supplémentaires.</div>
+    <div class="box warn"><h5>Pièges</h5>Les images en <b>colonnes</b>, pas en lignes · \\(\\ker f \\oplus \\mathrm{Im} f = E\\) n'est pas automatique : les dimensions s'ajoutent toujours, mais l'intersection peut être non nulle (matrice nilpotente).</div>`],
+  ['3. Changement de base', 'chap. 5', `<ul><li><b>Matrice de passage</b> \\(P\\) de \\(\\mathcal B\\) à \\(\\mathcal B'\\) : ses colonnes sont les coordonnées des vecteurs de \\(\\mathcal B'\\) dans \\(\\mathcal B\\).</li><li>Vecteur : \\(X = PX'\\), donc \\(X' = P^{-1}X\\).</li><li>Endomorphisme : \\(A' = P^{-1}AP\\) (\\(A\\) et \\(A'\\) sont <b>semblables</b> : même déterminant, même trace, même polynôme caractéristique, même rang).</li><li>Inverse : \\(2\\times2\\), \\(\\begin{pmatrix}a & b \\\\ c & d\\end{pmatrix}^{-1} = \\dfrac{1}{ad - bc}\\begin{pmatrix}d & -b \\\\ -c & a\\end{pmatrix}\\) ; sinon Gauss-Jordan sur \\((P \\mid I)\\).</li></ul>
+    <div class="box key"><h5>Astuce d'examen</h5>Pour la matrice de \\(f\\) dans \\(\\mathcal B' = (a, b, c, d)\\), pas besoin de calculer \\(P^{-1}\\) : on exprime \\(f(a)\\), \\(f(b)\\)… dans \\(\\mathcal B'\\) et on les range en colonnes (2025 : \\(f(a) = 0\\), \\(f(b) = a\\), \\(f(c) = -c\\)).</div>`],
+  ['4. Déterminants', 'chap. 6', `<ul><li>\\(2\\times2\\) : \\(ad - bc\\). \\(3\\times3\\) : règle de Sarrus, ou développement selon une ligne ou une colonne (signes \\((-1)^{i+j}\\)).</li><li>Règles : ajouter à une ligne un multiple d'une autre ne change rien ; échanger deux lignes change le signe ; multiplier une ligne par \\(\\lambda\\) multiplie le déterminant par \\(\\lambda\\).</li><li>Triangulaire (ou triangulaire par blocs) : produit des termes (des déterminants) diagonaux.</li><li>\\(\\det(AB) = \\det A\\det B\\), \\(\\det({}^tA) = \\det A\\), \\(A\\) inversible \\(\\iff \\det A \\neq 0\\).</li></ul>
+    <div class="box warn"><h5>Pièges</h5>\\(\\det(\\lambda A) = \\lambda^n\\det A\\), pas \\(\\lambda\\det A\\) · avec un paramètre, <b>factoriser</b> le déterminant : les valeurs critiques en sortent directement.</div>`],
+  ['5. Systèmes linéaires : Gauss, LU', 'chap. 6', `<ol><li><b>Gauss</b> : avec le pivot de la ligne 1, annuler \\(x\\) dans les lignes suivantes (\\(L_i \\leftarrow L_i - \\frac{a_{i1}}{a_{11}}L_1\\)), puis \\(y\\)… jusqu'à un système triangulaire supérieur. Remontée : \\(z\\), puis \\(y\\), puis \\(x\\).</li><li><b>Avec un paramètre</b> \\(m\\) : les pivots dépendent de \\(m\\). Cas général (tous les pivots non nuls) : solution unique, un point. Pour chaque valeur qui annule un pivot, reprendre le système : une ligne \\(0 = c\\) avec \\(c \\neq 0\\) donne <b>aucune solution</b>, sinon une <b>infinité</b> (droite si rang 2, plan si rang 1).</li><li>Rang de \\(A\\) = nombre de pivots non nuls ; \\(\\ker f\\) = solutions du système homogène.</li><li><b>Crout (LU)</b> : \\(A = LU\\), \\(L\\) triangulaire inférieure avec des 1 sur la diagonale (les multiplicateurs de Gauss rangés sous la diagonale), \\(U\\) la matrice échelonnée. Résolution : descente \\(LY = b\\), remontée \\(UX = Y\\). Existe si les mineurs principaux sont non nuls.</li></ol>
+    <div class="box key"><h5>Format de l'examen</h5>Chaque année : « appliquer la méthode de Gauss pour transformer (1) en système triangulaire supérieur », « résoudre en fonction de \\(m\\) et donner une interprétation géométrique », « en déduire le rang de \\(A\\) et le noyau », « pour \\(m = 2\\), la décomposition de Crout ».</div>
+    <div class="box warn"><h5>Pièges</h5>Ne jamais diviser par une expression en \\(m\\) sans écarter les valeurs qui l'annulent · interprétation : trois plans qui se coupent en un point, une droite, ou pas du tout.</div>`],
+  ['6. Valeurs propres, diagonalisation', 'chap. 5 et 7', `<ul><li>\\(\\lambda\\) valeur propre si \\(\\ker(A - \\lambda I) \\neq \\{0\\}\\) ; les vecteurs non nuls de \\(E_\\lambda = \\ker(A - \\lambda I)\\) sont les vecteurs propres.</li><li><b>Polynôme caractéristique</b> \\(\\chi_A(\\lambda) = \\det(A - \\lambda I)\\) : ses racines sont les valeurs propres ; l'ordre de la racine est la <b>multiplicité algébrique</b>. Somme des valeurs propres = trace, produit = déterminant.</li><li><b>Multiplicité géométrique</b> \\(= \\dim E_\\lambda = n - \\mathrm{rg}(A - \\lambda I)\\), toujours entre 1 et l'algébrique.</li><li><b>Diagonalisable</b> \\(\\iff\\) \\(\\chi_A\\) scindé et, pour chaque \\(\\lambda\\), géométrique = algébrique. Valeurs propres toutes distinctes : diagonalisable. Alors \\(A = PDP^{-1}\\), \\(P\\) = vecteurs propres en colonnes.</li><li>Matrice triangulaire : valeurs propres sur la diagonale.</li></ul>
+    <div class="box key"><h5>À savoir faire</h5>Développer et factoriser \\(\\chi_A\\) (chercher une racine évidente, ou développer selon une ligne pleine de zéros) ; calculer chaque \\(E_\\lambda\\) ; justifier « diagonalisable » ou « pas diagonalisable » par les dimensions.</div>
+    <div class="box warn"><h5>Pièges</h5>Avec des paramètres (2024 : \\(a\\), \\(b\\)), la multiplicité géométrique peut changer selon leur valeur : discuter · un vecteur propre n'est jamais nul.</div>`],
+  ['7. Jordan et exponentielle de matrice', 'chap. 7', `<ul><li>Bloc de Jordan \\(J_k(\\lambda)\\) : \\(\\lambda\\) sur la diagonale, des 1 juste au-dessus. Une valeur propre de multiplicités algébrique \\(m\\) et géométrique \\(g\\) donne \\(g\\) blocs de tailles totales \\(m\\).</li><li>Construire la base (une chaîne par bloc) : \\(w_1\\) vecteur propre, puis \\(w_2\\) solution de \\((A - \\lambda I)w_2 = w_1\\), puis \\(w_3\\) avec \\((A - \\lambda I)w_3 = w_2\\)… Alors \\(f(w_2) = w_1 + \\lambda w_2\\) : c'est le 1 au-dessus de la diagonale. \\(J = P^{-1}AP\\), \\(P = (w_1\\ w_2 \\dots)\\).</li><li>\\(\\exp(A) = \\sum_k \\dfrac{A^k}{k!}\\). Diagonale : \\(\\exp(\\mathrm{diag}(\\lambda_i)) = \\mathrm{diag}(e^{\\lambda_i})\\). Si \\(A = PBP^{-1}\\) : \\(\\exp(A) = P\\exp(B)P^{-1}\\).</li><li>Bloc de Jordan : \\(J = \\lambda I + N\\), \\(N\\) nilpotente et qui commute avec \\(\\lambda I\\) : \\(\\exp(J) = e^\\lambda(I + N + \\frac{N^2}{2} + \\dots)\\), la somme s'arrête. Exemple : \\(\\exp\\begin{pmatrix}\\lambda & 1 \\\\ 0 & \\lambda\\end{pmatrix} = e^\\lambda\\begin{pmatrix}1 & 1 \\\\ 0 & 1\\end{pmatrix}\\).</li></ul>
+    <div class="box warn"><h5>Pièges</h5>\\(\\exp(A + B) = \\exp A\\exp B\\) seulement si \\(AB = BA\\) · \\(\\exp(0) = I\\), donc un bloc nul donne des 1 sur la diagonale, pas des 0.</div>`],
+  ['8. Isométries et matrices orthogonales', 'chap. 7', `<ul><li>Isométrie : conserve la norme (et le produit scalaire). En base orthonormée, sa matrice est <b>orthogonale</b> : \\({}^tQQ = I\\), c'est-à-dire colonnes orthonormées. Alors \\(\\det Q = \\pm1\\) et \\(Q^{-1} = {}^tQ\\).</li><li>Rotation plane d'angle \\(\\theta\\) : \\(\\begin{pmatrix}\\cos\\theta & -\\sin\\theta \\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix}\\), déterminant 1.</li><li>Rotation de l'espace d'axe \\(\\mathrm{Vect}(e_3)\\) : \\(\\begin{pmatrix}\\cos\\theta & -\\sin\\theta & 0 \\\\ \\sin\\theta & \\cos\\theta & 0 \\\\ 0 & 0 & 1\\end{pmatrix}\\).</li><li>Symétrie orthogonale d'axe \\(D = \\mathrm{Vect}(e_3)\\) : \\(\\mathrm{diag}(-1, -1, 1)\\) ; par rapport à un plan : un seul \\(-1\\).</li><li>Une matrice symétrique réelle est diagonalisable en base orthonormée.</li></ul>
+    <div class="box key"><h5>Examen 2023</h5>Matrice de \\(f\\) (rotation d'axe \\(e_3\\), angle \\(\\pi/2\\)), de \\(g\\) (symétrie d'axe \\(e_3\\)), de \\(f\\circ g\\) = produit des matrices, puis montrer que c'est une isométrie (\\({}^tMM = I\\)).</div>`],
+  ['9. Méthode pour l\'examen', 'méthode', `<p>2 h, 3 ou 4 exercices, barème indicatif. Le gros exercice (10 à 12 points) enchaîne les questions : une erreur de calcul au début coûte cher, donc <b>vérifier</b> à chaque étape.</p>
+    <ol><li>Noyau : vérifier \\(Aa = 0\\). Vecteur propre : vérifier \\(Av = \\lambda v\\). Antécédent : vérifier \\(Ab = a\\).</li><li>Polynôme caractéristique : somme des racines = trace, produit = déterminant.</li><li>Base : un déterminant non nul suffit, en le disant (« \\(n\\) vecteurs libres en dimension \\(n\\) »).</li><li>Système avec paramètre : écrire clairement les cas (\\(m \\neq \\dots\\), \\(m = \\dots\\)) et l'interprétation géométrique.</li><li>Jordan : donner la matrice \\(J\\) ET la base, et la relation \\(J = P^{-1}AP\\) (ou \\(\\exp A = P\\exp(J)P^{-1}\\)).</li></ol>`]
+];
+function vCours(open) {
+  app.innerHTML = `<div><p class="eyebrow">Algèbre linéaire · Maths 3 · examen de 2 h</p><h1>Le cours utile</h1><p class="lede">Le poly de Maths 3 (chapitres 3 à 7) condensé en 9 fiches, centrées sur ce que demandent les quatre derniers examens.</p></div>
+    ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
+    ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
+  mathIn(app);
+  if (open != null) { const f = $('#fiche' + open); if (f) setTimeout(() => f.scrollIntoView({ behavior: 'smooth' }), 60); }
+}
+
+/* ---------- Sujet blanc ---------- */
+const DUR = 7200;
+const EXAM_PLAN = [['Exercice 1 · Réduction d\'une matrice', [['polcar', 2], ['espropre', 1], ['jordan', 1], ['expm', 1]], 10], ['Exercice 2 · Application linéaire', [['matf', 2], ['noyim', 1], ['passage', 0]], 5], ['Exercice 3 · Système linéaire', [['gauss', 1], ['lu', 1]], 5]];
+/* =====================================================================
+   VRAI EXAMEN RETAPÉ (moteur annCard / annRender de core.js)
+   Examen du 18/12/2025 (Maths 3, CUPGE 2, 2 h, barème indicatif 11 + 5 + 4 ; pas de corrigé fourni : réponses
+   calculées et vérifiées). pts = points, sk = compétence du parcours, Sf = ce qui se rédige sur la feuille.
+   ===================================================================== */
+const Pt = (it, pts, sk) => Object.assign(it, { pts, sk });
+const Sf = (lab, sol, pts, sk) => ({ type: 'self', lab, sol, pts, sk });
+const A25 = [[-1, -1, 0, 0], [0, 0, 0, 0], [-2, 0, -1, 1], [-1, 0, 0, 0]], I4 = eye(4);
+const ANN = [{
+  id: 'exam-2025', title: 'Examen du 18/12/2025', sub: 'Maths 3 · 3 exercices · 2 h', dur: 7200, help: HELP,
+  rules: 'Durée 2 h, barème indicatif (11 + 5 + 4). Les documents et la calculatrice ne sont pas précisés sur le sujet : fais-le sans. Résultats dans les cases, justifications sur ta feuille.',
+  exos: [
+    { title: 'Exercice 1 · Endomorphisme de R⁴', parts: [
+      { title: 'Questions 1 à 6', q: `<p>Soit \\(\\mathcal B = (e_1, e_2, e_3, e_4)\\) la base canonique de \\(\\mathbb R^4\\) et \\(f\\) l'endomorphisme de matrice</p>\\[A = ${mtex(A25)}.\\]<p>1. Déterminer un vecteur \\(a\\) non nul tel que \\(\\ker f = \\mathrm{Vect}(a)\\).<br>2. Déterminer un vecteur \\(b\\) tel que \\(a = f(b)\\).<br>3. Déterminer un vecteur \\(c\\) non nul tel que \\(f(c) = -c\\).<br>4. Soit \\(d = (-1, 0, 0, -1)\\) ; montrer que \\(\\mathcal B' = (a, b, c, d)\\) est une base de \\(\\mathbb R^4\\).<br>5. Exprimer \\(f(d)\\) dans la base \\(\\mathcal B'\\).<br>6. Déterminer la matrice \\(T\\) de \\(f\\) dans la base \\(\\mathcal B'\\).</p><p class="fine">Pour la suite, prendre \\(a = (0, 0, 1, 1)\\), \\(b = (-1, 1, 1, 0)\\) et \\(c = (0, 0, 1, 0)\\).</p>`,
+        items: [
+          Pt(Ln('a', [0, 0, 1, 1]), 1, 'noyim'),
+          Pt(So('b \\text{ (avec } f(b) = (0, 0, 1, 1))', A25, [0, 0, 1, 1], '(-1, 1, 1, 0)'), 1, 'noyim'),
+          Pt(Ln('c', [0, 0, 1, 0]), 1, 'espropre'),
+          Sf('4. la base', '\\(\\det(a, b, c, d) \\neq 0\\) (développer selon la 2e ligne, seul \\(b\\) a une 2e coordonnée non nulle) : 4 vecteurs libres en dimension 4.', 1, 'famille'),
+          Pt(Vc('f(d)_{\\mathcal B\'}', [0, 0, 1, -1]), .5, 'passage'),
+          Pt(Mt('T', [[0, 1, 0, 0], [0, 0, 0, 0], [0, 0, -1, 1], [0, 0, 0, -1]]), 1.5, 'jordan')],
+        corr: `<p>1. \\(AX = 0\\) : la ligne 4 donne \\(x_1 = 0\\), la ligne 1 \\(x_2 = 0\\), la ligne 3 \\(x_3 = x_4\\) : \\(\\ker f = \\mathrm{Vect}(0, 0, 1, 1)\\).</p><p>2. \\(AX = a\\) : \\(x_1 = -1\\), \\(x_2 = 1\\), \\(x_3 = x_4 + 1\\) ; par exemple \\(b = (-1, 1, 1, 0)\\).</p><p>3. \\((A + I)X = 0\\) : \\(c = (0, 0, 1, 0)\\).</p><p>5. \\(f(d) = (1, 0, 1, 1) = c - d\\) : coordonnées \\((0, 0, 1, -1)\\).</p><p>6. \\(f(a) = 0\\), \\(f(b) = a\\), \\(f(c) = -c\\), \\(f(d) = c - d\\) en colonnes : deux blocs de Jordan, \\(J_2(0)\\) et \\(J_2(-1)\\).</p>` },
+      { title: 'Questions 7 à 12', q: `<p>7. Quel est le rang de \\(A\\) ?<br>8. Donner la multiplicité algébrique et la multiplicité géométrique de chaque valeur propre de \\(A\\).<br>9. Soit \\(v = (2, -1, -1, 1)\\). Montrer que \\(\\mathcal B'' = (v, f(v), f^2(v), f^3(v))\\) est une base de \\(\\mathbb R^4\\).<br>10. Calculer \\(f^4(v)\\) et montrer que \\(f^4(v) = -2f^3(v) - f^2(v)\\). En déduire la matrice \\(C\\) de \\(f\\) dans \\(\\mathcal B''\\).<br>11. Montrer que \\(C\\) et \\(T\\) sont semblables.<br>12. Calculer \\(\\exp(T)\\).</p>`,
+        items: [
+          Pt(K('\\mathrm{rg}\\,A', 3, '3'), .5, 'noyim'),
+          Pt(K('\\text{mult. algébrique de } 0', 2, '2'), .25, 'polcar'), Pt(K('\\text{mult. géométrique de } 0', 1, '1'), .25, 'espropre'),
+          Pt(K('\\text{mult. algébrique de } -1', 2, '2'), .25, 'polcar'), Pt(K('\\text{mult. géométrique de } -1', 1, '1'), .25, 'espropre'),
+          Pt(Vc('f^4(v)', [1, 0, 4, 1]), .5, 'matf'),
+          Pt(Mt('C', [[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, -1], [0, 0, 1, -2]]), 1, 'passage'),
+          Sf('11. la similitude', '\\(C\\) et \\(T\\) sont deux matrices du même endomorphisme \\(f\\), dans deux bases : \\(T = R^{-1}CR\\) avec \\(R\\) la matrice de passage de \\(\\mathcal B\'\'\\) à \\(\\mathcal B\'\\).', .5, 'passage'),
+          Pt(Mt('\\exp(T)', [[1, 1, 0, 0], [0, 1, 0, 0], [0, 0, 1 / Math.E, 1 / Math.E], [0, 0, 0, 1 / Math.E]], mtex([['1', '1', '0', '0'], ['0', '1', '0', '0'], ['0', '0', 'e^{-1}', 'e^{-1}'], ['0', '0', '0', 'e^{-1}']])), 1.5, 'expm')],
+        corr: `<p>7. \\(\\dim\\ker f = 1\\), donc \\(\\mathrm{rg} A = 4 - 1 = 3\\).</p><p>8. \\(\\chi_A(\\lambda) = \\lambda^2(\\lambda + 1)^2\\) (lisible sur \\(T\\), triangulaire) : 0 et \\(-1\\) de multiplicité algébrique 2, chacun avec un sous-espace propre de dimension 1 (\\(\\ker f = \\mathrm{Vect}(a)\\), \\(E_{-1} = \\mathrm{Vect}(c)\\)) : \\(A\\) n'est pas diagonalisable.</p><p>9-10. \\(f(v) = (-1, 0, -2, -2)\\), \\(f^2(v) = (1, 0, 2, 1)\\), \\(f^3(v) = (-1, 0, -3, -1)\\), \\(f^4(v) = (1, 0, 4, 1)\\) ; \\(\\det(v, f(v), f^2(v), f^3(v)) = 1\\). Matrice compagnon : \\(C = ${mtex([[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, -1], [0, 0, 1, -2]])}\\).</p><p>12. \\(T\\) est diagonale par blocs : \\(\\exp\\begin{pmatrix}0 & 1 \\\\ 0 & 0\\end{pmatrix} = \\begin{pmatrix}1 & 1 \\\\ 0 & 1\\end{pmatrix}\\) et \\(\\exp\\begin{pmatrix}-1 & 1 \\\\ 0 & -1\\end{pmatrix} = e^{-1}\\begin{pmatrix}1 & 1 \\\\ 0 & 1\\end{pmatrix}\\).</p>` }] },
+    { title: 'Exercice 2 · Endomorphisme de R₂[X]', parts: [{
+      q: '<p>Soit \\(g : \\mathbb R_2[X] \\to \\mathbb R[X]\\) définie par \\(g(P) = P + (1 - X)P\'\\), et \\(\\mathcal B = (1, X, X^2)\\).</p><p>1. Montrer que \\(g\\) est un endomorphisme de \\(\\mathbb R_2[X]\\).<br>2. Déterminer la matrice de \\(g\\) dans \\(\\mathcal B\\).<br>3. Déterminer le noyau et l\'image de \\(g\\).<br>4. \\(\\mathrm{Im}(g)\\) et \\(\\ker(g)\\) sont-ils supplémentaires dans \\(\\mathbb R_2[X]\\) ?</p>',
+      items: [
+        Sf('1. endomorphisme', 'Linéarité de la dérivation et du produit par \\(1 - X\\) ; si \\(P = a + bX + cX^2\\), \\(g(P) = (a + b) + 2cX - cX^2\\) est de degré au plus 2.', 1, 'matf'),
+        Pt(Mt('M_{\\mathcal B}(g)', [[1, 1, 0], [0, 0, 2], [0, 0, -1]]), 1.5, 'matf'),
+        Pt(Ln('\\ker g \\text{ (coordonnées dans } \\mathcal B)', [1, -1, 0]), 1, 'noyim'),
+        Pt(K('\\dim\\mathrm{Im}\\,g', 2, '2'), .5, 'noyim'),
+        Pt(Ch('\\(\\mathrm{Im}(g)\\) et \\(\\ker(g)\\) supplémentaires ?', YN, 'o'), 1, 'supp')],
+      corr: '<p>\\(g(1) = 1\\), \\(g(X) = X + (1 - X) = 1\\), \\(g(X^2) = X^2 + 2X(1 - X) = 2X - X^2\\) : colonnes \\((1, 0, 0)\\), \\((1, 0, 0)\\), \\((0, 2, -1)\\).</p><p>\\(\\ker g = \\mathrm{Vect}(1 - X)\\) ; \\(\\mathrm{Im}\\, g = \\mathrm{Vect}(1, 2X - X^2)\\), de dimension 2 (théorème du rang). \\(1 - X\\) n\'est pas combinaison de \\(1\\) et \\(2X - X^2\\) (pas de \\(X^2\\) sans \\(X\\)) : intersection nulle, dimensions \\(1 + 2 = 3\\), donc supplémentaires.</p>' }] },
+    { title: 'Exercice 3 · Méthode de Gauss', parts: [{
+      q: `<p>1. Résoudre, en fonction des paramètres réels \\(a\\), \\(b\\), \\(c\\) :</p>\\[${systex([[1, 2, 3], [1, 3, 8], [1, 2, 2]], ['a', 'b', 'c'])}\\]<p>2. Résoudre en fonction du paramètre réel \\(k\\) :</p>\\[${systex([[1, 1, -1], [1, 2, 1], [1, 1, 'k^2 - 5']], [2, 3, 'k'])}\\]`,
+      items: [
+        Pt(Ex('x', ['a', 'b', 'c'], v => 10 * v.a - 2 * v.b - 7 * v.c, '10a - 2b - 7c'), .5, 'gauss'), Pt(Ex('y', ['a', 'b', 'c'], v => -6 * v.a + v.b + 5 * v.c, '-6a + b + 5c'), .5, 'gauss'), Pt(Ex('z', ['a', 'b', 'c'], v => v.a - v.c, 'a - c'), .5, 'gauss'),
+        Pt(Ex('z \\text{ (pour } k \\neq \\pm 2)', ['k'], v => 1 / (v.k + 2), '\\dfrac{1}{k + 2}'), .5, 'gauss'), Pt(Ex('x \\text{ (pour } k \\neq \\pm 2)', ['k'], v => (v.k + 5) / (v.k + 2), '\\dfrac{k + 5}{k + 2}'), .5, 'gauss'),
+        Pt(Ch('Pour \\(k = 2\\)', [['0', 'aucune solution'], ['1', 'une seule solution'], ['d', 'une infinité (une droite)']], 'd'), .5, 'gauss'),
+        Pt(Ch('Pour \\(k = -2\\)', [['0', 'aucune solution'], ['1', 'une seule solution'], ['d', 'une infinité (une droite)']], '0'), 1, 'gauss')],
+      corr: `<p>1. \\(L_2 - L_1\\) : \\(y + 5z = b - a\\) ; \\(L_3 - L_1\\) : \\(-z = c - a\\). Donc \\(z = a - c\\), \\(y = b - a - 5(a - c) = -6a + b + 5c\\), \\(x = a - 2y - 3z = 10a - 2b - 7c\\).</p><p>2. \\(L_2 - L_1\\) : \\(y + 2z = 1\\) ; \\(L_3 - L_1\\) : \\((k^2 - 4)z = k - 2\\). Si \\(k \\neq \\pm2\\) : \\(z = \\dfrac{1}{k + 2}\\), \\(y = \\dfrac{k}{k + 2}\\), \\(x = \\dfrac{k + 5}{k + 2}\\). Si \\(k = 2\\) : \\(0 = 0\\), \\(z = t\\) libre, \\((x, y, z) = (1 + 3t, 1 - 2t, t)\\), une droite. Si \\(k = -2\\) : \\(0 = -4\\), aucune solution.</p>` }] }
+  ]
+}];
+
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function vBlanc() {
+  const E = ls.get(EK, null);
+  if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }
+  if (EXAM) return renderExam();
+  const H = ls.get(HK, []);
+  app.innerHTML = `<div><p class="eyebrow">Conditions réelles · 2 h · noté sur 20</p><h1>Sujet blanc</h1><p class="lede">3 exercices au format des annales : réduction d'une matrice (10 points), application linéaire (5 points), système avec paramètre et LU (5 points). Valeurs exactes attendues (fractions, \\(e^2\\)).</p></div>
+    <section class="card"><div class="row"><button type="button" class="btn btn-primary btn-lg" data-act="exam">Commencer (2 h)</button>${weakButton()}<span class="fine">Rédige sur une feuille, comme à l'examen, puis reporte les résultats.</span></div></section>
+    ${annCard()}
+    <section class="card"><h2>Mes copies</h2>${H.length ? `<table class="hist"><tr><th>Date</th><th>Note</th><th>Durée</th></tr>${H.slice().reverse().map(r => `<tr><td>${new Date(r.ts).toLocaleDateString('fr-FR')}${copyTag(r)}</td><td><b>${String(r.note.toFixed(1)).replace('.', ',')}/20</b></td><td>${Math.round(r.dur / 60)} min</td></tr>`).join('')}</table>` : '<p class="sub">Aucune copie pour l\'instant.</p>'}</section>`;
+  mathIn(app);
+}
+function renderExam() {
+  if (EXAM.ann) return annRender();   // vrai examen retapé (core.js)
+  EXAM.exs = examExos(EXAM.seed);
+  app.innerHTML = `<div><p class="eyebrow">${EXAM.target ? 'Sujet ciblé (points faibles) · ' : ''}Sujet blanc d'algèbre linéaire</p><h1>Examen · 2 h</h1></div>`
+    + EXAM.exs.map(ex => `<section class="card"><h2>${esc(ex.title)} <span class="fine">(${ex.pts} points)</span></h2>${ex.parts.map(p => `<div class="ex" style="margin-top:14px"><h3 style="font:600 17px/1.3 var(--serif)">${esc(p.title)}</h3><div class="q">${p.q}</div><div class="items">${p.items.map(it => itemHTML(it, it.id, EXAM.ans[it.id] || '')).join('')}</div>${EXAM.done ? `<details class="corr" open><summary>Correction</summary><div class="expl">${p.corr}${p.items.map(ANS).join('')}</div></details>` : ''}</div>`).join('')}</section>`).join('')
+    + (EXAM.done ? `<section class="card"><div class="row"><span class="score">${String(EXAM.note.toFixed(1)).replace('.', ',')}</span><span class="sub">/ 20</span><span class="sp"></span><button type="button" class="btn btn-primary" data-act="examNew">Nouveau sujet</button></div></section>`
+      : `<section class="card">${HELP}<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn btn-primary btn-lg" data-act="submit">Rendre la copie</button></div></section>`);
+  mathIn(app);
+  $$('input[data-expr], input[data-mx]', app).forEach(preview);
+  if (EXAM.done && EXAM.fb) Object.entries(EXAM.fb).forEach(([id, h]) => { const fb = $(`.it[data-id="${id}"] .fb`, app); if (fb) fb.innerHTML = h; });
+  if (EXAM.done) hideCorr();   // corrigés des parties ratées masqués
+  startTick();
+}
+const saveExam = () => { const { exs, ...rest } = EXAM; ls.set(EK, rest); };
+function submitExam(auto) {
+  if (EXAM && EXAM.ann) return annSubmit(auto);
+  if (!EXAM || EXAM.done) return;
+  if (!auto && !confirm('Rendre la copie ?')) return;
+  stopTick();
+  const exs = examExos(EXAM.seed); let note = 0; const fb = {};
+  for (const ex of exs) {
+    const its = [].concat(...ex.parts.map(p => p.items)); let got = 0;
+    for (const it of its) { const r = check(it, EXAM.ans[it.id] || ''); fb[it.id] = fbHTML(r); got += tally(it, r.st === 'ok' ? 1 : 0); }
+    note += ex.pts * got / its.length;
+  }
+  EXAM.done = true; EXAM.running = false; EXAM.note = note; EXAM.fb = fb;
+  const H = ls.get(HK, []); H.push({ id: String(EXAM.seed), ts: Date.now(), note, dur: Math.min(DUR, Math.round((Date.now() - EXAM.t0) / 1000)), ...examRecord() }); ls.set(HK, H);
+  EXAM.closed = true; saveExam();   // gardé « rendu » : les autres appareils le retirent
+  if (auto) toast('Temps écoulé : copie rendue.');
+  renderExam(); window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   ÉVÉNEMENTS
+   ===================================================================== */
+let saveT = 0;
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]'); if (tb) { setTab(tb.dataset.tab); return; }
+  const fi = e.target.closest('[data-fiche]'); if (fi) { setTab('cours'); vCours(+fi.dataset.fiche); return; }
+  const go = e.target.closest('[data-go]');
+  if (go) { if (CUR && CUR.mode === 'path' && !CUR.done && CUR.k.id === go.dataset.go) { $('#exHost').scrollIntoView({ behavior: 'smooth' }); return; } startEx(skById(go.dataset.go), { user: true }); renderPathTop(); renderMap(); return; }
+  const ft = e.target.closest('[data-ft]'); if (ft) { FREE.id = ft.dataset.ft; vExos(); return; }
+  const fd = e.target.closest('[data-fd]'); if (fd) { FREE.d = +fd.dataset.fd; vExos(); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'check') checkCur();
+  else if (act === 'next') nextPath();
+  else if (act === 'skip') { const P = pst(); P.cur = null; P.curT = Date.now(); ls.set(PK, P); CUR = null; nextPath({ fresh: true, user: true }); }
+  else if (act === 'again') startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
+  else if (act === 'exam') { EXAM = { seed: newSeed(), t0: Date.now(), ans: {}, running: true, done: false }; saveExam(); renderExam(); }
+  else if (act === 'submit') submitExam(false);
+  else if (act === 'examNew') { EXAM = null; vBlanc(); $('#clock').hidden = true; }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.matches('input')) return;
+  const id = t.dataset.id || t.name; if (!id) return;
+  if (t.dataset.expr || t.dataset.mx) preview(t);
+  if (EXAM && !EXAM.done && VIEW === 'blanc') { EXAM.ans[id] = t.value; saveExam(); }
+  else if (CUR && !CUR.done && VIEW !== 'blanc') { CUR.ans[id] = t.value; clearTimeout(saveT); saveT = setTimeout(saveCur, 400); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('#exHost input[type=text]')) { e.preventDefault(); checkCur(); } });
+
+window.__M3 = { GEN, build, check, parseF, evF, texF, SK, VD, FICHES, ANN, readMat, readVec, charP, rank, kernel };   // tests
+E.start();
+})();
+</script>
+</body>
+</html>

@@ -17,6 +17,11 @@
      le prochain CC) ; pour le CC1 elle ne garde que ces compétences (scope), partout : parcours, cours, exercices
    - name : nom court (tableau de bord moi/) ; skills : nombre de compétences du parcours (affiché sur l'accueil),
      sans les compétences bonus (bonus : leurs identifiants, non comptées)
+   - year : 'L2' pour la deuxième année (cycle prépa 2) ; sans year, c'est la L1. Un créneau ADE de S3 ou S4
+     ne compte que pour la L2, un créneau de S1 ou S2 que pour la L1
+   - prof : quand deux matières partagent un intitulé ADE (THER-S3 : thermochimie de A. Renaud, thermophysique
+     de S. Carles), l'enseignant cherché dans la description du créneau
+   - page : null tant que la page de révision n'existe pas (case « en préparation » sur l'accueil)
    Usage : <script src="subjects.js"></script> avant les autres scripts. API : window.SiteSubjects
    ===================================================================== */
 (function () {
@@ -47,7 +52,17 @@
       cc1: ['types', 'trace', 'boucles', 'fonc', 'code1', 'suite', 'cplx', 'dicho', 'list', 'alias', 'str', 'mat', 'minmax', 'code2', 'fusion', 'dict', 'code3', 'qcm'] },
     // CC1 de physique le 28/09 (avant le site) : la page prépare le CC2
     { id: 'phys', name: 'Méca du point', page: 'phys/', ade: word('PHYS'), nth: 1, dates: ['2026-09-28T11:15:00Z', '2026-12-02T08:45:00Z'], skills: 20 },
-    { id: 'meca', name: 'Ingé méca', page: 'meca/', ade: word('MECA'), dates: ['2026-12-09T12:15:00Z'], skills: 11 }
+    { id: 'meca', name: 'Ingé méca', page: 'meca/', ade: word('MECA'), dates: ['2026-12-09T12:15:00Z'], skills: 11 },
+    /* ---------- L2 (cycle prépa 2) : dates de l'agenda général ADE du cycle prépa 2 au 08/12 ---------- */
+    // Maths 3 : CC d'1 h le 19/11, examen de 2 h le 18/12 (la page prépare l'examen)
+    { id: 'm3', year: 'L2', name: 'Maths S3', page: 'maths-s3/', ade: /MATHS?-S3/i, nth: 1, dates: ['2026-11-19T07:00:00Z', '2026-12-18T09:30:00Z'], skills: 14 },
+    { id: 'mec3', year: 'L2', name: 'Méca S3', page: null, ade: /MECA-S3/i, nth: 1, dates: ['2026-11-25T12:15:00Z', '2026-12-11T08:45:00Z'] },
+    { id: 'el3', year: 'L2', name: 'Élec S3', page: null, ade: /ELECa-S3/i, dates: ['2026-12-14T07:00:00Z'] },
+    { id: 'thc', year: 'L2', name: 'Thermochimie', page: null, ade: /THER-S3/i, prof: /RENAUD/i, dates: ['2026-12-14T08:45:00Z'] },
+    { id: 'thp', year: 'L2', name: 'Thermophysique', page: null, ade: /THER-S3/i, prof: /CARLES/i, dates: ['2026-12-16T07:00:00Z'] },
+    { id: 'org3', year: 'L2', name: 'Chimie orga', page: null, ade: /ORGA-S3/i, nth: 1, dates: ['2026-11-23T08:45:00Z', '2027-01-07T07:00:00Z'] },
+    { id: 'eln3', year: 'L2', name: 'Élec num. S3', page: null, ade: /ELECn-S3/i, dates: ['2027-01-12T15:45:00Z'] },
+    { id: 'alg3', year: 'L2', name: 'Algo S3', page: null, ade: /ALGO-S3/i, nth: 1, dates: ['2026-11-30T14:00:00Z', '2027-01-18T12:15:00Z'] }
   ];
   const CC = word('CC'), byId = {};
   LIST.forEach(s => { byId[s.id] = s; s.ignoreTs = (s.ignore || []).map(Date.parse); });
@@ -58,10 +73,13 @@
   // (o.oral : garder aussi les oraux)
   // créneau réservé au tiers-temps (« Tiers temps CC … »), mais pas un CC « (tiers-temps inclus) », qui est le vrai CC (ATO, 25/11)
   const TIERS = t => /tiers[\s-]*temps/i.test(t) && !/inclus/i.test(t);
+  // créneau de deuxième année (S3, S4) ; la matière doit être de la même année que lui
+  const L2EV = t => /(?:^|[^A-Za-z0-9])S[34](?![0-9])/i.test(t);
+  const sameYear = (s, t) => (s.year === 'L2') === L2EV(t);
   function events(id, o = {}) {
     const s = byId[id], c = cache();
     if (!s || !c || !Array.isArray(c.evs)) return [];
-    return c.evs.filter(e => s.ade.test(e.t) && (s.qcm || CC.test(e.t)) && !TIERS(e.t) && !/rattrapage/i.test(e.t) && (o.oral || !/oraux/i.test(e.t))
+    return c.evs.filter(e => s.ade.test(e.t) && sameYear(s, e.t) && (!s.prof || s.prof.test(e.d || '')) && (s.qcm || CC.test(e.t)) && !TIERS(e.t) && !/rattrapage/i.test(e.t) && (o.oral || !/oraux/i.test(e.t))
       && !s.ignoreTs.includes(e.s)).sort((a, b) => a.s - b.s);
   }
   // Tous les CC de la matière : l'emploi du temps s'il en a, sinon les dates de secours ; avec count, les CC
@@ -131,7 +149,7 @@
   // Page de révision d'un créneau ADE (CC ou cours) : parmi les pages de la matière, celle dont le CC est le
   // premier à partir de ce créneau, sinon la dernière
   function pageOf(ev) {
-    const m = LIST.filter(s => s.ade.test(ev.t) && (!s.qcm || /QCM/i.test(ev.t)));
+    const m = LIST.filter(s => s.ade.test(ev.t) && sameYear(s, ev.t) && (!s.prof || s.prof.test(ev.d || '')) && (!s.qcm || /QCM/i.test(ev.t)));
     const qcm = m.find(s => s.qcm); if (qcm) return qcm.page;
     if (m.length < 2) return m[0] ? m[0].page : null;
     const ahead = m.map(s => ({ s, ts: cc(s.id) })).filter(x => x.ts != null && x.ts >= ev.s).sort((a, b) => a.ts - b.ts);

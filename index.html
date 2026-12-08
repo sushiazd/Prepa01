@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<script src="subjects.js?v=2026120203"></script>
+<script src="subjects.js?v=2026120801"></script>
 <script defer src="account.js"></script>
 <script defer src="gemini.js?v=2026120301"></script>
 <script defer src="planning.js?v=2026120801"></script>
@@ -104,11 +104,11 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .ytabs .lbl{font:600 11.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .ytabs button{height:38px;min-width:48px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink-2);font:600 14.5px/1 var(--sans);cursor:pointer}
 .ytabs button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.l2-soon{display:grid;justify-items:center;text-align:center;gap:14px;padding:72px 24px;border-radius:18px;border:1px dashed var(--rule-strong)}
-.l2-soon .ic{width:56px;height:56px;border-radius:14px;background:var(--pen-soft);color:var(--pen);display:grid;place-items:center;font:600 22px/1 var(--serif)}
-.l2-soon h1{font-size:clamp(28px,4vw,40px)}
-.l2-soon .lede{margin-top:0}
-:root[data-year="L2"] #suggestion{display:none}
+:root:not([data-year="L2"]) .tool[data-y="L2"],:root[data-year="L2"] .tool[data-s]:not([data-y="L2"]){display:none}
+.tool.prep{cursor:default;box-shadow:none}
+.tool.prep:hover{transform:none;border-color:var(--rule)}
+.tool.prep .ic{background:var(--sheet-2);color:var(--muted)}
+.tool.prep .go{color:var(--muted)}
 /* ---------- Planning ---------- */
 #vPlan{display:grid;gap:20px}
 #vPlan .acc{margin-top:0}
@@ -165,7 +165,7 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .pl-steps code{font-size:13px;background:var(--sheet-2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .pl-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .pl-form input{flex:1;min-width:220px;font:15px/1.3 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule-strong);border-radius:10px;padding:10px 12px;min-height:44px}
-@media (max-width:720px){ .pl-ev{grid-template-columns:minmax(0,1fr) auto} .pl-when{grid-column:1/-1} .hbar .htabs{display:flex;flex:1 1 220px} .htabs button{flex:1} .l2-soon{padding:48px 20px} }
+@media (max-width:720px){ .pl-ev{grid-template-columns:minmax(0,1fr) auto} .pl-when{grid-column:1/-1} .hbar .htabs{display:flex;flex:1 1 220px} .htabs button{flex:1} }
 /* ---------- Compte ---------- */
 .top-actions{display:flex;align-items:center;gap:10px;min-width:0}
 .acc{margin-top:28px;padding:24px 28px;border-radius:18px;background:var(--sheet);border:1px solid var(--rule);box-shadow:var(--shadow);display:grid;gap:14px}
@@ -228,12 +228,6 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
       <button type="button" data-yr="L2" aria-pressed="false">L2</button>
     </div>
   </div>
-  <section class="l2-soon" id="vL2" hidden aria-labelledby="l2Title">
-    <span class="ic" aria-hidden="true">L2</span>
-    <p class="eyebrow" style="margin:0">Deuxième année</p>
-    <h1 id="l2Title">Bientôt disponible</h1>
-    <p class="lede">Les révisions de L2 sont en préparation : contrôles, parcours, leçons et sujets blancs arriveront ici.</p>
-  </section>
   <div id="vPlan" hidden></div>
   <div id="vRev">
   <section class="acc" style="margin:0 0 28px" id="qrBox" aria-live="polite" hidden></section>
@@ -348,6 +342,70 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
       <span class="meta"></span>
       <span class="go">Ouvrir →</span>
     </a>
+    <a class="tool" href="maths-s3/" data-s="m3" data-y="L2">
+      <span class="ic" aria-hidden="true">M</span>
+      <span class="kind" data-kind="Mathématiques">Mathématiques</span>
+      <h2>Maths S3&nbsp;· examen</h2>
+      <p>Algèbre linéaire : bases, applications linéaires, changement de base, Gauss et LU, valeurs propres, Jordan, exponentielle de matrice. Sujet blanc de 2 h et l'examen 2025 corrigé.</p>
+      <span class="meta"></span>
+      <span class="go">Ouvrir →</span>
+    </a>
+    <a class="tool prep" data-s="mec3" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">Σ</span>
+      <span class="kind" data-kind="Mécanique">Mécanique</span>
+      <h2>Méca S3&nbsp;· CC2</h2>
+      <p>Dynamique du solide.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
+    <a class="tool prep" data-s="el3" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">Ω</span>
+      <span class="kind" data-kind="Électronique">Électronique</span>
+      <h2>Électronique S3&nbsp;· CC</h2>
+      <p>Régime sinusoïdal, filtrage.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
+    <a class="tool prep" data-s="thc" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">ΔH</span>
+      <span class="kind" data-kind="Chimie">Chimie</span>
+      <h2>Thermochimie&nbsp;· CC</h2>
+      <p>Grandeurs de réaction, potentiel chimique, équilibres, Ellingham.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
+    <a class="tool prep" data-s="thp" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">T</span>
+      <span class="kind" data-kind="Physique">Physique</span>
+      <h2>Thermophysique&nbsp;· CC</h2>
+      <p>Thermodynamique.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
+    <a class="tool prep" data-s="eln3" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">01</span>
+      <span class="kind" data-kind="Électronique">Électronique</span>
+      <h2>Électronique numérique S3&nbsp;· CC</h2>
+      <p>Électronique numérique.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
+    <a class="tool prep" data-s="org3" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">C</span>
+      <span class="kind" data-kind="Chimie">Chimie</span>
+      <h2>Chimie organique&nbsp;· CC2</h2>
+      <p>Chimie organique.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
+    <a class="tool prep" data-s="alg3" data-y="L2" aria-disabled="true">
+      <span class="ic" aria-hidden="true">&gt;_</span>
+      <span class="kind" data-kind="Informatique">Informatique</span>
+      <h2>Algorithmique S3&nbsp;· CC2</h2>
+      <p>Algorithmique avancée.</p>
+      <span class="meta"></span>
+      <span class="go">Page en préparation</span>
+    </a>
     <div class="tool soon" aria-label="D'autres matières arriveront plus tard">
       <span class="ic" aria-hidden="true">+</span>
       <h2>Bientôt d'autres matières</h2>
@@ -425,12 +483,11 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
   let curTab = 'rev';
   function showHomeTab(t) {
     curTab = t;
-    const l2 = year() === 'L2';
-    document.getElementById('vRev').hidden = l2 || t !== 'rev';
-    document.getElementById('vPlan').hidden = l2 || t !== 'plan';
+    document.getElementById('vRev').hidden = t !== 'rev';
+    document.getElementById('vPlan').hidden = t !== 'plan';
     document.querySelectorAll('[role="tab"][data-ht]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ht === t)));
-    if (!l2 && t === 'plan' && window.SitePlanning) { SitePlanning.render(); SitePlanning.refresh(false); }
-    if (!l2 && t === 'rev') orderTools();
+    if (t === 'plan' && window.SitePlanning) { SitePlanning.render(); SitePlanning.refresh(false); }
+    if (t === 'rev') orderTools();
     const h = t === 'plan' ? '#planning' : (location.hash === '#planning' ? '' : location.hash);
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname);
   }
@@ -438,12 +495,11 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
   if (location.hash === '#planning') showHomeTab('plan');
 
   /* ---------- Année : L1 ou L2 (site.year.v1, synchronisé avec le compte) ----------
-     La L2 n'a encore aucun contenu : en L2, l'accueil n'affiche que le message « Bientôt disponible ». */
+     Chaque case de contrôle de L2 porte data-y="L2" : le CSS n'affiche que les cases de l'année choisie. */
   function year() { const y = get(YEAR, 'L1'); return y === 'L2' ? 'L2' : 'L1'; }
   function applyYear() {
     const y = year();
     document.documentElement.dataset.year = y;
-    document.getElementById('vL2').hidden = y !== 'L2';
     document.getElementById('yrTag').textContent = y;
     document.querySelectorAll('[data-yr]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.yr === y)));
     showHomeTab(curTab);
@@ -507,7 +563,7 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
     cards.forEach(c => {
       const { el, rank, ts, past, tbc } = c;
       el.hidden = false;
-      if (past && pastGrid) { pastGrid.appendChild(el); nPast++; }
+      if (past && pastGrid) { pastGrid.appendChild(el); if ((el.dataset.y || 'L1') === year()) nPast++; }
       else grid.insertBefore(el, anchor);
       let w = el.querySelector('.when'); if (!w) { w = document.createElement('span'); w.className = 'when'; el.prepend(w); }
       const k = el.querySelector('.kind[data-kind]');

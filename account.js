@@ -122,6 +122,8 @@
     [L, R].forEach(x => Object.entries((x && x.dv) || {}).forEach(([d, s]) => { if (typeof s === 'number' && s > (dv[d] || 0)) dv[d] = s; }));
     return { dv };
   };
+  // année choisie sur l'accueil (« L1 » ou « L2 ») : le dernier choix gagne
+  SYNC['site.year.v1'] = (L, R, localWins) => localWins ? L : R;
   const KEYS = Object.keys(SYNC);
 
   /* ---------- Outils ---------- */

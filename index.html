@@ -97,6 +97,18 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .htabs button[aria-selected="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .htabs button .dotn{display:inline-block;margin-left:6px;min-width:18px;padding:2px 5px;border-radius:999px;background:var(--flag);color:#fff;font:700 11px/1.2 var(--sans)}
 [hidden]{display:none !important}
+/* ---------- Année : L1 / L2 ---------- */
+.hbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.hbar .htabs{margin-bottom:0}
+.ytabs{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--rule)}
+.ytabs .lbl{font:600 11.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.ytabs button{height:38px;min-width:48px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink-2);font:600 14.5px/1 var(--sans);cursor:pointer}
+.ytabs button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.l2-soon{display:grid;justify-items:center;text-align:center;gap:14px;padding:72px 24px;border-radius:18px;border:1px dashed var(--rule-strong)}
+.l2-soon .ic{width:56px;height:56px;border-radius:14px;background:var(--pen-soft);color:var(--pen);display:grid;place-items:center;font:600 22px/1 var(--serif)}
+.l2-soon h1{font-size:clamp(28px,4vw,40px)}
+.l2-soon .lede{margin-top:0}
+:root[data-year="L2"] #suggestion{display:none}
 /* ---------- Planning ---------- */
 #vPlan{display:grid;gap:20px}
 #vPlan .acc{margin-top:0}
@@ -155,7 +167,7 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .pl-steps code{font-size:13px;background:var(--sheet-2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 .pl-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .pl-form input{flex:1;min-width:220px;font:15px/1.3 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule-strong);border-radius:10px;padding:10px 12px;min-height:44px}
-@media (max-width:720px){ .pl-ev{grid-template-columns:minmax(0,1fr) auto} .pl-when{grid-column:1/-1} .htabs{display:flex} .htabs button{flex:1} }
+@media (max-width:720px){ .pl-ev{grid-template-columns:minmax(0,1fr) auto} .pl-when{grid-column:1/-1} .hbar .htabs{display:flex;flex:1 1 220px} .htabs button{flex:1} .l2-soon{padding:48px 20px} }
 /* ---------- Compte ---------- */
 .top-actions{display:flex;align-items:center;gap:10px;min-width:0}
 .acc{margin-top:28px;padding:24px 28px;border-radius:18px;background:var(--sheet);border:1px solid var(--rule);box-shadow:var(--shadow);display:grid;gap:14px}
@@ -203,14 +215,27 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">✎</span><div><strong>Révisions CC</strong><small>Prépa ESIR · mes outils</small></div></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✎</span><div><strong>Révisions CC</strong><small>Prépa ESIR · <span id="yrTag">L1</span></small></div></div>
   <div class="top-actions"><button type="button" class="icon-btn" id="themeBtn" aria-label="Thème"></button></div>
 </header>
 <main>
-  <nav class="htabs" role="tablist" aria-label="Sections de l'accueil">
-    <button type="button" role="tab" data-ht="rev" aria-selected="true">Révisions</button>
-    <button type="button" role="tab" data-ht="plan" aria-selected="false">Planning</button>
-  </nav>
+  <div class="hbar">
+    <nav class="htabs" role="tablist" aria-label="Sections de l'accueil">
+      <button type="button" role="tab" data-ht="rev" aria-selected="true">Révisions</button>
+      <button type="button" role="tab" data-ht="plan" aria-selected="false">Planning</button>
+    </nav>
+    <div class="ytabs" role="group" aria-label="Année">
+      <span class="lbl">Année</span>
+      <button type="button" data-yr="L1" aria-pressed="true">L1</button>
+      <button type="button" data-yr="L2" aria-pressed="false">L2</button>
+    </div>
+  </div>
+  <section class="l2-soon" id="vL2" hidden aria-labelledby="l2Title">
+    <span class="ic" aria-hidden="true">L2</span>
+    <p class="eyebrow" style="margin:0">Deuxième année</p>
+    <h1 id="l2Title">Bientôt disponible</h1>
+    <p class="lede">Les révisions de L2 sont en préparation : contrôles, parcours, leçons et sujets blancs arriveront ici.</p>
+  </section>
   <div id="vPlan" hidden></div>
   <div id="vRev">
   <section class="acc" style="margin:0 0 28px" id="qrBox" aria-live="polite" hidden></section>
@@ -398,17 +423,40 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
   btn.addEventListener('click', () => { const nx = ({ auto: 'light', light: 'dark', dark: 'auto' })[btn.dataset.mode]; try { localStorage.setItem(KEY, nx); } catch (e) { /* ignore */ } apply(nx); });
 
   /* ---------- Onglets : Révisions / Planning ---------- */
+  const YEAR = 'site.year.v1';
+  let curTab = 'rev';
   function showHomeTab(t) {
-    document.getElementById('vRev').hidden = t !== 'rev';
-    document.getElementById('vPlan').hidden = t !== 'plan';
+    curTab = t;
+    const l2 = year() === 'L2';
+    document.getElementById('vRev').hidden = l2 || t !== 'rev';
+    document.getElementById('vPlan').hidden = l2 || t !== 'plan';
     document.querySelectorAll('[role="tab"][data-ht]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ht === t)));
-    if (t === 'plan' && window.SitePlanning) { SitePlanning.render(); SitePlanning.refresh(false); }
-    if (t === 'rev') orderTools();
+    if (!l2 && t === 'plan' && window.SitePlanning) { SitePlanning.render(); SitePlanning.refresh(false); }
+    if (!l2 && t === 'rev') orderTools();
     const h = t === 'plan' ? '#planning' : (location.hash === '#planning' ? '' : location.hash);
     if (location.hash !== h) history.replaceState(null, '', h || location.pathname);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-ht]'); if (b) { showHomeTab(b.dataset.ht); window.scrollTo(0, 0); } });
   if (location.hash === '#planning') showHomeTab('plan');
+
+  /* ---------- Année : L1 ou L2 (site.year.v1, synchronisé avec le compte) ----------
+     La L2 n'a encore aucun contenu : en L2, l'accueil n'affiche que le message « Bientôt disponible ». */
+  function year() { const y = get(YEAR, 'L1'); return y === 'L2' ? 'L2' : 'L1'; }
+  function applyYear() {
+    const y = year();
+    document.documentElement.dataset.year = y;
+    document.getElementById('vL2').hidden = y !== 'L2';
+    document.getElementById('yrTag').textContent = y;
+    document.querySelectorAll('[data-yr]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.yr === y)));
+    showHomeTab(curTab);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-yr]'); if (!b || b.dataset.yr === year()) return;
+    try { localStorage.setItem(YEAR, JSON.stringify(b.dataset.yr)); } catch (err) { /* ignore */ }
+    if (window.SiteAccount) SiteAccount.touch(YEAR);
+    applyYear();
+  });
+  applyYear();
 
   function renderMeta() {
   const fmt = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
@@ -653,7 +701,7 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
   });
   function wire() {
     const A = window.SiteAccount; if (!A) return;
-    A.on('change', render); A.on('status', render); A.on('data', () => { renderMeta(); render(); });
+    A.on('change', render); A.on('status', render); A.on('data', k => { renderMeta(); render(); if (!k || k.includes(YEAR)) applyYear(); });
     A.ready.then(render);
   }
   if (window.SiteAccount) wire(); else window.addEventListener('siteaccount', wire, { once: true });

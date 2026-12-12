@@ -92,9 +92,22 @@ tr:last-child td{border-bottom:0}
 .up{color:var(--good)} .down{color:var(--red)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
 .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600}
-.chart{width:100%;height:auto;display:block}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px}
-.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* Autres matières : une ligne par élève, une case courte par matière, en-tête et pseudos fixes au défilement */
+.yr{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 -6px}
+.mtw{overflow:auto;max-height:min(68vh,600px);border:1px solid var(--rule);border-radius:12px}
+.mt{border-collapse:separate;border-spacing:0;font-size:13.5px}
+.mt th,.mt td{padding:5px 8px;white-space:nowrap;border-bottom:1px solid var(--rule);text-align:center}
+.mt thead th{position:sticky;top:0;z-index:2;background:var(--sheet);font:600 12px/1.2 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink-2);white-space:normal;vertical-align:bottom;min-width:62px;padding-top:8px}
+.mt thead th a{color:inherit;text-decoration:none} .mt thead th a:hover{color:var(--pen)}
+.mt thead th sup{font-size:9.5px;color:var(--pen);margin-left:2px}
+.mt thead th .cnt{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+.mt th:first-child,.mt td:first-child{position:sticky;left:0;z-index:1;background:var(--sheet);text-align:left}
+.mt thead th:first-child{z-index:3}
+.mt tbody tr:hover td{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--ink) 4%,transparent)}
+.mt td.nil{color:var(--rule-strong)}
+.mt .of{color:var(--muted);font-size:12px}
+.mt .sb{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;margin-left:5px;border-radius:999px;background:var(--pen-soft);color:var(--pen);font:700 11px/1 var(--sans);vertical-align:1px}
+.mt td.tot{font-weight:600;border-left:1px solid var(--rule)}
 .gate{max-width:560px}
 .lnk{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
 .lnk:hover{color:var(--pen);text-decoration-color:var(--pen)}
@@ -200,7 +213,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
   async function start() {
     const { data: adm, error } = await sb.rpc('is_admin');
     if (error || !adm) { gate(`<p class="eyebrow">Page privée</p><h2>Accès réservé</h2><p class="sub">Cette page est réservée à l'administrateur du site.</p><p><a class="btn" href="../">Retour à l'accueil</a></p>`); return; }
-    app.innerHTML = `<header><p class="eyebrow">Page privée · administrateur</p><h1>Tableau de bord</h1><p class="lede">Les suggestions envoyées depuis l'accueil, et les stats de tous les comptes du site : Elo, avancement dans les autres matières et comptes.</p></header>
+    app.innerHTML = `<header><p class="eyebrow">Page privée · administrateur</p><h1>Tableau de bord</h1><p class="lede">Les suggestions envoyées depuis l'accueil, et les stats de tous les comptes du site : avancement dans les matières et comptes.</p></header>
       <section class="card" id="fbCard"><p class="sub">Chargement des suggestions…</p></section>
       <section class="card" id="aiCard"><p class="sub">Chargement des questions à Gemini…</p></section>
       <section class="card"><div class="row"><h2>Stats</h2><span class="sp"></span><select id="gsel" aria-label="Portée"><option value="all">Tout le site</option></select></div><p class="fine" id="scopeInfo"></p></section>
@@ -271,8 +284,7 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     if (d) { if (!confirm('Supprimer définitivement cette suggestion ?')) return; const { error } = await sb.from('feedback').delete().eq('id', d.dataset.fbdel); if (error) { alert(error.message); return; } FB = FB.filter(x => x.id !== d.dataset.fbdel); renderFeedback(); }
   });
 
-  /* ---------- Elo absolu (0 à 2500) : même calcul que le QCM maths, dans ../maths/elo.js ---------- */
-  const eloKey = QcmElo.key;
+  /* ---------- Elo absolu (0 à 2500) du QCM maths, dans ../maths/elo.js : seulement dans la fiche d'un compte ---------- */
   const eloRank = members => QcmElo.rank(members);
 
   /* ---------- Chargement d'un groupe ---------- */
@@ -301,11 +313,9 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
     const box = document.getElementById('gstats'), D = SITE;
     const ids = gid === 'all' ? null : new Set((D.memberships || []).filter(m => m.group_id === gid).map(m => m.user_id));
     const members = buildMembers(ids);
-    const tests = (D.group_tests || []).filter(t => gid === 'all' || t.group_id === gid);
     const active = members.filter(m => m.attempts.length || m.controls.length).length;
     document.getElementById('scopeInfo').textContent = `${members.length} compte${members.length > 1 ? 's' : ''}${gid === 'all' ? ' sur le site' : ' dans ce groupe'}, dont ${active} avec au moins une copie.`;
-    render(box, members, tests);
-    box.insertAdjacentHTML('beforeend', subjectsHTML(members));
+    box.innerHTML = subjectsHTML(members);
     box.insertAdjacentHTML('beforeend', accountsHTML(members));
   }
   /* ---------- Autres matières : parcours et sujets blancs synchronisés (user_data, résumés par admin_site_data) ---------- */
@@ -317,27 +327,44 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
   function subjectsHTML(members) {
     const R = SITE.subjects;
     if (!Array.isArray(R)) return `<section class="card"><h2>Autres matières</h2><p class="sub">La base n'envoie pas encore la progression des autres matières : relance <b>supabase.sql</b> dans Supabase (SQL Editor), puis recharge cette page.</p></section>`;
-    const subs = SiteSubjects.list.filter(s => s.id !== 'maths' && s.page), by = {};
+    const by = {};
     R.forEach(r => { by[r.user_id + '|' + r.key] = r; });
     const get = (m, s, k) => by[m.id + '|' + s.id + '.' + k + '.v1'];
+    const has = (m, s) => !!(get(m, s, 'path') || get(m, s, 'hist'));
     const nf = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
     // compétences validées, sans les bonus (élec : Thévenin) quand la base donne leurs identifiants
     const valid = (m, s) => { const p = get(m, s, 'path') || {}; return Array.isArray(p.ids) ? skIds(s, p.ids).length : p.valid || 0; };
-    const rows = members.filter(m => subs.some(s => get(m, s, 'path') || get(m, s, 'hist')))
-      .sort((a, b) => subs.reduce((t, s) => t + valid(b, s), 0) - subs.reduce((t, s) => t + valid(a, s), 0) || a.pseudo.localeCompare(b.pseudo));
+    // notes des sujets blancs ; copies à 0 : rendues vides (fin du chrono, rien de répondu), pas comptées
+    const notes = (m, s) => { const h = get(m, s, 'hist'); return h && Array.isArray(h.notes) ? h.notes.filter(x => typeof x === 'number' && x !== 0) : []; };
+    const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+    // une case : compétences validées / total (fond plus vert quand on avance), pastille = sujets blancs ; détail au survol
     const cell = (m, s) => {
-      // copies à 0 : rendues vides (fin du chrono, rien de répondu), pas comptées
-      const p = get(m, s, 'path'), h = get(m, s, 'hist'), notes = h && Array.isArray(h.notes) ? h.notes.filter(x => typeof x === 'number' && x !== 0) : [], n = notes.length;
-      if (!p && !n) return '<td class="fine">—</td>';
-      const v = valid(m, s);
-      const pct = s.skills ? Math.min(1, v / skTot(s)) : 0;
-      return `<td style="background:color-mix(in srgb,var(--good) ${Math.round(pct * 30)}%,transparent)"><b>${v}${s.skills ? '/' + skTot(s) : ''}</b> <span class="fine">comp.</span><br><span class="fine">${n ? `${n} blanc${n > 1 ? 's' : ''}${notes.length ? ` · dern. ${nf(notes[notes.length - 1])} · max ${nf(Math.max(...notes))}` : ''}` : 'aucun blanc'}</span></td>`;
+      if (!has(m, s)) return '<td class="nil">·</td>';
+      const v = valid(m, s), N = notes(m, s), T = s.skills ? skTot(s) : 0, pct = T ? Math.min(1, v / T) : 0;
+      const tip = `${s.name} : ${v}${T ? ' sur ' + T : ''} ${v > 1 ? 'compétences validées' : 'compétence validée'} · `
+        + (N.length ? `${N.length} ${N.length > 1 ? 'sujets blancs' : 'sujet blanc'}, dernier ${nf(N[N.length - 1])}/20, meilleur ${nf(Math.max(...N))}/20` : 'aucun sujet blanc');
+      return `<td title="${esc(tip)}"${pct ? ` style="background:color-mix(in srgb,var(--good) ${Math.round(8 + pct * 27)}%,transparent)"` : ''}>${T ? `<b>${v}</b><span class="of">/${T}</span>` : ''}${N.length ? `<span class="sb">${N.length}</span>` : ''}</td>`;
     };
-    const tot = subs.filter(s => s.skills).reduce((t, s) => t + skTot(s), 0);
-    return `<section class="card"><h2>Autres matières</h2><p class="sub">Compétences validées dans le parcours de chaque matière (seulement celles du CC1, marqué « CC1 », tant que c'est le prochain contrôle de la matière, comme sur l'accueil), nombre de sujets blancs rendus, dernière et meilleure note (sur 20), sans les copies rendues vides. Données synchronisées par les comptes connectés ; une copie d'élec CC1 a sa note dès que son auteur rouvre la page d'élec.</p>
-      ${rows.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Joueur</th>${subs.map(s => `<th><a href="../${s.page}">${esc(s.name)}</a>${ccScope(s) ? ' <span class="fine">CC1</span>' : ''}</th>`).join('')}<th>Total</th></tr></thead><tbody>
-      ${rows.map(m => `<tr><td><b>${nm(m)}</b>${m.me ? ' <span class="fine">(toi)</span>' : ''}</td>${subs.map(s => cell(m, s)).join('')}<td><b>${subs.filter(s => s.skills).reduce((t, s) => t + valid(m, s), 0)}/${tot}</b></td></tr>`).join('')}
-      </tbody></table></div>` : '<p class="sub">Personne n\'a encore de progression enregistrée dans les autres matières.</p>'}</section>`;
+    // un tableau par année (L1, L2) : seulement les matières ouvertes par quelqu'un ; les comptes sans rien de validé
+    // ni de sujet blanc sont listés dessous en une ligne
+    const table = (year, label) => {
+      const subs = SiteSubjects.list.filter(s => s.id !== 'maths' && s.page && (s.year || 'L1') === year && members.some(m => has(m, s)));
+      if (!subs.length) return '';
+      const sk = subs.filter(s => s.skills), tot = sk.reduce((t, s) => t + skTot(s), 0);
+      const score = m => sk.reduce((t, s) => t + valid(m, s), 0), nb = m => subs.reduce((t, s) => t + notes(m, s).length, 0);
+      const all = members.filter(m => subs.some(s => has(m, s)));
+      const rows = all.filter(m => score(m) || nb(m)).sort((a, b) => score(b) - score(a) || nb(b) - nb(a) || a.pseudo.localeCompare(b.pseudo));
+      const idle = all.filter(m => !score(m) && !nb(m)).sort((a, b) => a.pseudo.localeCompare(b.pseudo));
+      const who = m => `${nm(m)}${m.me ? ' <span class="fine">(toi)</span>' : ''}`;
+      return `${label ? `<h3 class="yr">${label}</h3>` : ''}
+        ${rows.length ? `<div class="mtw"><table class="mt"><thead><tr><th>Élève</th>${subs.map(s => { const n = members.filter(m => has(m, s)).length; return `<th><a href="../${s.page}">${esc(s.name)}</a>${ccScope(s) ? '<sup>CC1</sup>' : ''}<span class="cnt">${pl(n, 'élève')}</span></th>`; }).join('')}<th>Total<span class="cnt">sur ${tot}</span></th></tr></thead><tbody>
+        ${rows.map(m => `<tr><td>${who(m)}</td>${subs.map(s => cell(m, s)).join('')}<td class="tot">${score(m)}</td></tr>`).join('')}
+        </tbody></table></div>` : ''}
+        ${idle.length ? `<p class="fine">${idle.length === 1 ? 'A ouvert' : 'Ont ouvert'} une matière sans rien valider ni rendre (${idle.length}) : ${idle.map(who).join(', ')}</p>` : ''}`;
+    };
+    const L2 = table('L2', 'L2'), L1 = table('L1', L2 ? 'L1' : '');
+    return `<section class="card"><h2>Autres matières</h2><p class="fine">Compétences validées sur le total (CC1 : seulement celles du CC1 tant que c'est le prochain contrôle). Pastille bleue = sujets blancs rendus, notes au survol de la case ; · = matière pas ouverte.</p>
+      ${L1 || L2 ? L1 + L2 : '<p class="sub">Personne n\'a encore de progression enregistrée dans les autres matières.</p>'}</section>`;
   }
   // Tous les comptes (y compris ceux sans activité)
   function accountsHTML(members) {
@@ -372,38 +399,6 @@ dialog#fiche::backdrop{background:rgba(0,0,0,.5)}
       strong: thL[0], weak: thL.length > 1 ? thL[thL.length - 1] : null, th, favH: favH ? +favH[0] : null, night, best, kinds,
       avgNote: m.attempts.length ? m.attempts.reduce((s, a) => s + a.note, 0) / m.attempts.length : null };
   }
-  function eloChart(rank) {
-    const W = 760, Hh = 260, pl = 46, pr = 14, pt = 14, pb = 28;
-    const pts = [].concat(...rank.map(x => x.hist));
-    if (pts.length < 2) return '';
-    const t0 = Math.min(...pts.map(p => p[0])), t1 = Math.max(...pts.map(p => p[0])) || t0 + 1;
-    let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1])); const pad = Math.max(10, (y1 - y0) * 0.1); y0 = Math.floor((y0 - pad) / 10) * 10; y1 = Math.ceil((y1 + pad) / 10) * 10;
-    const X = t => pl + (t - t0) / Math.max(1, t1 - t0) * (W - pl - pr), Y = v => pt + (y1 - v) / Math.max(1, y1 - y0) * (Hh - pt - pb);
-    const ticks = []; const step = Math.max(10, Math.round((y1 - y0) / 5 / 10) * 10); for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) ticks.push(v);
-    const lines = rank.map((x, i) => `<path d="${x.hist.map(([t, v], k) => (k ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--c${i % 6 + 1})" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><title>${esc(x.m.pseudo)}</title></path>`).join('');
-    return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Évolution de l'Elo de chaque membre">
-      ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`).join('')}
-      <line x1="${pl}" x2="${W - pr}" y1="${Y(1000)}" y2="${Y(1000)}" stroke="var(--rule-strong)" stroke-dasharray="4 4"/>
-      <text x="${pl}" y="${Hh - 8}" font-size="11" fill="var(--muted)">${fmtD(t0)}</text><text x="${W - pr}" y="${Hh - 8}" font-size="11" fill="var(--muted)" text-anchor="end">${fmtD(t1)}</text>
-      ${lines}</svg>
-      <div class="legend">${rank.map((x, i) => `<span><i style="background:var(--c${i % 6 + 1})"></i>${esc(x.m.pseudo)}</span>`).join('')}</div>`;
-  }
-
-  function render(box, members, tests) {
-    const { rank } = eloRank(members);
-    if (!rank.length) { box.innerHTML = '<section class="card"><p class="sub">Pas encore de copies ici.</p></section>'; return; }
-    const st = {}; members.forEach(m => { st[m.id] = personStats(m); });
-    const act = rank.map(x => x.m);
-    const totQ = act.reduce((s, m) => s + st[m.id].n, 0), totT = act.reduce((s, m) => s + st[m.id].used, 0);
-
-    box.innerHTML = `
-      <section class="card"><h2>Classement Elo</h2><p class="sub">${fmt(totQ)} questions répondues au total, ${fmtT(totT)} d'entraînement chronométré. Elo absolu de 0 à 2500 : moyenne des 21 thèmes de 2000 × maîtrise du thème (fiabilité des réponses récentes × couverture des types de questions, la même que les pastilles du QCM) + bonus Hardcore. 2000 = tout le programme maîtrisé, 2500 = GM (Hardcore compris). Un thème jamais travaillé compte 0.</p>
-        <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Pseudo</th><th>Elo</th><th>7 jours</th><th>Questions</th><th>Justes</th><th>Fausses</th><th>Vides</th></tr></thead><tbody>
-        ${rank.map((x, i) => { const s = st[x.m.id]; return `<tr><td>${i === 0 ? '🐐' : i + 1}</td><td><b>${nm(x.m)}</b>${x.m.hidden ? ' 🙈' : ''}${x.m.me ? ' <span class="fine">(toi)</span>' : ''}</td><td><b>${fmt(x.elo)}</b> <span class="fine" title="${esc(x.title.name)}">${esc(x.title.abbr)}</span>${x.n < 50 ? ' <span class="fine">provisoire</span>' : ''}</td><td class="${x.d7 > 0.5 ? 'up' : x.d7 < -0.5 ? 'down' : ''}">${x.d7 > 0.5 ? '+' : ''}${fmt(x.d7)}</td><td>${s.n}</td><td>${fmt(100 * s.ok / s.n)} %</td><td>${fmt(100 * s.bad / s.n)} %</td><td>${fmt(100 * s.blank / s.n)} %</td></tr>`; }).join('')}
-        </tbody></table></div>
-        ${eloChart(rank)}</section>`;
-  }
-
   /* ---------- Fiche détaillée d'un compte (clic sur un pseudo, n'importe où dans la page) ---------- */
   const fmtDT = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const fmtSec = s => { s = Math.round(s); if (!(s > 0)) return '—'; if (s < 60) return s + ' s'; const mn = Math.round(s / 60); return mn < 60 ? mn + ' min' : Math.floor(mn / 60) + ' h ' + String(mn % 60).padStart(2, '0'); };

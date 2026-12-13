@@ -41,7 +41,7 @@
     { id: 'ato', name: 'Atomistique', page: 'ato/', ade: word('ATO'), count: 2, dates: ['2026-11-25T12:15:00Z', '2027-01-08T13:45:00Z'], skills: 22,
       cc1: ['noyau', 'iso', 'onde', 'niv', 'trans', 'serie', 'nq', 'conf', 'exc', 'case', 'place', 'prop', 'lewis'] },
     { id: 'elec', name: 'Élec CC1', page: 'elec/', ade: /ELECa/i, nth: 0, dates: ELEC_CC, skills: 21, bonus: ['thv'] },
-    { id: 'el2', name: 'Élec CC2', page: 'elec2/', ade: /ELECa/i, nth: 1, later: true, dates: ELEC_CC, skills: 9 },
+    { id: 'el2', name: 'Élec CC2', page: 'elec2/', ade: /ELECa/i, nth: 1, later: true, dates: ELEC_CC, skills: 10 },
     // Électronique numérique (CUPGE1-ELECn-S1) : CC1 (Séquence A) le 4/12, CC2 (Séquences A, B, C) le 12/01
     { id: 'eln', name: 'Élec num.', page: 'elecn/', ade: /ELECn/i, dates: ['2026-12-04T08:45:00Z', '2027-01-12T14:00:00Z'], skills: 16,
       cc1: ['num', 'addb', 'boole', 'alg', 'morgan', 'univ', 'canon', 'karn', 'mux', 'add'] },

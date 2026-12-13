@@ -115,6 +115,27 @@
           guess: { q: 'Un passe-bas RC reçoit un sinus de fréquence très élevée. L\'amplitude de sortie est :', items: [Ch('réponse', [['0', 'presque nulle'], ['e', 'presque \\(E_0\\)'], ['2', 'doublée']], '0')] },
           body: `<p>La sortie est un sinus de même fréquence, mais d'amplitude \\(\\dfrac{E_0}{\\sqrt{1 + (\\omega\\tau)^2}}\\). Si \\(\\omega\\tau \\ll 1\\) (lent par rapport à \\(\\tau\\)), on retrouve \\(E_0\\) ; si \\(\\omega\\tau \\gg 1\\), l'amplitude s'écrase. La frontière est la <b>coupure</b> \\(\\omega_c = 1/\\tau\\), où l'amplitude vaut \\(E_0/\\sqrt2 \\approx 0{,}71\\,E_0\\).</p>`,
           ask: { q: '\\(\\tau = 1\\) ms. Fréquence de coupure \\(f_c\\) ≈ ? (en Hz)', items: [Nn('f_c', 159, 'Hz')], why: '\\(\\omega_c = 1/\\tau = 1000\\) rad/s, \\(f_c = \\dfrac{1000}{2\\pi} \\approx 159\\) Hz.' } }
+      ] },
+
+      rlc: { title: 'Impédances et circuit RLC série', meth: 'impédance = rapport des amplitudes (\\(U_M = Z\\,I_M\\)) : \\(Z_R = R\\), \\(Z_L = L\\omega\\), \\(Z_C = \\dfrac{1}{C\\omega}\\) ; \\(u_L = L\\,\\dfrac{di}{dt}\\) et \\(u_C\\) = primitive de \\(i/C\\) ; \\(u_C + u_L = 0\\) quand \\(LC\\omega^2 = 1\\) ; en BF le condensateur coupe, en HF la bobine coupe : sortie sur R, passe-bande.', steps: [
+        { h: 'L\'impédance : la « résistance » d\'une bobine ou d\'un condensateur',
+          guess: { q: 'On double la fréquence d\'une tension sinusoïdale d\'amplitude fixe appliquée à une bobine. L\'amplitude du courant…', items: [Ch('réponse', [['d', 'est divisée par 2'], ['m', 'est multipliée par 2'], ['s', 'ne change pas']], 'd')] },
+          body: `<p>En régime sinusoïdal, une bobine ou un condensateur est traversé par un courant sinusoïdal de même fréquence. Le rapport des amplitudes joue le rôle d'une résistance : c'est l'<b>impédance</b>, \\(U_M = Z\\,I_M\\) (en ohms).</p>
+            <ul><li>Résistance : \\(Z_R = R\\), quelle que soit la fréquence.</li>
+            <li>Bobine : \\(i = I_0\\sin(\\omega t)\\) donne \\(u = L\\,\\dfrac{di}{dt} = LI_0\\omega\\cos(\\omega t)\\), donc \\(Z_L = L\\omega\\). Plus le signal varie vite, plus elle freine le courant.</li>
+            <li>Condensateur : \\(Z_C = \\dfrac{1}{C\\omega}\\). Plus le signal varie vite, plus il laisse passer.</li></ul>
+            <p>C'est ce qui justifie les schémas en basse et haute fréquence : quand \\(\\omega \\to 0\\), \\(Z_L \\to 0\\) (un fil) et \\(Z_C \\to \\infty\\) (un circuit ouvert) ; quand \\(\\omega \\to \\infty\\), c'est l'inverse.</p>`,
+          ask: { q: '\\(L = 10\\) mH et \\(\\omega = 1000\\) rad/s. \\(Z_L\\) = ?', items: [Nn('Z_L', 10, 'Ω')], why: '\\(Z_L = L\\omega = 10^{-2}\\times10^{3} = 10\\ \\Omega\\).' } },
+        { h: 'Valeur moyenne, valeur efficace, puissance',
+          body: `<p>\\(s(t) = S_M\\cos(\\omega t + \\varphi)\\) passe autant de temps au-dessus qu'en dessous de 0 : sa <b>valeur moyenne est nulle</b>. Sa <b>valeur efficace</b> vaut \\(S_{\\text{eff}} = \\dfrac{S_M}{\\sqrt2}\\) : c'est la tension continue qui chaufferait autant une résistance. Les 230 V du secteur sont une valeur efficace ; l'amplitude est \\(230\\sqrt2\\approx 325\\) V.</p>
+            <p>En continu, \\(P = UI\\). La bobine est un fil (\\(U = 0\\)), le condensateur un circuit ouvert (\\(I = 0\\)) : ils ne consomment rien. Seule la résistance chauffe : \\(P = RI^2 = U^2/R\\).</p>`,
+          ask: { q: 'Amplitude \\(S_M = 10\\) V. Valeur efficace ≈ ?', items: [Nn('S_{\\text{eff}}', 7.07, 'V')], why: '\\(10/\\sqrt2 \\approx 7{,}07\\) V (\\(1/\\sqrt2\\approx0{,}707\\)).' } },
+        { h: 'Le RLC série du TD2 : un passe-bande',
+          guess: { q: 'C, L et R en série, sortie \\(u\\) aux bornes de R. En très basse fréquence, \\(u\\) vaut :', items: [Ch('réponse', [['0', '0'], ['e', '\\(e\\)']], '0')] },
+          body: `<p>Avec \\(i = I_0\\cos(\\omega t)\\) : \\(u_L = L\\,\\dfrac{di}{dt} = -LI_0\\omega\\sin(\\omega t)\\) et \\(u_C = \\dfrac{I_0}{C\\omega}\\sin(\\omega t)\\) (primitive de \\(i/C\\), de moyenne nulle). Elles sont toujours de signes opposés, et s'annulent exactement quand \\(L\\omega = \\dfrac{1}{C\\omega}\\) :</p>\\[\\omega_0 = \\frac{1}{\\sqrt{LC}}\\]
+            <p>À \\(\\omega_0\\), la loi des mailles \\(e = u_C + u_L + u\\) donne \\(u = e\\). Loin de \\(\\omega_0\\) : en BF, le condensateur coupe (\\(u_C\\) ne peut pas être infinie, donc \\(I_0 \\to 0\\)) ; en HF, c'est la bobine. Dans les deux cas \\(u = Ri = 0\\). Seules les fréquences autour de \\(f_0\\) passent : <b>passe-bande</b>.</p>
+            <p>L'équation de ce circuit est du 2nd ordre : en dérivant la loi des mailles, \\(\\dfrac{de}{dt} = \\dfrac{i}{C} + L\\dfrac{d^2i}{dt^2} + R\\dfrac{di}{dt}\\).</p>`,
+          ask: { q: '\\(L = 1\\ \\mu\\)H et \\(C = 10\\) nF (TD2). \\(\\omega_0\\) en rad/s ? (tape <code>10^7</code> par exemple)', items: [Nn('\\omega_0', 1e7, 'rad/s')], why: '\\(LC = 10^{-6}\\times10^{-8} = 10^{-14}\\), \\(\\sqrt{LC} = 10^{-7}\\) s, donc \\(\\omega_0 = 10^7\\) rad/s et \\(f_0 = \\dfrac{10^7}{2\\pi}\\approx 1{,}6\\) MHz.' } }
       ] }
     };
     /* ---------- Étapes ajoutées : calculs guidés au format du CC2 ---------- */
@@ -174,6 +195,12 @@
           body: `${guided}<p>Passe-bas RC avec \\(\\tau = 1\\) ms, entrée \\(E_0 = 10\\) V.</p>
             <ol><li>Pour \\(\\omega = 1000\\) rad/s : \\(\\omega\\tau = 1\\), amplitude \\(\\dfrac{E_0}{\\sqrt2}\\).</li><li>Pour \\(\\omega = 10\\,000\\) rad/s : \\(\\omega\\tau = 10\\), amplitude \\(\\dfrac{E_0}{\\sqrt{101}}\\).</li></ol>`,
           ask: { q: 'Amplitudes :', items: [Nn('\\omega\\tau = 1', 7.07, 'V'), Nn('\\omega\\tau = 10', 0.995, 'V')], why: '\\(10/\\sqrt2 \\approx 7{,}07\\) V ; \\(10/\\sqrt{101} \\approx 0{,}995\\) V : dix fois au-dessus de la coupure, le signal est divisé par 10 environ.' } }
+      ],
+      rlc: [
+        { h: 'Calcul guidé : ω₀ et f₀ sans calculatrice',
+          body: `${guided}<p>\\(L = 25\\) mH et \\(C = 10\\ \\mu\\)F.</p>
+            <ol><li>\\(LC = 25\\times10^{-3}\\times10\\times10^{-6} = 25\\times10^{-8}\\ \\mathrm{s^2}\\) : garde une puissance de 10 <b>paire</b> pour prendre la racine.</li><li>\\(\\sqrt{LC} = 5\\times10^{-4}\\) s.</li><li>\\(\\omega_0 = \\dfrac{1}{5\\times10^{-4}}\\), puis \\(f_0 = \\dfrac{\\omega_0}{2\\pi}\\) avec \\(\\dfrac{1}{2\\pi}\\approx0{,}16\\).</li></ol>`,
+          ask: { q: 'Résultats :', items: [Nn('\\omega_0', 2000, 'rad/s'), Nn('f_0', 318, 'Hz')], why: '\\(\\omega_0 = 2000\\) rad/s ; \\(f_0 \\approx 2000\\times0{,}16 = 320\\) Hz (318 Hz exactement).' } }
       ]
     };
     Object.entries(MORE).forEach(([k, st]) => { if (L[k]) L[k].steps.push(...st); });

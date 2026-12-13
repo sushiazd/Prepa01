@@ -106,7 +106,7 @@ table.t td,table.t th{border:1px solid var(--rule);padding:8px 11px;text-align:l
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">Ω</span><div><strong>Électronique : CC2</strong><small>Thévenin, RC et RL</small></div></a>
+  <a class="brand" href="../" title="Retour à l'accueil des révisions"><span class="brand-mark" aria-hidden="true">Ω</span><div><strong>Électronique : CC2</strong><small>Thévenin, RC, RL et RLC</small></div></a>
   <nav class="tabs" id="tabs" aria-label="Sections">
     <button type="button" class="tab" data-tab="home">Accueil</button>
     <button type="button" class="tab" data-tab="path">Parcours</button>
@@ -151,7 +151,7 @@ function nfmt(x, s = 3, tex = false) {
   return String(+x.toPrecision(s)).replace('.', tex ? '{,}' : ',');
 }
 const tN = (x, s = 3) => nfmt(x, s, true);
-const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', '': '' };
+const TU = { 'm': '\\mathrm{m}', 's': '\\mathrm{s}', 'm/s': '\\mathrm{m\\cdot s^{-1}}', 'm/s²': '\\mathrm{m\\cdot s^{-2}}', 'N': '\\mathrm{N}', 'J': '\\mathrm{J}', 'W': '\\mathrm{W}', 'rad/s': '\\mathrm{rad\\cdot s^{-1}}', 's⁻¹': '\\mathrm{s^{-1}}', 'kg': '\\mathrm{kg}', '°': '', 'kg·m²/s': '\\mathrm{kg\\cdot m^2\\cdot s^{-1}}', 'N·m': '\\mathrm{N\\cdot m}', 'kg/s': '\\mathrm{kg\\cdot s^{-1}}', 'Ω': '\\Omega', '': '' };
 const Q = (x, u, s = 3) => u === '°' ? tN(x, s) + '^\\circ' : tN(x, s) + (TU[u] ? '\\ ' + TU[u] : '');
 const UN = {
   'm': { m: 1, cm: .01, mm: 1e-3, km: 1e3, 'µm': 1e-6, 'μm': 1e-6, um: 1e-6 },
@@ -170,10 +170,11 @@ const UN = {
   'kg/s': { 'kg/s': 1, 'kg.s-1': 1 },
   'V': { V: 1, mV: 1e-3, kV: 1e3 },
   'Hz': { Hz: 1, kHz: 1e3, MHz: 1e6 },
+  'Ω': { 'Ω': 1, ohm: 1, ohms: 1, 'kΩ': 1e3, kohm: 1e3, 'MΩ': 1e6 },
   '': {}
 };
 function parseNum(raw, unit) {
-  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ');
+  const s = String(raw).trim().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\s+/g, ' ').replace(/^10\s*\^\s*\(?\s*([-+]?\d+)\s*\)?/, '1e$1');   // « 10^7 » = 1e7
   if (!s) return { err: '' };
   const m = /^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]\s*([-+]?\d+)|(?:\*|x|×|·)\s*10\s*\^?\s*\(?\s*([-+]?\d+)\s*\)?)?\s*(.*)$/.exec(s);
   if (!m) return { err: 'écris un nombre (ex : 2,5 ou 4,2e-3)' + (unit ? ', éventuellement suivi de l\'unité' : '') };
@@ -450,6 +451,50 @@ GEN.sinus = (d, g) => {
     corr: `<p>\\(\\tau = RC = ${tN(tau)}\\ \\mathrm s\\), \\(\\omega_c = ${Math.round(1 / tau)}\\ \\mathrm{rad/s}\\), \\(f_c = \\dfrac{${Math.round(1 / tau)}}{2\\pi}\\approx${tN(1 / (2 * Math.PI * tau))}\\ \\mathrm{Hz}\\).</p>` };
 };
 
+/* ---------- circuit RLC série (TD2, exercice 2 ; programme 2026-27 : « circuits RLC ») ---------- */
+function rlcFig() {
+  const top = 50, bot = 190, sub = (a, b) => `${a}<tspan dy="4" font-size="11">${b}</tspan><tspan dy="-4">(t)</tspan>`;
+  return fig(ck.src(60, top, bot, 'e(t)') + ck.dip(60, top, 150, top, 'C', 'C') + ck.dip(150, top, 250, top, 'L', 'L') + ck.dip(250, top, 250, bot, 'R', 'R') + ck.w(60, bot, 250, bot)
+    + ck.uArrow(290, bot - 20, top + 20, 'u(t)')
+    + `<line class="ua" x1="60" y1="${top + 34}" x2="60" y2="${top + 22}" marker-end="url(#mkU)"/>` + ck.t(52, top + 32, 'i(t)', 'end', 'ul')
+    + '<line class="ua" x1="130" y1="80" x2="80" y2="80" marker-end="url(#mkU)"/>' + ck.t(105, 98, sub('u', 'C'), 'middle', 'ul')
+    + '<line class="ua" x1="225" y1="80" x2="175" y2="80" marker-end="url(#mkU)"/>' + ck.t(200, 98, sub('u', 'L'), 'middle', 'ul'), 340, 230);
+}
+// [L (TeX), L (H), C (TeX), C (F), ω0 (TeX), LC (TeX), √LC (TeX)] : valeurs choisies pour que √LC se calcule de tête
+const LCP = [
+  ['1\\ \\mu\\mathrm H', 1e-6, '10\\ \\mathrm{nF}', 1e-8, '10^7', '10^{-6}\\times10^{-8} = 10^{-14}', '10^{-7}'],
+  ['10\\ \\mu\\mathrm H', 1e-5, '1\\ \\mathrm{nF}', 1e-9, '10^7', '10^{-5}\\times10^{-9} = 10^{-14}', '10^{-7}'],
+  ['1\\ \\mathrm{mH}', 1e-3, '100\\ \\mathrm{nF}', 1e-7, '10^5', '10^{-3}\\times10^{-7} = 10^{-10}', '10^{-5}'],
+  ['10\\ \\mathrm{mH}', 1e-2, '1\\ \\mu\\mathrm F', 1e-6, '10^4', '10^{-2}\\times10^{-6} = 10^{-8}', '10^{-4}'],
+  ['100\\ \\mathrm{mH}', 0.1, '10\\ \\mu\\mathrm F', 1e-5, '10^3', '10^{-1}\\times10^{-5} = 10^{-6}', '10^{-3}'],
+  ['25\\ \\mathrm{mH}', 0.025, '10\\ \\mu\\mathrm F', 1e-5, '2000', '25\\times10^{-3}\\times10^{-5} = 25\\times10^{-8}', '5\\times10^{-4}'],
+  ['4\\ \\mathrm{mH}', 4e-3, '10\\ \\mu\\mathrm F', 1e-5, '5000', '4\\times10^{-3}\\times10^{-5} = 4\\times10^{-8}', '2\\times10^{-4}']
+];
+GEN.rlc = (d, g) => {
+  if (d === 0) {
+    const w = g.pick([100, 1000, 10000]), Lm = g.pick([10, 20, 50, 100]), Cu = g.pick([1, 2, 5, 10, 20, 50, 100]), ZL = Lm * 1e-3 * w, ZC = 1 / (Cu * 1e-6 * w);
+    return { title: 'Signal sinusoïdal, impédances et puissance', q: `<p>Le générateur délivre \\(e(t) = E_0\\cos(\\omega t)\\) avec \\(\\omega = ${tN(w)}\\ \\mathrm{rad/s}\\). Donner la valeur moyenne et la valeur efficace de \\(e(t)\\), puis les impédances d'une bobine \\(L = ${Lm}\\ \\mathrm{mH}\\) et d'un condensateur \\(C = ${Cu}\\ \\mu\\mathrm F\\) à cette pulsation. Enfin, en régime continu, quelle puissance consomment la bobine et le condensateur ?</p>`,
+      items: [Ch('Valeur moyenne de \\(e(t)\\)', g.shuffle([['0', '\\(0\\)'], ['r', '\\(\\dfrac{E_0}{\\sqrt2}\\)'], ['h', '\\(\\dfrac{E_0}{2}\\)'], ['m', '\\(E_0\\)']]), '0'),
+        Ex('E_{\\text{eff}}', ['E0'], v => v.E0 / Math.SQRT2, '\\dfrac{E_0}{\\sqrt2}'), Nn('Z_L', ZL, 'Ω'), Nn('Z_C', ZC, 'Ω'),
+        Ch('En continu, la bobine et le condensateur consomment', [['0', 'une puissance nulle'], ['r', '\\(RI^2\\), comme une résistance'], ['u', '\\(\\frac12 UI\\)']], '0')],
+      corr: `<p>Un sinus passe autant de temps au-dessus qu'en dessous de 0 : valeur moyenne <b>nulle</b>. Valeur efficace \\(E_{\\text{eff}} = \\dfrac{E_0}{\\sqrt2}\\) (le secteur : 230 V efficaces, soit environ 325 V d'amplitude).</p><p>L'impédance est le rapport des amplitudes, \\(U_M = Z\\,I_M\\) : \\(Z_L = L\\omega = ${Lm}\\cdot10^{-3}\\times${tN(w)} = ${tN(ZL)}\\ \\Omega\\) et \\(Z_C = \\dfrac{1}{C\\omega} = \\dfrac{1}{${Cu}\\cdot10^{-6}\\times${tN(w)}} = ${tN(ZC)}\\ \\Omega\\) ; pour une résistance, \\(Z_R = R\\).</p><p>En continu, la bobine est un fil (\\(U = 0\\)) et le condensateur un circuit ouvert (\\(I = 0\\)) : \\(P = UI = 0\\) pour les deux. Seule la résistance consomme : \\(P = RI^2 = \\dfrac{U^2}{R}\\).</p>` };
+  }
+  if (d === 1) {
+    const sn = g.r() < .5, f0 = sn ? '\\sin' : '\\cos', f = sn ? '\\cos' : '\\sin', sL = sn ? '' : '-', sC = sn ? '-' : '', nL = sn ? '-' : '', nC = sn ? '' : '-';
+    const uL = `${sL}LI_0\\omega\\,${f}(\\omega t)`, uC = `${sC}\\dfrac{I_0}{C\\omega}\\,${f}(\\omega t)`;
+    const oL = g.shuffle([['ok', uL], ['x1', `${nL}LI_0\\omega\\,${f}(\\omega t)`], ['x2', `${sL}\\dfrac{LI_0}{\\omega}\\,${f}(\\omega t)`], ['x3', `LI_0\\omega\\,${f0}(\\omega t)`]]);
+    const oC = g.shuffle([['ok', uC], ['x1', `${nC}\\dfrac{I_0}{C\\omega}\\,${f}(\\omega t)`], ['x2', `${sC}CI_0\\omega\\,${f}(\\omega t)`], ['x3', `\\dfrac{I_0}{C\\omega}\\,${f0}(\\omega t)`]]);
+    return { title: 'Tensions dans le circuit RLC série', fig: rlcFig(), q: `<p>TD2, exercice 2. Le circuit est alimenté par une tension sinusoïdale ; le courant vaut \\(i(t) = I_0${f0}(\\omega t)\\). Exprimer \\(u_L(t)\\), puis \\(u_C(t)\\) (sa valeur moyenne est nulle). Pour quelle pulsation \\(\\omega_0\\) a-t-on \\(u_C(t) + u_L(t) = 0\\) à tout instant ? Que vaut alors \\(u(t)\\) ?</p>`,
+      items: [Ch('\\(u_L(t)\\)', oL.map(([v, t]) => [v, `\\(${t}\\)`]), 'ok'), Ch('\\(u_C(t)\\)', oC.map(([v, t]) => [v, `\\(${t}\\)`]), 'ok'),
+        Ex('\\omega_0', ['L', 'C'], v => 1 / Math.sqrt(v.L * v.C), '\\dfrac{1}{\\sqrt{LC}}'), Ch('À la pulsation \\(\\omega_0\\)', UOPT, 'e')],
+      corr: `<p>Bobine : \\(u_L = L\\dfrac{di}{dt} = ${uL}\\) (dérivée de \\(${f0}\\) : ${sn ? '\\(\\omega\\cos\\)' : '\\(-\\omega\\sin\\)'}).</p><p>Condensateur : \\(i = C\\dfrac{du_C}{dt}\\), donc \\(u_C\\) est une primitive de \\(\\dfrac{i}{C}\\) : \\(u_C = ${uC}\\) (la constante est nulle car la valeur moyenne est nulle).</p><p>\\(u_C + u_L = ${sC}\\left(\\dfrac{1}{C\\omega} - L\\omega\\right)I_0\\,${f}(\\omega t)\\) est nul à tout instant si \\(L\\omega = \\dfrac{1}{C\\omega}\\), soit \\(LC\\omega^2 = 1\\) : \\(\\omega_0 = \\dfrac{1}{\\sqrt{LC}}\\).</p><p>Loi des mailles : \\(e = u_C + u_L + u\\). À \\(\\omega_0\\), \\(u_C + u_L = 0\\), donc \\(u(t) = e(t)\\) : toute la tension du générateur se retrouve sur R.</p>` };
+  }
+  const P = g.pick(LCP), w0 = 1 / Math.sqrt(P[1] * P[3]);
+  return { title: 'RLC série : pulsation particulière et rôle du montage', fig: rlcFig(), q: `<p>Même circuit (sortie \\(u\\) aux bornes de R), avec \\(L = ${P[0]}\\) et \\(C = ${P[2]}\\). Calculer sans calculatrice \\(\\omega_0 = \\dfrac{1}{\\sqrt{LC}}\\) et la fréquence \\(f_0\\) correspondante (tape par exemple <code>10^7</code> ou <code>1,6e6</code>). Que vaut \\(u(t)\\) en très haute fréquence (la tension \\(u_L\\) ne peut pas être infinie), puis en très basse fréquence (\\(u_C\\) ne peut pas être infinie) ? En déduire le rôle du montage.</p>`,
+    items: [Nn('\\omega_0', w0, 'rad/s'), Nn('f_0', w0 / (2 * Math.PI), 'Hz'), Ch('En très haute fréquence', UOPT, '0'), Ch('En très basse fréquence', UOPT, '0'), Ch('Ce montage est un', FILT, 'bande')],
+    corr: `<p>\\(LC = ${P[5]}\\ \\mathrm{s^2}\\), \\(\\sqrt{LC} = ${P[6]}\\ \\mathrm s\\), donc \\(\\omega_0 = ${P[4]}\\ \\mathrm{rad/s}\\) et \\(f_0 = \\dfrac{\\omega_0}{2\\pi}\\approx ${tN(w0 / (2 * Math.PI))}\\ \\mathrm{Hz}\\) (de tête : \\(\\frac{1}{2\\pi}\\approx 0{,}16\\)).</p><p>Très haute fréquence : l'amplitude \\(LI_0\\omega\\) de \\(u_L\\) ne peut pas devenir infinie, donc \\(I_0\\to0\\) (la bobine se comporte en circuit ouvert) et \\(u = Ri = 0\\).</p><p>Très basse fréquence : l'amplitude \\(\\dfrac{I_0}{C\\omega}\\) de \\(u_C\\) ne peut pas devenir infinie, donc \\(I_0\\to0\\) (le condensateur se comporte en circuit ouvert) et \\(u = 0\\).</p><p>Seules les fréquences proches de \\(f_0\\) passent (à \\(\\omega_0\\), \\(u = e\\)) : c'est un <b>filtre passe-bande</b>.</p>` };
+};
+
 /* =====================================================================
    VÉRIFICATION
    ===================================================================== */
@@ -486,7 +531,7 @@ const HELP = '<p class="fine" style="margin-top:12px">Formules : <code>2R</code>
 /* =====================================================================
    COMPÉTENCES ET PROGRESSION (mêmes règles que les autres matières)
    ===================================================================== */
-const CH = ['Démonstrations', 'Théorème de Thévenin', 'Condensateur et bobine', 'Circuits du premier ordre'];
+const CH = ['Démonstrations', 'Théorème de Thévenin', 'Condensateur et bobine', 'Circuits du premier ordre', 'Circuit RLC série'];
 const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, K, esc }) : {};
 const SK = [
   { id: 'demos', ch: 0, name: 'Démos : ponts diviseurs, Millman', fiche: 1 },
@@ -497,7 +542,8 @@ const SK = [
   { id: 'bfhf', ch: 2, name: 'Basse et haute fréquence, nature du filtre', fiche: 3 },
   { id: 'edo', ch: 3, name: 'Équation différentielle et τ', fiche: 4 },
   { id: 'reponse', ch: 3, name: 'Réponse à un échelon', fiche: 4 },
-  { id: 'sinus', ch: 3, name: 'Régime sinusoïdal', fiche: 5 }
+  { id: 'sinus', ch: 3, name: 'Régime sinusoïdal', fiche: 5 },
+  { id: 'rlc', ch: 4, name: 'Impédances et circuit RLC série', fiche: 6 }
 ];
 
 let CUR = null, EXAM = null;
@@ -551,13 +597,13 @@ function vHome() {
   const when = cc == null ? 'date pas encore fixée' : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(cc);
   const H = ls.get(HK, []);
   app.innerHTML = `<div><p class="eyebrow">Électronique analogique · CC2</p><h1>Réussir le CC2 d'électronique</h1>
-    <p class="lede">Le CC2 tombe après le <b>CC1</b> (voir la <a href="../elec/">page du CC1</a>) ; sa date, tirée de ton emploi du temps, est juste en dessous (depuis le 4/11, les contrôles écrits n'ont lieu qu'avec des cours en présentiel et sont annoncés au moins une semaine à l'avance). Le CC2 a eu exactement la même forme ces trois dernières années : 1 h, sans document ni calculatrice. <b>Exercice 1</b> (4 pts) : une démonstration de cours. <b>Exercice 2</b> (6 à 8 pts) : un générateur de Thévenin avec deux sources. <b>Exercice 3</b> (8 à 10 pts) : un circuit RC ou RL (basse et haute fréquence, équation différentielle, constante de temps, solution).</p></div>
+    <p class="lede">Le CC2 tombe après le <b>CC1</b> (voir la <a href="../elec/">page du CC1</a>) ; sa date, tirée de ton emploi du temps, est juste en dessous (depuis le 4/11, les contrôles écrits n'ont lieu qu'avec des cours en présentiel et sont annoncés au moins une semaine à l'avance). Le CC2 a eu exactement la même forme ces trois dernières années : 1 h, sans document ni calculatrice. <b>Exercice 1</b> (4 pts) : une démonstration de cours. <b>Exercice 2</b> (6 à 8 pts) : un générateur de Thévenin avec deux sources. <b>Exercice 3</b> (8 à 10 pts) : un circuit RC ou RL (basse et haute fréquence, équation différentielle, constante de temps, solution). <b>Cette année</b>, le prof a annoncé le même format que le CC1 (1 h, sans document ni calculatrice, réponses sur le sujet) et <b>tout le programme</b> : celui du CC1, Thévenin et les circuits RLC. Le régime sinusoïdal (valeurs moyenne et efficace, impédances) sert dans les questions sur le RLC.</p></div>
     <section class="card"><div class="count"><b>${days == null ? '?' : days > 0 ? 'J−' + days : days === 0 ? 'Jour J' : 'Passé'}</b><span>${sharedCC() ? "CC d'électronique (le seul dans l'emploi du temps : programme du CC1 et du CC2)" : "CC2 d'électronique"} : ${esc(when)}</span></div></section>
     <div class="grid2">
       <section class="card"><h2>Le parcours</h2><p class="sub">${done}/${SK.length} compétences validées, dans l'ordre des exercices du CC2, avec un schéma par exercice.</p>
         <div class="bar ${done / SK.length >= .75 ? '' : done / SK.length >= .35 ? 'mid' : 'low'}" style="margin-top:12px"><i style="width:${Math.round(100 * done / SK.length)}%"></i></div>
         <div class="row" style="margin-top:14px"><button type="button" class="btn btn-primary" data-tab="path">${P.n ? 'Continuer' : 'Commencer'}</button></div></section>
-      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">Le format exact du CC2 : démo (4 pts), Thévenin (8 pts), circuit du premier ordre (8 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
+      <section class="card"><h2>Sujet blanc (1 h)</h2><p class="sub">Le format du CC2 : démo (4 pts), Thévenin (8 pts), puis un circuit RC ou RL, ou le RLC série (8 pts). ${H.length ? `Dernière note : <b>${String(H[H.length - 1].note.toFixed(1)).replace('.', ',')}/20</b>.` : 'Pas encore tenté.'}</p>
         <div class="row" style="margin-top:14px"><button type="button" class="btn" data-tab="blanc">Faire un sujet blanc</button></div></section>
     </div>
     <section class="card"><h2>4 annales corrigées</h2><p class="sub">CC2 2021-22, 2023-24, 2024-25 et 2025-26 sont sur Moodle (dossier Électronique analogique). Le circuit de Thévenin est presque identique d'une année à l'autre (\(R_{TH} = 2R\), \(E_{TH} = \frac{E_1 + E_2}{3}\)) et l'exercice 3 alterne RC (2023-24, 2024-25) et RL (2025-26). La page du CC1 reste disponible : <a href="../elec/">Électricité (CC1)</a>.</p></section>`;
@@ -1062,14 +1108,61 @@ const FICHES = [
     </div>
   `],
 
-  ['6. Stratégie et méthode pour réussir le CC2', 'méthode', `
+  ['6. Impédances et circuit RLC série', 'RLC', `
+    <p>Programme 2026-27 : le CC2 porte sur tout le programme, <b>circuits RLC compris</b>. Le régime sinusoïdal n'est pas interrogé seul : il sert dans les questions sur le RLC. Le modèle est l'exercice 2 du TD2, corrigé en entier ci-dessous.</p>
+    <h3>1. L'impédance : la « résistance » en régime sinusoïdal</h3>
+    <p>En régime sinusoïdal, tous les courants et toutes les tensions sont des sinus de <b>même fréquence</b>, avec des amplitudes différentes et des décalages dans le temps. L'<b>impédance</b> est le rapport des amplitudes : \\(U_M = Z\\,I_M\\) (une loi d'Ohm généralisée, en ohms).</p>
+    <ul>
+      <li><b>Résistance :</b> \\(u = Ri\\), donc \\(Z_R = R\\).</li>
+      <li><b>Bobine :</b> \\(i = I_0\\sin(\\omega t)\\) donne \\(u = L\\dfrac{di}{dt} = LI_0\\omega\\cos(\\omega t)\\) : amplitude \\(LI_0\\omega\\), donc \\(Z_L = L\\omega\\).</li>
+      <li><b>Condensateur :</b> \\(u = U_0\\cos(\\omega t)\\) donne \\(i = C\\dfrac{du}{dt} = -CU_0\\omega\\sin(\\omega t)\\) : amplitude \\(CU_0\\omega\\), donc \\(Z_C = \\dfrac{1}{C\\omega}\\).</li>
+    </ul>
+    <table class="t">
+      <tr><th></th><th>Très basse fréquence (\\(\\omega\\to0\\))</th><th>Très haute fréquence (\\(\\omega\\to\\infty\\))</th></tr>
+      <tr><td><b>Bobine</b></td><td>\\(Z_L\\to0\\) : un fil</td><td>\\(Z_L\\to\\infty\\) : un circuit ouvert</td></tr>
+      <tr><td><b>Condensateur</b></td><td>\\(Z_C\\to\\infty\\) : un circuit ouvert</td><td>\\(Z_C\\to0\\) : un fil</td></tr>
+    </table>
+    <p>C'est la justification des schémas « BF / HF » de la fiche 3.</p>
+
+    <h3>2. Valeurs moyenne et efficace, puissance</h3>
+    <ul>
+      <li>\\(s(t) = S_M\\cos(\\omega t + \\varphi)\\) : <b>valeur moyenne nulle</b>, <b>valeur efficace</b> \\(S_{\\text{eff}} = \\dfrac{S_M}{\\sqrt2}\\). Pour un signal quelconque, \\(S_{moy} = \\dfrac1T\\displaystyle\\int_0^T s(t)\\,dt\\).</li>
+      <li>Puissance en continu : \\(P = UI\\) (en W). La bobine est un fil (\\(U = 0\\)) et le condensateur un circuit ouvert (\\(I = 0\\)) : ils ne consomment <b>rien</b>. Une résistance consomme \\(P = RI^2 = \\dfrac{U^2}{R}\\) (en chaleur).</li>
+    </ul>
+
+    <h3>3. Le circuit RLC série (TD2, exercice 2)</h3>
+    ${rlcFig()}
+    <p>Loi des mailles : \\(e(t) = u_C(t) + L\\dfrac{di}{dt} + Ri(t)\\). En dérivant, avec \\(\\dfrac{du_C}{dt} = \\dfrac{i}{C}\\) :</p>
+    \\[\\frac{de}{dt} = \\frac{1}{C}\\,i + L\\frac{d^2i}{dt^2} + R\\frac{di}{dt}\\]
+    <p>C'est une équation différentielle du <b>2nd ordre</b> (le RC et le RL sont du 1er ordre). En continu, le condensateur est un circuit ouvert : pas de courant, donc \\(u = 0\\).</p>
+    <div class="box ex"><h5>Corrigé du TD2, exercice 2</h5>
+      <p>Le générateur délivre \\(e(t) = E_0\\cos(\\omega t + \\varphi)\\) ; on admet que le courant s'écrit \\(i(t) = I_0(\\omega)\\cos(\\omega t)\\).</p>
+      <ol>
+        <li>\\(u_L = L\\dfrac{di}{dt} = -LI_0\\omega\\sin(\\omega t)\\).</li>
+        <li>\\(i = C\\dfrac{du_C}{dt}\\) : \\(u_C\\) est une primitive de \\(\\dfrac{i}{C}\\), de valeur moyenne nulle, donc \\(u_C = \\dfrac{I_0}{C\\omega}\\sin(\\omega t)\\).</li>
+        <li>\\(u_C + u_L = \\left(\\dfrac{1}{C\\omega} - L\\omega\\right)I_0\\sin(\\omega t) = 0\\) à tout instant si \\(LC\\omega^2 = 1\\), soit \\(\\omega_0 = \\dfrac{1}{\\sqrt{LC}}\\).</li>
+        <li>A.N. avec \\(C = 10\\ \\mathrm{nF}\\) et \\(L = 1\\ \\mu\\mathrm H\\) : \\(LC = 10^{-14}\\ \\mathrm{s^2}\\), \\(\\sqrt{LC} = 10^{-7}\\ \\mathrm s\\), \\(\\omega_0 = 10^7\\ \\mathrm{rad/s}\\) et \\(f_0 = \\dfrac{\\omega_0}{2\\pi}\\approx 1{,}6\\ \\mathrm{MHz}\\).</li>
+        <li>À \\(\\omega_0\\) : \\(e = u_C + u_L + u\\) avec \\(u_C + u_L = 0\\), donc \\(u(t) = e(t)\\).</li>
+        <li>\\(\\omega\\) très grande : \\(u_L\\), d'amplitude \\(LI_0\\omega\\), ne peut pas être infinie, donc \\(I_0\\to0\\) et \\(u = Ri = 0\\).</li>
+        <li>\\(\\omega\\) très petite : \\(u_C\\), d'amplitude \\(\\dfrac{I_0}{C\\omega}\\), ne peut pas être infinie, donc \\(I_0\\to0\\) et \\(u = 0\\).</li>
+        <li>Seules les fréquences proches de \\(f_0\\) arrivent sur R : c'est un <b>filtre passe-bande</b>.</li>
+      </ol>
+    </div>
+    <div class="box key"><h5>À retenir pour le CC2</h5>
+      \\(Z_R = R\\), \\(Z_L = L\\omega\\), \\(Z_C = \\dfrac{1}{C\\omega}\\) · \\(\\omega = 2\\pi f\\) · moyenne d'un sinus : 0, efficace : \\(\\dfrac{S_M}{\\sqrt2}\\) · RLC série, sortie sur R : passe-bande centré sur \\(\\omega_0 = \\dfrac{1}{\\sqrt{LC}}\\).
+      <br>Racine sans calculatrice : écris \\(LC\\) avec une puissance de 10 <b>paire</b> (\\(25\\times10^{-8}\\) plutôt que \\(2{,}5\\times10^{-7}\\)) ; \\(\\dfrac{1}{2\\pi}\\approx0{,}16\\).
+    </div>
+  `],
+
+  ['7. Stratégie et méthode pour réussir le CC2', 'méthode', `
     <h3>1. Le format exact du CC2</h3>
     <p><b>Durée :</b> 1 heure · <b>Sans document, sans calculatrice.</b> Les 4 dernières annales suivent exactement le même plan :</p>
+    <p><b>Cette année</b>, le prof a annoncé le même format que le CC1 (réponses directement sur le sujet, avec un brouillon) et un programme complet : celui du CC1 (ponts diviseurs, résistances équivalentes, Kirchhoff, Millman), Thévenin et les circuits RLC (fiche 6). Un exercice du type CC1 peut donc tomber : la <a href="../elec/">page du CC1</a> reste utile.</p>
     <table class="t">
       <tr><th>Exercice</th><th>Barème</th><th>Temps conseillé</th><th>Ce qui tombe</th></tr>
       <tr><td><b>Exercice 1</b></td><td>4 pts</td><td>8 – 10 min</td><td>Une démonstration de cours avec schéma (pont diviseur de courant/tension ou Millman).</td></tr>
       <tr><td><b>Exercice 2</b></td><td>6 – 8 pts</td><td>18 – 20 min</td><td>Générateur de Thévenin à 2 sources (schéma, \\(U_L\\), \\(R_{TH}\\), \\(E_{TH}\\), A.N.).</td></tr>
-      <tr><td><b>Exercice 3</b></td><td>8 – 10 pts</td><td>25 min</td><td>Circuit RC ou RL : BF/HF, filtre, loi de C/L, équation diff., \\(\\tau\\), solution (échelon et/ou sinus).</td></tr>
+      <tr><td><b>Exercice 3</b></td><td>8 – 10 pts</td><td>25 min</td><td>Circuit RC ou RL : BF/HF, filtre, loi de C/L, équation diff., \\(\\tau\\), solution (échelon et/ou sinus). Cette année, aussi le RLC série (fiche 6).</td></tr>
     </table>
     <p>Garde <b>5 minutes à la fin</b> pour vérifier tes signes, tes unités et tes schémas.</p>
 
@@ -1091,7 +1184,7 @@ const FICHES = [
   `]
 ];
 function vCours(open) {
-  app.innerHTML = `<div><p class="eyebrow">Électronique analogique · CC2</p><h1>Le cours complet</h1><p class="lede">Un cours progressif pour partir de zéro et maîtriser tout le programme du CC2 : bases des circuits, démonstrations, Thévenin, condensateur et bobine, circuits RC/RL et régime sinusoïdal.</p></div>
+  app.innerHTML = `<div><p class="eyebrow">Électronique analogique · CC2</p><h1>Le cours complet</h1><p class="lede">Un cours progressif pour partir de zéro et maîtriser tout le programme du CC2 : bases des circuits, démonstrations, Thévenin, condensateur et bobine, circuits RC/RL, régime sinusoïdal et circuit RLC série.</p></div>
     ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
     ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
   mathIn(app);
@@ -1101,6 +1194,9 @@ function vCours(open) {
 /* ---------- Sujet blanc ---------- */
 const DUR = 3600;
 const EXAM_PLAN = [['Exercice 1 · Démonstration', [['demos', 0]], 4], ['Exercice 2 · Théorème de Thévenin', [['rth', 1], ['eth', 1], ['thev', 1]], 8], ['Exercice 3 · Circuit du premier ordre', [['bfhf', 1], ['edo', 1], ['reponse', 0]], 8]];
+// Programme 2026-27 (« circuits RLC ») : un sujet sur deux remplace l'exercice 3 par le RLC série du TD2. Les sujets commencés avant cet ajout gardent leur exercice 3.
+const EXAM_RLC = ['Exercice 3 · Circuit RLC série', [['rlc', 1], ['rlc', 2]], 8], RLC_SINCE = Date.parse('2026-12-13T17:00:00Z');
+const examPlanFor = seed => { const p = examPlan(EXAM_PLAN); return p === EXAM_PLAN && EXAM && EXAM.t0 > RLC_SINCE && G(rng((+seed ^ 0x5EED) >>> 0)).r() < .5 ? [EXAM_PLAN[0], EXAM_PLAN[1], EXAM_RLC] : p; };
 /* =====================================================================
    VRAIS CC RETAPÉS (moteur annCard / annRender de core.js)
    CC2 du 24/10/2025 (Moodle, CC2_2025-2026 - correction.pdf) : 60 min, sans document ni calculatrice. Barème du
@@ -1171,7 +1267,7 @@ const ANN = [{
   ]
 }];
 
-function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlan(EXAM_PLAN).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
+function examExos(seed) { if (EXAM && EXAM.ann) return annExos(EXAM.ann); const g = G(rng(seed)); return examPlanFor(seed).map(([title, parts, pts]) => ({ title, pts, parts: parts.map(([id, d]) => build(id, d, Math.floor(g.r() * 4294967296))) })); }
 function vBlanc() {
   const E = ls.get(EK, null);
   if (E && !E.closed && !EXAM) { EXAM = E; EXAM.running = !E.done; }

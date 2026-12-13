@@ -71,10 +71,17 @@ code{font-family:var(--mono);font-size:.9em;background:var(--sheet-2);padding:1p
 .fiche>summary::-webkit-details-marker{display:none}
 .fiche>summary .tag{margin-left:auto;font:600 11.5px/1 var(--sans);padding:5px 9px;border-radius:999px;background:var(--phys-soft);color:var(--phys)}
 .fiche .body{padding:4px 24px 22px;border-top:1px solid var(--rule);font:16.5px/1.65 var(--serif);overflow-x:auto}
+.fiche .body h3{font:600 18.5px/1.3 var(--serif);margin-top:22px;padding-top:14px;border-top:1px solid var(--rule);color:var(--ink)}
+.fiche .body h3:first-child{margin-top:12px;padding-top:0;border-top:0}
+.fiche .body h4{font:700 13px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--phys);margin-top:16px}
 .fiche .body p,.fiche .body ul,.fiche .body ol{margin-top:10px}
 .fiche .body ul,.fiche .body ol{padding-left:22px}
-table.t{border-collapse:collapse;margin-top:10px;font:14.5px/1.4 var(--sans)}
-table.t td,table.t th{border:1px solid var(--rule);padding:6px 10px;text-align:left}
+.fiche .body li+li{margin-top:5px}
+.box.ex{background:var(--sheet-2);border-left:3px solid var(--pen);border-radius:0 12px 12px 0}
+.box.ex h5{color:var(--pen)}
+table.t{border-collapse:collapse;margin-top:12px;font:14.5px/1.45 var(--sans);width:100%}
+table.t th{background:var(--sheet-2);font-weight:600}
+table.t td,table.t th{border:1px solid var(--rule);padding:8px 11px;text-align:left}
 .hist td,.hist th{padding:8px;border-bottom:1px solid var(--rule);text-align:left}
 .fig{display:block;width:100%;max-width:470px;height:auto;margin:14px auto 0}
 .fig .wr,.fig .wrp{stroke:var(--ink);stroke-width:2;fill:none}
@@ -482,15 +489,15 @@ const HELP = '<p class="fine" style="margin-top:12px">Formules : <code>2R</code>
 const CH = ['Démonstrations', 'Théorème de Thévenin', 'Condensateur et bobine', 'Circuits du premier ordre'];
 const LEARN = window.SITE_LEARN ? window.SITE_LEARN({ Ch, Nn, Ex, K, esc }) : {};
 const SK = [
-  { id: 'demos', ch: 0, name: 'Démos : ponts diviseurs, Millman', fiche: 0 },
-  { id: 'rth', ch: 1, name: 'Résistance de Thévenin', fiche: 1 },
-  { id: 'eth', ch: 1, name: 'Tension de Thévenin (Millman)', fiche: 1 },
-  { id: 'thev', ch: 1, name: 'Thévenin complet et A.N.', fiche: 1 },
-  { id: 'loi', ch: 2, name: 'Lois de C et L, constantes de temps', fiche: 2 },
-  { id: 'bfhf', ch: 2, name: 'Basse et haute fréquence, nature du filtre', fiche: 2 },
-  { id: 'edo', ch: 3, name: 'Équation différentielle et τ', fiche: 3 },
-  { id: 'reponse', ch: 3, name: 'Réponse à un échelon', fiche: 3 },
-  { id: 'sinus', ch: 3, name: 'Régime sinusoïdal', fiche: 4 }
+  { id: 'demos', ch: 0, name: 'Démos : ponts diviseurs, Millman', fiche: 1 },
+  { id: 'rth', ch: 1, name: 'Résistance de Thévenin', fiche: 2 },
+  { id: 'eth', ch: 1, name: 'Tension de Thévenin (Millman)', fiche: 2 },
+  { id: 'thev', ch: 1, name: 'Thévenin complet et A.N.', fiche: 2 },
+  { id: 'loi', ch: 2, name: 'Lois de C et L, constantes de temps', fiche: 3 },
+  { id: 'bfhf', ch: 2, name: 'Basse et haute fréquence, nature du filtre', fiche: 3 },
+  { id: 'edo', ch: 3, name: 'Équation différentielle et τ', fiche: 4 },
+  { id: 'reponse', ch: 3, name: 'Réponse à un échelon', fiche: 4 },
+  { id: 'sinus', ch: 3, name: 'Régime sinusoïdal', fiche: 5 }
 ];
 
 let CUR = null, EXAM = null;
@@ -565,28 +572,526 @@ function vExos() {
   startEx(skById(FREE.id), { d: FREE.d, mode: 'free' });
 }
 
-/* ---------- Cours ---------- */
+/* ---------- Cours complet (de zéro à la maîtrise du CC2) ---------- */
+const FICHES_FIG = {
+  pdt: fig(
+    ck.w(40, 60, 70, 60) + ck.dip(70, 60, 150, 60, 'R', 'R₁') + ck.dip(150, 60, 230, 60, 'R', 'Rₖ') + ck.dip(230, 60, 310, 60, 'R', 'Rₙ') + ck.w(310, 60, 350, 60)
+    + ck.term(40, 60) + ck.term(350, 60)
+    + '<line class="ua" x1="48" y1="45" x2="68" y2="45" marker-end="url(#mkU)"/>' + ck.t(58, 37, 'I', 'middle', 'ul')
+    + '<line class="ua" x1="220" y1="88" x2="160" y2="88" marker-end="url(#mkU)"/>' + ck.t(190, 106, 'Uₖ', 'middle', 'ul')
+    + '<line class="ua" x1="340" y1="122" x2="50" y2="122" marker-end="url(#mkU)"/>' + ck.t(195, 140, 'U', 'middle', 'ul'),
+    390, 155
+  ),
+  pdc: fig(
+    ck.w(35, 105, 95, 105) + ck.node(95, 105) + ck.w(95, 42, 95, 168)
+    + ck.dip(95, 42, 265, 42, 'R', 'R₁') + ck.dip(95, 105, 265, 105, 'R', 'Rₖ') + ck.dip(95, 168, 265, 168, 'R', 'Rₙ')
+    + ck.w(265, 42, 265, 168) + ck.node(265, 105) + ck.w(265, 105, 325, 105)
+    + '<line class="ua" x1="45" y1="95" x2="78" y2="95" marker-end="url(#mkU)"/>' + ck.t(61, 86, 'I', 'middle', 'ul')
+    + '<line class="ua" x1="112" y1="32" x2="142" y2="32" marker-end="url(#mkU)"/>' + ck.t(127, 23, 'I₁', 'middle', 'ul')
+    + '<line class="ua" x1="112" y1="95" x2="142" y2="95" marker-end="url(#mkU)"/>' + ck.t(127, 86, 'Iₖ', 'middle', 'ul')
+    + '<line class="ua" x1="112" y1="158" x2="142" y2="158" marker-end="url(#mkU)"/>' + ck.t(127, 149, 'Iₙ', 'middle', 'ul')
+    + '<line class="ua" x1="255" y1="196" x2="105" y2="196" marker-end="url(#mkU)"/>' + ck.t(180, 212, 'U (commune)', 'middle', 'ul'),
+    360, 222
+  ),
+  mill: fig(
+    ck.dip(55, 110, 190, 110, 'R', 'R₁') + ck.dip(190, 28, 190, 110, 'R', 'R₂') + ck.dip(190, 110, 325, 110, 'R', 'R₃')
+    + ck.node(190, 110) + ck.t(204, 128, 'A (Vₐ)', 'start', 'nA')
+    + ck.term(55, 110) + ck.t(44, 115, 'V₁', 'end')
+    + ck.term(190, 28) + ck.t(190, 18, 'V₂', 'middle')
+    + ck.term(325, 110) + ck.t(336, 115, 'V₃', 'start')
+    + '<line class="ua" x1="145" y1="98" x2="175" y2="98" marker-end="url(#mkU)"/>' + ck.t(160, 88, 'I₁', 'middle', 'ul')
+    + '<line class="ua" x1="205" y1="68" x2="205" y2="96" marker-end="url(#mkU)"/>' + ck.t(216, 86, 'I₂', 'start', 'ul')
+    + '<line class="ua" x1="235" y1="98" x2="205" y2="98" marker-end="url(#mkU)"/>' + ck.t(220, 88, 'I₃', 'middle', 'ul'),
+    380, 148
+  ),
+  thevEq: fig(
+    ck.src(60, 50, 175, 'Eₜₕ') + ck.dip(60, 50, 215, 50, 'R', 'Rₜₕ') + ck.w(215, 50, 265, 50)
+    + ck.dip(265, 50, 265, 175, 'R', 'Rₗ') + ck.w(60, 175, 265, 175)
+    + ck.term(215, 50) + ck.term(215, 175)
+    + ck.uArrow(302, 155, 70, 'Uₗ')
+    + '<line class="ua" x1="226" y1="40" x2="256" y2="40" marker-end="url(#mkU)"/>' + ck.t(241, 31, 'Iₗ', 'middle', 'ul'),
+    350, 200
+  ),
+  thevAnn: fig(
+    ck.src(40, 48, 195, 'E₁') + ck.w(40, 48, 50, 48) + ck.dip(50, 48, 155, 48, 'R', '3R')
+    + ck.w(155, 48, 225, 48) + ck.dip(225, 48, 305, 48, 'R', 'R') + ck.w(305, 48, 345, 48)
+    + ck.dip(345, 48, 345, 195, 'R', 'Rₗ') + ck.w(40, 195, 345, 195)
+    + ck.dip(155, 48, 155, 120, 'R', '3R') + ck.src(155, 120, 195, 'E₂')
+    + ck.dip(225, 48, 225, 195, 'R', '3R')
+    + ck.node(155, 48) + ck.t(155, 36, 'A', 'middle', 'nA') + ck.node(225, 48) + ck.node(155, 195) + ck.node(225, 195)
+    + ck.uArrow(372, 172, 70, 'Uₗ'),
+    415, 220
+  ),
+  stepCurve: `<svg class="fig" viewBox="0 0 420 205" role="img" aria-label="Courbe de charge d'un circuit du premier ordre">
+    <line class="wr" x1="46" y1="175" x2="395" y2="175"/><line class="wr" x1="46" y1="175" x2="46" y2="20"/>
+    <text x="398" y="180" text-anchor="start">t</text><text x="38" y="22" text-anchor="end">u(t)</text>
+    <line x1="46" y1="45" x2="385" y2="45" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="38" y="50" text-anchor="end">E</text>
+    <line x1="46" y1="175" x2="112" y2="45" stroke="var(--pen)" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <line x1="112" y1="45" x2="112" y2="175" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <line x1="46" y1="93" x2="112" y2="93" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="112" y="192" text-anchor="middle">τ</text><text x="38" y="97" text-anchor="end" style="font-size:12px">0,63 E</text>
+    <line x1="244" y1="52" x2="244" y2="175" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="244" y="192" text-anchor="middle">3τ (95%)</text>
+    <line x1="376" y1="46" x2="376" y2="175" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="376" y="192" text-anchor="middle">5τ</text>
+    <path d="M46,175 C72,125 90,104 112,93 C150,72 195,56 244,52 C290,48 335,46 385,45.5" fill="none" stroke="var(--bad)" stroke-width="2.5"/>
+    <circle cx="112" cy="93" r="3.5" class="mku"/><circle cx="112" cy="45" r="3" fill="var(--pen)"/>
+    <text x="122" y="38" text-anchor="start" style="font-size:12px;fill:var(--pen)">tangente à l'origine</text>
+  </svg>`
+};
+
 const FICHES = [
-  ['1. Les démonstrations de l\'exercice 1', 'démos (4 pts)', `<p>Chaque CC2 commence par « Donner et démontrer la formule de … à l'aide d'un schéma » : pont diviseur de courant à N résistances (2023-24, 2025-26), Millman à 3 résistances (2024-25), à connaître aussi : pont diviseur de tension.</p>
-    <div class="box key"><h5>Pont diviseur de courant</h5>Schéma : \\(I\\) arrive sur \\(N\\) résistances en parallèle, même tension \\(U\\). Loi des nœuds \\(I = \\sum_k I_k\\) ; loi d'Ohm \\(I_k = \\frac{U}{R_k}\\) ; donc \\(I = U\\sum_k\\frac1{R_k}\\) et \\[I_k = \\frac{1/R_k}{\\sum_{j=1}^N 1/R_j}\\,I\\]</div>
-    <div class="box key"><h5>Millman (3 branches)</h5>Loi des nœuds en A : \\(I_1 + I_2 + I_3 = 0\\) ; loi d'Ohm \\(I_k = \\frac{V_k - V_A}{R_k}\\) ; donc \\[V_A = \\frac{\\frac{V_1}{R_1} + \\frac{V_2}{R_2} + \\frac{V_3}{R_3}}{\\frac1{R_1} + \\frac1{R_2} + \\frac1{R_3}}\\]</div>
-    <div class="box key"><h5>Pont diviseur de tension</h5>Résistances en série, même courant \\(I\\) : \\(U = I\\sum R_j\\), \\(U_k = R_kI\\), donc \\(U_k = \\frac{R_k}{\\sum_j R_j}U\\).</div>
-    <div class="box warn"><h5>Pièges</h5>Oublier le schéma avec les sens des courants et tensions · confondre les deux ponts diviseurs (courant : inverses des résistances).</div>`],
-  ['2. Théorème de Thévenin', 'Thévenin (6-8 pts)', `<p>Tout circuit linéaire vu de deux bornes équivaut à une source \\(E_{TH}\\) en série avec \\(R_{TH}\\). Alors \\(U_L = \\dfrac{R_L}{R_{TH} + R_L}E_{TH}\\) (pont diviseur).</p>
-    <ol><li><b>\\(R_{TH}\\)</b> : on enlève \\(R_L\\), on <b>éteint les sources</b> (source de tension → fil, source de courant → circuit ouvert) et on calcule la résistance vue des bornes.</li><li><b>\\(E_{TH}\\)</b> : tension à vide (sans \\(R_L\\)). La résistance entre le nœud et la borne ne porte aucun courant, donc \\(E_{TH} = V_A\\), calculé par <b>Millman</b>.</li><li>Remplacer dans le pont diviseur, puis faire l'A.N. sans calculatrice (simplifier les fractions).</li></ol>
-    <div class="box key"><h5>Le circuit des annales (trois années de suite)</h5>\\(E_1\\) – \\(3R\\) – nœud A – deux branches \\(3R\\) (dont une avec \\(E_2\\)) – \\(R\\) – \\(R_L\\) : \\(3R\\parallel3R\\parallel3R = R\\), \\(R_{TH} = 2R\\) ; \\(E_{TH} = \\frac{E_1 + E_2}{3}\\) ; \\(U_L = \\frac{R_L}{2R + R_L}\\cdot\\frac{E_1 + E_2}{3}\\).</div>
-    <div class="box warn"><h5>Pièges</h5>Une branche sans source compte pour \\(\\frac{0}{R}\\) au numérateur de Millman mais compte au dénominateur · une source à l'envers compte avec un signe moins.</div>`],
-  ['3. Condensateur et bobine', 'C et L', `<table class="t"><tr><th></th><th>Condensateur</th><th>Bobine</th></tr><tr><td>Relation</td><td>\\(i = C\\dfrac{du}{dt}\\)</td><td>\\(u = L\\dfrac{di}{dt}\\)</td></tr><tr><td>Très basse fréquence (continu)</td><td>circuit ouvert</td><td>fil</td></tr><tr><td>Très haute fréquence</td><td>fil</td><td>circuit ouvert</td></tr><tr><td>Grandeur continue</td><td>la tension</td><td>le courant</td></tr><tr><td>Énergie</td><td>\\(\\frac12Cu^2\\)</td><td>\\(\\frac12Li^2\\)</td></tr></table>
-    <div class="box key"><h5>Questions 1 à 3 de l'exercice 3</h5>Redessiner le schéma en BF puis en HF avec l'équivalent, en déduire \\(u(t)\\) (\\(e(t)\\) ou 0), puis la nature du filtre : si \\(u = e\\) en BF et 0 en HF, passe-bas ; l'inverse, passe-haut.</div>`],
-  ['4. Circuits du premier ordre', 'équations (8-10 pts)', `<table class="t"><tr><th>Circuit (sortie)</th><th>Équation</th><th>\\(\\tau\\)</th><th>Filtre</th></tr><tr><td>R puis C (u aux bornes de C)</td><td>\\(u + \\tau u' = e\\)</td><td>\\(RC\\)</td><td>passe-bas</td></tr><tr><td>C puis R (u aux bornes de R)</td><td>\\(u + \\tau u' = \\tau e'\\)</td><td>\\(RC\\)</td><td>passe-haut</td></tr><tr><td>L puis R (u aux bornes de R)</td><td>\\(u + \\tau u' = e\\)</td><td>\\(L/R\\)</td><td>passe-bas</td></tr><tr><td>R puis L (u aux bornes de L)</td><td>\\(u + \\tau u' = \\tau e'\\)</td><td>\\(L/R\\)</td><td>passe-haut</td></tr></table>
-    <ul><li>Méthode : loi des mailles, relation de l'élément, éliminer l'autre inconnue, mettre sous la forme canonique.</li><li>Échelon \\(e = E\\) à \\(t = 0\\), \\(u(0) = 0\\) : \\(u(t) = U_1 + U_2e^{-t/\\tau}\\) avec \\(U_1 = E\\) (régime permanent) et \\(U_2 = -E\\) (condition initiale) : \\(u = E(1 - e^{-t/\\tau})\\).</li><li>Graphe : \\(0{,}63E\\) à \\(t = \\tau\\), tangente à l'origine qui coupe \\(u = E\\) en \\(\\tau\\), 95 % à \\(3\\tau\\), quasi fini à \\(5\\tau\\).</li></ul>
-    <div class="box key"><h5>« Vérifier qu'une expression est solution »</h5>Dériver l'expression proposée, la remplacer dans l'équation, simplifier, et lire la condition (CC 2024-25 : \\(U_1 = E\\) ; CC 2025-26 : \\(e(t) = E_0\\cos\\omega t\\) ou \\(e = E_0\\)).</div>`],
-  ['5. Régime sinusoïdal', 'sinusoïdal', `<ul><li>\\(e(t) = E_0\\cos(\\omega t)\\) : \\(\\omega\\) est la <b>pulsation</b> (rad/s), \\(\\omega = 2\\pi f\\), période \\(T = \\frac1f\\).</li><li>Passe-bas du 1<sup>er</sup> ordre : amplitude de sortie \\(\\dfrac{E_0}{\\sqrt{1 + (\\omega\\tau)^2}}\\), égale à \\(E_0/\\sqrt2\\) à la pulsation de coupure \\(\\omega_c = \\frac1\\tau\\), soit \\(f_c = \\frac{1}{2\\pi\\tau}\\).</li></ul>`],
-  ['6. Méthode pour le CC2', 'méthode', `<p>1 h, sans document ni calculatrice, toujours le même plan : <b>Ex. 1</b> démo (4 pts), <b>Ex. 2</b> Thévenin à deux sources (6 à 8 pts), <b>Ex. 3</b> RC ou RL (8 à 10 pts). Les questions de l'exercice 3 précisent souvent « vous pouvez répondre sans avoir répondu à la question précédente » : ne reste pas bloqué.</p>
-    <ol><li>Apprends par cœur les trois démos (fiche 1) : 4 points sûrs.</li><li>Thévenin : refais le circuit des annales jusqu'à le faire en 10 minutes.</li><li>RC/RL : BF/HF, filtre, relation de l'élément, équation, \\(\\tau\\), solution : toujours dans cet ordre.</li></ol>`]
+  ['0. Partir de zéro : courant, tension, Ohm et Kirchhoff', 'les bases', `
+    <h3>1. Courant et tension : l'analogie de l'eau</h3>
+    <p>Si tu débutes en électronique, garde cette image simple en tête : un circuit électrique fonctionne comme un réseau de tuyaux remplis d'eau.</p>
+    <ul>
+      <li><b>Le courant électrique \\(I\\)</b> (en <b>Ampères, A</b>) est le <b>débit</b> d'eau dans le tuyau : la quantité de charges qui passe par seconde. Dans un fil unique sans embranchement, le courant est le même partout.</li>
+      <li><b>Le potentiel électrique \\(V\\)</b> (en <b>Volts, V</b>) est l'<b>altitude</b> d'un point du circuit. On choisit toujours un point de référence appelé la <b>masse</b> (ou <i>ground</i>), fixé par convention à \\(0\\ \\mathrm V\\).</li>
+      <li><b>La tension \\(U\\)</b> (en <b>Volts, V</b>) est la <b>différence de potentiel</b> entre deux points : \\(U_{AB} = V_A - V_B\\). C'est la « hauteur de chute » qui pousse le courant à circuler. Sans différence de potentiel (\\(U = 0\\)), il n'y a pas de courant dans une résistance.</li>
+    </ul>
+    <p><b>Convention d'écriture :</b> on utilise des <b>majuscules</b> (\\(U, I, V, E\\)) quand la grandeur est <b>constante</b> (régime continu), et des <b>minuscules</b> (\\(u(t), i(t), e(t)\\)) quand elle <b>varie dans le temps</b>.</p>
+
+    <h3>2. Comment flécher : générateur vs récepteur</h3>
+    <p>En électronique, une flèche de tension pointe toujours vers le potentiel le plus élevé (la pointe sur \\(A\\) pour \\(U_{AB} = V_A - V_B\\)). Pour ne jamais te tromper de signe dans les formules, retiens ces deux conventions :</p>
+    <ul>
+      <li><b>Convention générateur</b> (sources de tension \\(E\\) ou \\(e(t)\\)) : les flèches de tension et de courant sont dans le <b>même sens</b>. Le courant sort par la borne \\(+\\).</li>
+      <li><b>Convention récepteur</b> (dipôles passifs : résistance \\(R\\), condensateur \\(C\\), bobine \\(L\\)) : les flèches de tension et de courant sont en <b>sens opposés</b>. C'est dans cette convention que s'écrivent \\(u = Ri\\), \\(i = C\\frac{du}{dt}\\) et \\(u = L\\frac{di}{dt}\\).</li>
+    </ul>
+
+    <h3>3. Vocabulaire d'un circuit et loi d'Ohm</h3>
+    <ul>
+      <li><b>Branche :</b> portion de circuit comprise entre deux embranchements ; tous les composants d'une même branche sont parcourus par le <b>même courant</b>.</li>
+      <li><b>Nœud :</b> point de jonction où arrivent au moins 3 fils (un carrefour de courants).</li>
+      <li><b>Maille :</b> boucle fermée que l'on peut parcourir en suivant les fils et en revenant au point de départ.</li>
+    </ul>
+    <div class="box key"><h5>La loi d'Ohm (à connaître par cœur)</h5>
+      Pour une résistance \\(R\\) (en <b>Ohms, \\(\\Omega\\)</b>) en convention récepteur :
+      \\[u(t) = R\\,i(t) \\qquad \\Longleftrightarrow \\qquad i(t) = \\frac{u(t)}{R} = G\\,u(t)\\]
+      où \\(G = \\dfrac{1}{R}\\) est la <b>conductance</b> (ou admittance en continu). Plus \\(R\\) est grande, plus elle freine le courant ; plus \\(G\\) est grande, mieux le courant passe.
+    </div>
+    <p><b>Deux cas extrêmes fondamentaux :</b></p>
+    <ul>
+      <li><b>Un fil (court-circuit)</b> a une résistance \\(R = 0\\) : la tension à ses bornes est toujours nulle (\\(u = 0\\)), quel que soit le courant qui le traverse.</li>
+      <li><b>Un circuit ouvert (coupure)</b> a une résistance \\(R = \\infty\\) : aucun courant ne peut passer (\\(i = 0\\)), quelle que soit la tension à ses bornes.</li>
+    </ul>
+
+    <h3>4. Les deux lois de Kirchhoff</h3>
+    <p>Toute l'électronique du CC2 découle uniquement de la loi d'Ohm et de ces deux lois :</p>
+    <div class="box key"><h5>1) Loi des nœuds (conservation du courant)</h5>
+      En un nœud, rien ne s'accumule et rien ne disparaît : la somme des courants qui <b>entrent</b> est égale à la somme des courants qui <b>sortent</b>.
+      \\[\\sum I_{\\text{entrants}} = \\sum I_{\\text{sortants}}\\]
+      Si on flèche <b>tous</b> les courants vers le nœud (comme dans Millman), aucun ne sort, donc \\(I_1 + I_2 + I_3 = 0\\) (les courants qui en réalité sortent seront simplement négatifs).
+    </div>
+    <div class="box key"><h5>2) Loi des mailles (conservation de la tension)</h5>
+      Si tu fais un tour complet sur une boucle fermée, tu reviens à ton « altitude » de départ : la somme algébrique des tensions le long d'une maille est <b>nulle</b>.
+      <br><b>Méthode :</b> choisis un sens de parcours (par ex. sens horaire). Chaque flèche de tension rencontrée dans le <b>même sens</b> compte avec un \\(+\\) ; chaque flèche en <b>sens inverse</b> compte avec un \\(-\\).
+    </div>
+    <div class="box ex"><h5>Exemple pas à pas (loi des mailles)</h5>
+      Un générateur \\(E\\) (flèche vers le haut) alimente \\(R_1\\) et \\(R_2\\) en série (flèches \\(U_1\\) et \\(U_2\\) dans le sens inverse du courant). En parcourant la boucle dans le sens horaire : on monte le long de \\(E\\) (\\(+E\\)), puis on rencontre \\(U_1\\) et \\(U_2\\) de face (\\(-U_1\\) et \\(-U_2\\)) :
+      \\[E - U_1 - U_2 = 0 \\quad\\Longrightarrow\\quad E = U_1 + U_2\\]
+    </div>
+
+    <h3>5. Associer des résistances : série et parallèle</h3>
+    <table class="t">
+      <tr><th>Montage</th><th>Comment le reconnaître ?</th><th>Formule de \\(R_{\\text{eq}}\\)</th></tr>
+      <tr><td><b>Série</b></td><td>Même courant \\(I\\) (à la queue leu leu, sans nœud entre elles)</td><td>\\(R_{\\text{eq}} = R_1 + R_2 + \\dots + R_N\\)</td></tr>
+      <tr><td><b>Parallèle</b></td><td>Même tension \\(U\\) (reliées aux deux mêmes nœuds)</td><td>\\(\\dfrac{1}{R_{\\text{eq}}} = \\dfrac{1}{R_1} + \\dfrac{1}{R_2} + \\dots + \\dfrac{1}{R_N}\\)</td></tr>
+    </table>
+    <div class="box key"><h5>Astuces indispensables (sans calculatrice au CC2 !)</h5>
+      <ul>
+        <li><b>Deux résistances en parallèle :</b> \\(R_1 \\parallel R_2 = \\dfrac{R_1 \\cdot R_2}{R_1 + R_2}\\) (« produit sur somme »). Ex : \\(6R \\parallel 3R = \\dfrac{18R^2}{9R} = 2R\\).</li>
+        <li><b>\\(n\\) résistances identiques \\(R_0\\) en parallèle :</b> on divise simplement par \\(n\\) !
+          \\[\\underbrace{R_0 \\parallel R_0 \\parallel \\dots \\parallel R_0}_{n\\text{ fois}} = \\frac{R_0}{n}\\]
+          Ex : \\(3R \\parallel 3R \\parallel 3R = \\dfrac{3R}{3} = R\\) (c'est exactement ce qui tombe au CC2 !).</li>
+      </ul>
+    </div>
+
+    <h3>6. Préfixes et unités à maîtriser</h3>
+    <p>Au CC2, il n'y a pas de calculatrice : manipule toujours les puissances de 10 proprement.</p>
+    <table class="t">
+      <tr><th>Préfixe</th><th>Symbole</th><th>Puissance</th><th>Exemple courant au CC2</th></tr>
+      <tr><td>kilo</td><td>k</td><td>\\(10^3\\)</td><td>\\(R = 2\\ \\mathrm{k\\Omega} = 2\\times 10^3\\ \\Omega\\)</td></tr>
+      <tr><td>milli</td><td>m</td><td>\\(10^{-3}\\)</td><td>\\(L = 10\\ \\mathrm{mH} = 10\\times 10^{-3}\\ \\mathrm{H}\\) ; \\(I = 3\\ \\mathrm{mA} = 3\\times 10^{-3}\\ \\mathrm{A}\\)</td></tr>
+      <tr><td>micro</td><td>µ</td><td>\\(10^{-6}\\)</td><td>\\(C = 5\\ \\mathrm{\\mu F} = 5\\times 10^{-6}\\ \\mathrm{F}\\)</td></tr>
+    </table>
+    <p><b>Raccourci utile :</b> \\(\\mathrm{V} / \\mathrm{k\\Omega} = \\mathrm{mA}\\), et \\(\\mathrm{k\\Omega} \\times \\mathrm{\\mu F} = 10^3 \\times 10^{-6}\\ \\mathrm s = 10^{-3}\\ \\mathrm s = \\mathrm{ms}\\).</p>
+  `],
+
+  ['1. Ponts diviseurs et théorème de Millman', 'démos (4 pts)', `
+    <p><b>Pourquoi ce chapitre est capital :</b> chaque CC2 commence par un <b>Exercice 1 sur 4 points</b> : <i>« Donner et démontrer la formule de … à l'aide d'un schéma »</i>. Il n'y a que <b>trois</b> théorèmes possibles (pont diviseur de courant, pont diviseur de tension, Millman), et tous se démontrent exactement avec la même logique en 3 étapes :</p>
+    <ol>
+      <li>Dessiner un <b>schéma propre et fléché</b> (courants et tensions).</li>
+      <li>Écrire la bonne <b>loi de Kirchhoff</b> (mailles en série, nœuds en parallèle / Millman) et la <b>loi d'Ohm</b> sur chaque résistance.</li>
+      <li><b>Isoler la grandeur commune</b> (\\(I\\) en série, \\(U\\) en parallèle, \\(V_A\\) dans Millman) et conclure.</li>
+    </ol>
+
+    <h3>1.1 Le pont diviseur de tension (résistances en série)</h3>
+    <p><b>Quand l'utiliser ?</b> Quand \\(N\\) résistances sont <b>en série</b> (parcourues par le même courant \\(I\\)), qu'on connaît la tension totale \\(U\\) aux bornes de l'ensemble et qu'on veut la tension \\(U_k\\) aux bornes d'une seule résistance \\(R_k\\).</p>
+    <p><b>Intuition physique :</b> le courant \\(I\\) est le même partout, donc plus une résistance \\(R_k\\) est grande, plus elle « prend » une grande part de la tension totale \\(U\\).</p>
+    ${FICHES_FIG.pdt}
+    <div class="box key"><h5>Démonstration complète (à savoir rédiger)</h5>
+      <ol>
+        <li>Les \\(N\\) résistances sont en série : elles sont toutes parcourues par le <b>même courant \\(I\\)</b>.</li>
+        <li>Loi d'Ohm sur chaque résistance : \\(U_k = R_k\\,I\\).</li>
+        <li>Loi des mailles sur l'ensemble :
+          \\[U = U_1 + U_2 + \\dots + U_N = \\sum_{j=1}^N U_j = \\sum_{j=1}^N R_j\\,I = I\\sum_{j=1}^N R_j\\]</li>
+        <li>On isole le courant commun : \\(I = \\dfrac{U}{\\sum_{j=1}^N R_j}\\).</li>
+        <li>On remplace \\(I\\) dans \\(U_k = R_k\\,I\\) :
+          \\[U_k = \\frac{R_k}{\\sum_{j=1}^N R_j}\\,U\\]</li>
+      </ol>
+    </div>
+    <div class="box ex"><h5>Exemple concret</h5>
+      Deux résistances \\(R_1 = 2\\ \\mathrm{k\\Omega}\\) et \\(R_2 = 4\\ \\mathrm{k\\Omega}\\) en série sous \\(U = 12\\ \\mathrm V\\). La tension aux bornes de \\(R_2\\) vaut :
+      \\[U_2 = \\frac{R_2}{R_1 + R_2}\\,U = \\frac{4}{2 + 4} \\times 12 = \\frac{4}{6} \\times 12 = 8\\ \\mathrm V\\]
+      (Vérification : \\(U_1 = 4\\ \\mathrm V\\), et \\(4 + 8 = 12\\ \\mathrm V\\). \\(R_2\\) est 2 fois plus grande que \\(R_1\\), elle prend 2 fois plus de tension.)
+    </div>
+
+    <h3>1.2 Le pont diviseur de courant (résistances en parallèle)</h3>
+    <p><b>Quand l'utiliser ?</b> Quand \\(N\\) résistances sont <b>en parallèle</b> (soumises à la même tension \\(U\\)), qu'un courant total \\(I\\) arrive sur le bloc et qu'on veut le courant \\(I_k\\) dans une branche \\(R_k\\). <i>Tombé au CC2 2023-24 et 2025-26 !</i></p>
+    <p><b>Intuition physique :</b> le courant choisit le chemin qui offre le moins de résistance. C'est donc la <b>plus petite</b> résistance (la plus grande conductance \\(G_k = 1/R_k\\)) qui reçoit le plus grand courant.</p>
+    ${FICHES_FIG.pdc}
+    <div class="box key"><h5>Démonstration complète (à savoir rédiger)</h5>
+      <ol>
+        <li>Les \\(N\\) résistances sont en parallèle : elles ont toutes la <b>même tension \\(U\\)</b> à leurs bornes.</li>
+        <li>Loi d'Ohm sur chaque branche : \\(I_k = \\dfrac{U}{R_k} = G_k\\,U\\) (avec \\(G_k = \\dfrac{1}{R_k}\\)).</li>
+        <li>Loi des nœuds à l'entrée du bloc :
+          \\[I = I_1 + I_2 + \\dots + I_N = \\sum_{j=1}^N I_j = \\sum_{j=1}^N \\frac{U}{R_j} = U\\sum_{j=1}^N \\frac{1}{R_j}\\]</li>
+        <li>On isole la tension commune : \\(U = \\dfrac{I}{\\sum_{j=1}^N 1/R_j}\\).</li>
+        <li>On remplace \\(U\\) dans \\(I_k = \\dfrac{U}{R_k}\\) :
+          \\[I_k = \\frac{1/R_k}{\\sum_{j=1}^N 1/R_j}\\,I = \\frac{G_k}{\\sum_{j=1}^N G_j}\\,I\\]</li>
+      </ol>
+    </div>
+    <p><b>Cas particulier de 2 résistances \\(R_1\\) et \\(R_2\\) :</b> en multipliant haut et bas par \\(R_1 R_2\\), on obtient \\(I_1 = \\dfrac{R_2}{R_1 + R_2}\\,I\\). Attention : c'est l'<b>autre</b> résistance au numérateur !</p>
+    <div class="box ex"><h5>Exemple concret</h5>
+      Un courant \\(I = 6\\ \\mathrm{mA}\\) se partage entre \\(R_1 = 1\\ \\mathrm{k\\Omega}\\), \\(R_2 = 2\\ \\mathrm{k\\Omega}\\) et \\(R_3 = 2\\ \\mathrm{k\\Omega}\\).
+      <br>Somme des conductances : \\(\\dfrac{1}{1} + \\dfrac{1}{2} + \\dfrac{1}{2} = 2\\ \\mathrm{k\\Omega^{-1}}\\).
+      <br>Donc \\(I_1 = \\dfrac{1/1}{2} \\times 6 = 3\\ \\mathrm{mA}\\), et \\(I_2 = I_3 = \\dfrac{1/2}{2} \\times 6 = 1{,}5\\ \\mathrm{mA}\\) (total : \\(3 + 1{,}5 + 1{,}5 = 6\\ \\mathrm{mA}\\)).
+    </div>
+
+    <h3>1.3 Le théorème de Millman (potentiel d'un nœud)</h3>
+    <p><b>Quand l'utiliser ?</b> Quand plusieurs branches comportant chacune une résistance \\(R_k\\) et un potentiel connu \\(V_k\\) convergent vers un même nœud \\(A\\), et qu'on cherche le potentiel \\(V_A\\) de ce nœud. <i>Tombé au CC2 2024-25, et utilisé dans presque tous les exercices de Thévenin !</i></p>
+    <p><b>Intuition physique :</b> \\(V_A\\) est une <b>moyenne pondérée</b> des potentiels \\(V_1, V_2, V_3\\) qui tirent sur le nœud \\(A\\). Chaque branche « pèse » d'autant plus fort que sa résistance \\(R_k\\) est faible (poids \\(1/R_k\\)).</p>
+    ${FICHES_FIG.mill}
+    <div class="box key"><h5>Démonstration complète pour 3 branches (à savoir rédiger)</h5>
+      <ol>
+        <li>On flèche les trois courants \\(I_1, I_2, I_3\\) <b>vers le nœud \\(A\\)</b>.</li>
+        <li>Loi des nœuds en \\(A\\) : \\(I_1 + I_2 + I_3 = 0\\).</li>
+        <li>Loi d'Ohm sur chaque branche (le courant va de \\(V_k\\) vers \\(V_A\\), donc la tension aux bornes de \\(R_k\\) en convention récepteur est \\(V_k - V_A\\)) :
+          \\[I_1 = \\frac{V_1 - V_A}{R_1}, \\qquad I_2 = \\frac{V_2 - V_A}{R_2}, \\qquad I_3 = \\frac{V_3 - V_A}{R_3}\\]</li>
+        <li>On remplace dans la loi des nœuds :
+          \\[\\frac{V_1 - V_A}{R_1} + \\frac{V_2 - V_A}{R_2} + \\frac{V_3 - V_A}{R_3} = 0\\]</li>
+        <li>On sépare les termes en \\(V_k\\) et les termes en \\(V_A\\) :
+          \\[\\frac{V_1}{R_1} + \\frac{V_2}{R_2} + \\frac{V_3}{R_3} = V_A\\left(\\frac{1}{R_1} + \\frac{1}{R_2} + \\frac{1}{R_3}\\right)\\]</li>
+        <li>On divise pour isoler \\(V_A\\) :
+          \\[V_A = \\frac{\\dfrac{V_1}{R_1} + \\dfrac{V_2}{R_2} + \\dfrac{V_3}{R_3}}{\\dfrac{1}{R_1} + \\dfrac{1}{R_2} + \\dfrac{1}{R_3}}\\]</li>
+      </ol>
+    </div>
+    <div class="box warn"><h5>Pièges classiques à éviter</h5>
+      <ul>
+        <li><b>Oublier le schéma fléché</b> : au CC, le schéma avec les flèches de courants et tensions vaut une partie des points !</li>
+        <li><b>Branche reliée à la masse (sans générateur)</b> : son potentiel vaut \\(V_k = 0\\). Elle ajoute \\(\\dfrac{0}{R_k} = 0\\) au numérateur, mais elle <b>ajoute bien \\(\\dfrac{1}{R_k}\\) au dénominateur</b> !</li>
+        <li><b>Source retournée</b> (le \\(+\\) vers la masse) : son potentiel vaut \\(-E\\), donc un signe <b>moins</b> au numérateur.</li>
+        <li><b>Confondre les deux ponts diviseurs</b> : tension (série) \\(\\rightarrow R_k / \\sum R_j\\) ; courant (parallèle) \\(\\rightarrow (1/R_k) / \\sum (1/R_j)\\).</li>
+      </ul>
+    </div>
+  `],
+
+  ['2. Théorème de Thévenin : méthode complète', 'Thévenin (6-8 pts)', `
+    <h3>1. À quoi sert le théorème de Thévenin ?</h3>
+    <p>Imagine un circuit compliqué avec plusieurs générateurs et plusieurs résistances, qui alimente une résistance de charge \\(R_L\\) dont tu veux connaître la tension \\(U_L\\). Résoudre tout le circuit par les lois de Kirchhoff serait long et pénible — et si on change la valeur de \\(R_L\\), il faudrait tout recommencer.</p>
+    <p><b>L'idée géniale de Thévenin :</b> n'importe quel circuit linéaire (fait de sources et de résistances) vu depuis deux bornes peut être remplacé par une simple « pile réelle » composée de :</p>
+    <ul>
+      <li>un unique générateur de tension idéal <b>\\(E_{TH}\\)</b> (la tension de Thévenin),</li>
+      <li>en série avec une unique résistance <b>\\(R_{TH}\\)</b> (la résistance de Thévenin).</li>
+    </ul>
+    ${FICHES_FIG.thevEq}
+    <p>Une fois ce remplacement fait, le circuit n'a plus qu'<b>une seule maille</b> ! Pour trouver \\(U_L\\), il suffit d'appliquer un simple <b>pont diviseur de tension</b> :</p>
+    \\[U_L = \\frac{R_L}{R_{TH} + R_L}\\,E_{TH} \\qquad\\text{et}\\qquad I_L = \\frac{U_L}{R_L} = \\frac{E_{TH}}{R_{TH} + R_L}\\]
+
+    <h3>2. La recette en 4 étapes (infaillible au CC2)</h3>
+    <p>À l'exercice 2 du CC2 (6 à 8 points), les questions suivent <b>toujours</b> cet ordre exact :</p>
+    <ol>
+      <li><b>Schéma équivalent & formule de \\(U_L\\) :</b> tu dessines le schéma ci-dessus (\\(E_{TH}\\) en série avec \\(R_{TH}\\), branchés sur \\(R_L\\) avec \\(U_L\\) fléchée) et tu écris le pont diviseur \\(U_L = \\dfrac{R_L}{R_{TH}+R_L}E_{TH}\\). <i>Tu as déjà 2 points sans même avoir calculé \\(R_{TH}\\) ni \\(E_{TH}\\) !</i></li>
+      <li><b>Calculer \\(R_{TH}\\) (sources éteintes) :</b>
+        <ul>
+          <li>On <b>retire la charge \\(R_L\\)</b> (on laisse les deux bornes ouvertes).</li>
+          <li>On <b>éteint toutes les sources</b> :
+            <br>— une <b>source de tension</b> éteinte impose \\(U = 0\\) \\(\\Longrightarrow\\) on la remplace par un <b>fil</b> (court-circuit) ;
+            <br>— une <b>source de courant</b> éteinte impose \\(I = 0\\) \\(\\Longrightarrow\\) on la remplace par une <b>coupure</b> (circuit ouvert).</li>
+          <li>On calcule la résistance équivalente vue entre les deux bornes où était \\(R_L\\), en combinant série et parallèle.</li>
+        </ul>
+      </li>
+      <li><b>Calculer \\(E_{TH}\\) (tension à vide) :</b>
+        <ul>
+          <li>On laisse <b>\\(R_L\\) retirée</b> (circuit « à vide »), mais on <b>rallume toutes les sources</b> !</li>
+          <li><b>L'astuce clé :</b> la résistance qui relie le nœud \\(A\\) à la borne de sortie ne mène nulle part puisque \\(R_L\\) est enlevée. Aucun courant ne la traverse (\\(i = 0\\)), donc la chute de tension à ses bornes vaut \\(R \\times 0 = 0\\). Le potentiel à la borne de sortie est donc exactement égal au potentiel \\(V_A\\) :
+            \\[E_{TH} = V_A\\]</li>
+          <li>On calcule \\(V_A\\) en une ligne grâce au <b>théorème de Millman</b> au nœud \\(A\\) !</li>
+        </ul>
+      </li>
+      <li><b>Conclure :</b> on remplace \\(R_{TH}\\) et \\(E_{TH}\\) dans \\(U_L = \\dfrac{R_L}{R_{TH}+R_L}E_{TH}\\), puis on fait l'application numérique sans calculatrice (les unités de \\(R\\) et \\(R_L\\) se simplifient dans le rapport !).</li>
+    </ol>
+
+    <h3>3. Exemple complet résolu : le circuit des annales</h3>
+    <p>Ce circuit est tombé <b>trois années de suite</b> au CC2 (avec parfois des valeurs légèrement différentes) :</p>
+    ${FICHES_FIG.thevAnn}
+    <div class="box ex"><h5>Résolution complète pas à pas</h5>
+      <p><b>1) Calcul de \\(R_{TH}\\) :</b> on retire \\(R_L\\) et on remplace \\(E_1\\) et \\(E_2\\) par des fils. Regardons le circuit depuis les bornes de \\(R_L\\) :</p>
+      <ul>
+        <li>Les trois branches de \\(3R\\) (celle de gauche qui allait à \\(E_1\\), celle du milieu qui allait à \\(E_2\\), et celle de droite qui allait à la masse) relient maintenant toutes le nœud \\(A\\) à la masse : elles sont donc <b>en parallèle</b> !</li>
+        <li>Trois résistances identiques de \\(3R\\) en parallèle donnent : \\(R_{\\text{par}} = 3R \\parallel 3R \\parallel 3R = \\dfrac{3R}{3} = R\\).</li>
+        <li>Pour aller de la borne du haut (où était \\(R_L\\)) jusqu'au nœud \\(A\\), on traverse la résistance \\(R\\) qui est <b>en série</b> avec ce bloc :
+          \\[R_{TH} = R + R = 2R\\]</li>
+      </ul>
+      <p><b>2) Calcul de \\(E_{TH}\\) :</b> on laisse \\(R_L\\) enlevée et on rallume \\(E_1\\) et \\(E_2\\). Aucun courant ne passe dans la résistance \\(R\\) de droite, donc \\(E_{TH} = V_A\\). On applique <b>Millman en \\(A\\)</b> (la masse en bas est à \\(0\\ \\mathrm V\\)) :</p>
+      \\[E_{TH} = V_A = \\frac{\\dfrac{E_1}{3R} + \\dfrac{E_2}{3R} + \\dfrac{0}{3R}}{\\dfrac{1}{3R} + \\dfrac{1}{3R} + \\dfrac{1}{3R}} = \\frac{\\dfrac{E_1 + E_2}{3R}}{\\dfrac{3}{3R}} = \\frac{E_1 + E_2}{3}\\]
+      <p><b>3) Expression de \\(U_L\\) et application numérique :</b> avec \\(E_1 = 2\\ \\mathrm V\\), \\(E_2 = 4\\ \\mathrm V\\), \\(R = 1\\ \\mathrm{k\\Omega}\\) et \\(R_L = 2\\ \\mathrm{k\\Omega}\\) (sujet 2025-26) :</p>
+      \\[U_L = \\frac{R_L}{R_{TH} + R_L}\\,E_{TH} = \\frac{R_L}{2R + R_L} \\cdot \\frac{E_1 + E_2}{3} = \\frac{2}{2\\times 1 + 2} \\times \\frac{2 + 4}{3} = \\frac{2}{4} \\times 2 = 1\\ \\mathrm V\\]
+    </div>
+
+    <div class="box warn"><h5>Les 4 erreurs qui font perdre des points</h5>
+      <ul>
+        <li><b>Laisser \\(R_L\\) dans le circuit</b> quand on calcule \\(R_{TH}\\) ou \\(E_{TH}\\) : non, \\(R_L\\) ne fait pas partie du générateur de Thévenin !</li>
+        <li><b>Oublier la branche sans source</b> au dénominateur de Millman (écrire \\(\\frac{E_1+E_2}{2}\\) au lieu de \\(\\frac{E_1+E_2}{3}\\)).</li>
+        <li><b>Ne pas vérifier le sens de \\(E_2\\)</b> : si le \\(+\\) de \\(E_2\\) est vers la masse (en bas), son terme dans Millman est \\(-\\dfrac{E_2}{3R}\\).</li>
+        <li><b>Penser que la résistance \\(R\\) vers \\(R_L\\) change \\(E_{TH}\\)</b> : à vide, \\(i = 0\\) dedans, donc elle ne change <b>pas</b> \\(E_{TH}\\), mais elle <b>compte bien</b> dans \\(R_{TH}\\) !</li>
+      </ul>
+    </div>
+  `],
+
+  ['3. Condensateur et bobine : physique, lois et filtres', 'C et L', `
+    <p>Jusqu'ici, les résistances réagissaient instantanément (\\(u = Ri\\)) : elles ne dépendent ni du temps ni de la fréquence. Le <b>condensateur</b> et la <b>bobine</b>, eux, stockent de l'énergie et introduisent des <b>dérivées par rapport au temps</b>.</p>
+
+    <h3>1. Le condensateur (capacité \\(C\\), en Farad F)</h3>
+    <p><b>Image physique :</b> deux plaques métalliques face à face séparées par un isolant. Quand on applique une tension \\(u\\), des charges électriques s'accumulent sur les plaques : \\(q = C\\,u\\). C'est un petit réservoir de charges (donc de tension).</p>
+    <p>Le courant \\(i\\) étant le débit de charges qui arrivent sur la plaque (\\(i = \\frac{dq}{dt}\\)), on obtient la loi fondamentale (en convention récepteur) :</p>
+    <div class="box key"><h5>Relation du condensateur</h5>
+      \\[i(t) = C\\,\\frac{du(t)}{dt} \\qquad\\text{et énergie stockée : } W_C = \\frac{1}{2}\\,C\\,u^2\\]
+    </div>
+    <p><b>Ce que cette formule dit physiquement (très important !) :</b></p>
+    <ul>
+      <li><b>Si la tension \\(u\\) est constante</b> (régime continu), sa dérivée est nulle (\\(\\frac{du}{dt} = 0\\)), donc \\(i = 0\\). Un condensateur chargé sous tension continue ne laisse passer aucun courant : c'est un <b>circuit ouvert</b>.</li>
+      <li><b>La tension \\(u_C\\) est toujours continue</b> (elle ne peut pas sauter instantanément) : un saut brutal voudrait dire \\(\\frac{du}{dt} = \\infty\\), donc un courant infini, ce qui est physiquement impossible. À l'instant \\(t = 0\\), on a toujours \\(u_C(0^+) = u_C(0^-)\\).</li>
+    </ul>
+
+    <h3>2. La bobine / inductance (\\(L\\), en Henry H)</h3>
+    <p><b>Image physique :</b> un fil enroulé en spirale. Quand un courant la traverse, elle crée un champ magnétique. Par inertie magnétique, elle <b>s'oppose aux variations rapides du courant</b> (comme une lourde roue qu'on a du mal à lancer et à arrêter).</p>
+    <div class="box key"><h5>Relation de la bobine</h5>
+      \\[u(t) = L\\,\\frac{di(t)}{dt} \\qquad\\text{et énergie stockée : } W_L = \\frac{1}{2}\\,L\\,i^2\\]
+    </div>
+    <p><b>Ce que cette formule dit physiquement :</b></p>
+    <ul>
+      <li><b>Si le courant \\(i\\) est constant</b> (régime continu), \\(\\frac{di}{dt} = 0\\), donc \\(u = 0\\). Une bobine idéale traversée par un courant continu n'a aucune tension à ses bornes : c'est un simple <b>fil (court-circuit)</b>.</li>
+      <li><b>Le courant \\(i_L\\) est toujours continu</b> (il ne peut pas sauter brutalement, sinon \\(u = \\infty\\)). On a toujours \\(i_L(0^+) = i_L(0^-)\\).</li>
+    </ul>
+
+    <h3>3. Très basse fréquence (BF) vs très haute fréquence (HF)</h3>
+    <p>C'est la base des <b>questions 1, 2 et 3 de l'exercice 3 du CC2</b>. Pourquoi \\(C\\) et \\(L\\) changent-ils de comportement selon la fréquence \\(f\\) (ou pulsation \\(\\omega = 2\\pi f\\)) ?</p>
+    <ul>
+      <li><b>Pour le condensateur</b> (impédance \\(Z_C = \\dfrac{1}{C\\omega}\\)) :
+        <br>— en <b>très basse fréquence</b> (\\(\\omega \\to 0\\), presque du continu), le condensateur a tout le temps de se charger et bloque le courant (\\(Z_C \\to \\infty\\)) \\(\\Longrightarrow\\) <b>circuit ouvert</b> ;
+        <br>— en <b>très haute fréquence</b> (\\(\\omega \\to \\infty\\)), le signal change de sens si vite que le condensateur n'a pas le temps de se charger : sa tension reste nulle (\\(Z_C \\to 0\\)) \\(\\Longrightarrow\\) <b>fil (court-circuit)</b>.</li>
+      <li><b>Pour la bobine</b> (impédance \\(Z_L = L\\omega\\)) — c'est l'exact opposé :
+        <br>— en <b>très basse fréquence</b> (\\(\\omega \\to 0\\)), les variations sont très lentes, \\(Z_L \\to 0\\) \\(\\Longrightarrow\\) <b>fil (court-circuit)</b> ;
+        <br>— en <b>très haute fréquence</b> (\\(\\omega \\to \\infty\\)), les variations sont trop rapides, la bobine bloque tout (\\(Z_L \\to \\infty\\)) \\(\\Longrightarrow\\) <b>circuit ouvert</b>.</li>
+    </ul>
+    <table class="t">
+      <tr><th>Propriété</th><th>Condensateur \\(C\\)</th><th>Bobine \\(L\\)</th></tr>
+      <tr><td>Loi courant-tension</td><td>\\(i = C\\dfrac{du}{dt}\\)</td><td>\\(u = L\\dfrac{di}{dt}\\)</td></tr>
+      <tr><td>Impédance en sinusoïdal</td><td>\\(Z_C = \\dfrac{1}{C\\omega}\\)</td><td>\\(Z_L = L\\omega\\)</td></tr>
+      <tr><td>Très basse fréquence (BF / continu)</td><td><b>Circuit ouvert</b> (coupure)</td><td><b>Fil</b> (court-circuit)</td></tr>
+      <tr><td>Très haute fréquence (HF)</td><td><b>Fil</b> (court-circuit)</td><td><b>Circuit ouvert</b> (coupure)</td></tr>
+      <tr><td>Grandeur qui ne saute pas</td><td>La tension \\(u_C\\)</td><td>Le courant \\(i_L\\)</td></tr>
+      <tr><td>Énergie stockée</td><td>\\(\\dfrac{1}{2}Cu^2\\)</td><td>\\(\\dfrac{1}{2}Li^2\\)</td></tr>
+    </table>
+
+    <h3>4. Méthode : déterminer la nature d'un filtre (Q1 à Q3 de l'ex. 3)</h3>
+    <p>Un filtre laisse passer certaines fréquences (\\(u = e\\)) et coupe les autres (\\(u = 0\\)). Pour trouver sa nature au CC2, procède toujours ainsi :</p>
+    <ol>
+      <li><b>En très basse fréquence (BF) :</b> redessine le circuit en remplaçant \\(C\\) par une coupure (ou \\(L\\) par un fil), puis lis \\(u(t)\\).</li>
+      <li><b>En très haute fréquence (HF) :</b> redessine le circuit en remplaçant \\(C\\) par un fil (ou \\(L\\) par une coupure), puis lis \\(u(t)\\).</li>
+      <li><b>Conclusion :</b>
+        <br>— si \\(u = e\\) en BF et \\(u = 0\\) en HF \\(\\Longrightarrow\\) les basses fréquences passent : <b>filtre passe-bas</b> ;
+        <br>— si \\(u = 0\\) en BF et \\(u = e\\) en HF \\(\\Longrightarrow\\) les hautes fréquences passent : <b>filtre passe-haut</b>.</li>
+    </ol>
+    <div class="box ex"><h5>Exemple : le circuit RC (sortie aux bornes de C)</h5>
+      ${circFig('RC')}
+      <ul>
+        <li><b>En BF :</b> \\(C\\) est un <b>circuit ouvert</b>. Aucun courant ne peut circuler dans la maille (\\(i = 0\\)), donc la tension aux bornes de \\(R\\) vaut \\(u_R = Ri = 0\\). Par la loi des mailles, toute la tension se retrouve en sortie : \\(u(t) = e(t)\\).</li>
+        <li><b>En HF :</b> \\(C\\) est un <b>fil</b>. La sortie \\(u(t)\\) est prise aux bornes d'un fil, donc \\(u(t) = 0\\).</li>
+        <li><b>Conclusion :</b> le signal passe en BF et est coupé en HF \\(\\Longrightarrow\\) <b>filtre passe-bas</b>.</li>
+      </ul>
+    </div>
+  `],
+
+  ['4. Circuits du premier ordre (RC et RL) : équations et échelon', 'équations (8-10 pts)', `
+    <h3>1. Comment établir l'équation différentielle (méthode universelle)</h3>
+    <p>Un circuit composé d'une résistance \\(R\\) et d'<b>un seul</b> élément réactif (\\(C\\) ou \\(L\\)) donne toujours une <b>équation différentielle du 1<sup>er</sup> ordre</b> (avec la fonction et sa dérivée première). Suis toujours les mêmes 4 étapes :</p>
+    <ol>
+      <li><b>Flécher</b> le courant \\(i(t)\\) et toutes les tensions (générateur sur \\(e(t)\\), récepteur sur \\(R\\) et \\(C\\) ou \\(L\\)).</li>
+      <li>Écrire la <b>loi des mailles</b> : \\(e(t) = u_1(t) + u_2(t)\\).</li>
+      <li>Utiliser les relations des dipôles (\\(u_R = Ri\\), \\(i = C\\frac{du_C}{dt}\\), \\(u_L = L\\frac{di}{dt}\\)) pour <b>éliminer tout ce qui n'est pas l'inconnue demandée</b>.</li>
+      <li>Mettre sous <b>forme canonique</b> : on divise si besoin pour que le coefficient devant \\(u(t)\\) (ou \\(i(t)\\)) soit égal à <b>1</b>. Le coefficient devant la dérivée est alors la <b>constante de temps \\(\\tau\\)</b>.</li>
+    </ol>
+
+    <h4>Déroulement sur les deux circuits passe-bas (les plus fréquents au CC2)</h4>
+    <div class="box ex"><h5>Cas A : Circuit RC, sortie \\(u(t)\\) aux bornes de \\(C\\)</h5>
+      <ol>
+        <li>Loi des mailles : \\(e(t) = u_R(t) + u(t) = R\\,i(t) + u(t)\\).</li>
+        <li>Le même courant traverse \\(C\\), dont la tension est \\(u(t)\\) : \\(i(t) = C\\dfrac{du(t)}{dt}\\).</li>
+        <li>On remplace \\(i(t)\\) dans la loi des mailles :
+          \\[u(t) + RC\\,\\frac{du(t)}{dt} = e(t) \\quad\\Longleftrightarrow\\quad u(t) + \\tau\\,\\frac{du(t)}{dt} = e(t), \\quad \\tau = RC\\]</li>
+      </ol>
+      <p><i>Attention :</i> ne surtout pas écrire \\(i = u/R\\) ici ! \\(u\\) est la tension aux bornes de \\(C\\), pas de \\(R\\).</p>
+    </div>
+
+    <div class="box ex"><h5>Cas B : Circuit LR, sortie \\(u(t)\\) aux bornes de \\(R\\) (CC2 2025-26)</h5>
+      ${circFig('LR', true)}
+      <ol>
+        <li>Loi des mailles : \\(e(t) = u_L(t) + u_R(t) = L\\dfrac{di(t)}{dt} + R\\,i(t)\\).</li>
+        <li>Pour l'équation en courant \\(i(t)\\), on divise tout par \\(R\\) pour avoir le coefficient 1 devant \\(i\\) :
+          \\[i(t) + \\frac{L}{R}\\,\\frac{di(t)}{dt} = \\frac{1}{R}\\,e(t) \\quad\\text{donc}\\quad \\tau = \\frac{L}{R}, \\quad G = \\frac{1}{R}\\]</li>
+        <li>Pour l'équation en tension \\(u(t)\\) : ici \\(u\\) est bien aux bornes de \\(R\\), donc \\(u = R\\,i\\), soit \\(i = \\dfrac{u}{R}\\) et \\(\\dfrac{di}{dt} = \\dfrac{1}{R}\\dfrac{du}{dt}\\). En remplaçant dans (1) :
+          \\[u(t) + \\frac{L}{R}\\,\\frac{du(t)}{dt} = e(t) \\quad\\Longleftrightarrow\\quad u(t) + \\tau\\,\\frac{du(t)}{dt} = e(t)\\]</li>
+      </ol>
+    </div>
+
+    <h4>Tableau récapitulatif des 4 montages du premier ordre</h4>
+    <table class="t">
+      <tr><th>Circuit (sortie \\(u\\))</th><th>Équation différentielle</th><th>\\(\\tau\\)</th><th>Filtre</th></tr>
+      <tr><td>R puis C (\\(u\\) sur \\(C\\))</td><td>\\(u + \\tau\\,u' = e\\)</td><td>\\(RC\\)</td><td>Passe-bas</td></tr>
+      <tr><td>L puis R (\\(u\\) sur \\(R\\))</td><td>\\(u + \\tau\\,u' = e\\)</td><td>\\(L/R\\)</td><td>Passe-bas</td></tr>
+      <tr><td>C puis R (\\(u\\) sur \\(R\\))</td><td>\\(u + \\tau\\,u' = \\tau\\,e'\\)</td><td>\\(RC\\)</td><td>Passe-haut</td></tr>
+      <tr><td>R puis L (\\(u\\) sur \\(L\\))</td><td>\\(u + \\tau\\,u' = \\tau\\,e'\\)</td><td>\\(L/R\\)</td><td>Passe-haut</td></tr>
+    </table>
+    <p><i>Comment obtenir les deux passe-haut ?</i> Pour C puis R : \\(e = u_C + u\\) avec \\(i = C u_C' = u/R\\) ; on dérive toute la loi des mailles : \\(e' = u_C' + u' = \\frac{u}{RC} + u'\\), on multiplie par \\(RC\\) et on obtient \\(u + RC u' = RC e'\\). Même idée pour R puis L.</p>
+
+    <h3>2. La constante de temps \\(\\tau\\)</h3>
+    <p>\\(\\tau\\) s'exprime toujours en <b>secondes (s)</b> (si \\(R\\) est en \\(\\Omega\\), \\(C\\) en F et \\(L\\) en H). Elle mesure la <b>rapidité</b> avec laquelle le circuit réagit : plus \\(\\tau\\) est petit, plus la charge ou la décharge est rapide.</p>
+    <ul>
+      <li>Circuit RC : \\(\\tau = R\\,C\\). Ex : \\(R = 2\\ \\mathrm{k\\Omega}\\) et \\(C = 5\\ \\mathrm{\\mu F}\\) \\(\\Rightarrow \\tau = 2\\times 10^3 \\times 5\\times 10^{-6} = 10\\times 10^{-3}\\ \\mathrm s = 10\\ \\mathrm{ms}\\).</li>
+      <li>Circuit RL : \\(\\tau = \\dfrac{L}{R}\\). Ex : \\(L = 10\\ \\mathrm{mH}\\) et \\(R = 100\\ \\Omega\\) \\(\\Rightarrow \\tau = \\dfrac{10\\times 10^{-3}}{100} = 10^{-4}\\ \\mathrm s = 0{,}1\\ \\mathrm{ms}\\).</li>
+    </ul>
+
+    <h3>3. Réponse à un échelon (charge) et décharge</h3>
+    <p>Un <b>échelon de tension</b>, c'est simplement un interrupteur qu'on ferme à \\(t = 0\\) : \\(e(t) = 0\\) pour \\(t < 0\\), puis \\(e(t) = E\\) (constant) pour \\(t \\ge 0\\).</p>
+    <p>Pour l'équation \\(u + \\tau\\dfrac{du}{dt} = E\\), la solution générale a toujours la forme :</p>
+    \\[u(t) = U_1 + U_2\\,e^{-t/\\tau}\\]
+    <p><b>Comment trouver les deux constantes \\(U_1\\) et \\(U_2\\) à tous les coups ?</b></p>
+    <ol>
+      <li><b>Régime permanent (\\(t \\to +\\infty\\)) :</b> l'exponentielle \\(e^{-t/\\tau} \\to 0\\), donc \\(u(\\infty) = U_1\\). C'est la <b>valeur finale</b> (\\(U_1 = E\\) pour une charge, \\(U_1 = 0\\) pour une décharge). On peut aussi injecter \\(u(t)\\) dans l'équation différentielle : \\(u' = -\\frac{U_2}{\\tau}e^{-t/\\tau}\\), donc \\(u + \\tau u' = U_1 = E\\).</li>
+      <li><b>Condition initiale (\\(t = 0\\)) :</b> comme \\(e^0 = 1\\), on a \\(u(0) = U_1 + U_2\\), d'où \\(U_2 = u(0) - U_1\\).</li>
+    </ol>
+    <div class="box key"><h5>Les deux formules à connaître par cœur</h5>
+      <ul>
+        <li><b>Charge</b> depuis \\(u(0) = 0\\) vers \\(E\\) (\\(U_1 = E\\), \\(U_2 = -E\\)) :
+          \\[u(t) = E\\left(1 - e^{-t/\\tau}\\right)\\]</li>
+        <li><b>Décharge</b> depuis \\(u(0) = E\\) vers \\(0\\) (\\(U_1 = 0\\), \\(U_2 = E\\)) :
+          \\[u(t) = E\\,e^{-t/\\tau}\\]</li>
+      </ul>
+    </div>
+    <p><b>Allure de la courbe de charge et valeurs repères :</b></p>
+    ${FICHES_FIG.stepCurve}
+    <ul>
+      <li>À \\(t = \\tau\\) : \\(1 - e^{-1} \\approx 0{,}63\\) \\(\\Longrightarrow\\) <b>63 %</b> de \\(E\\) atteint en charge (en décharge, il reste \\(e^{-1} \\approx 37\\%\\)).</li>
+      <li><b>Tangente à l'origine :</b> sa pente vaut \\(u'(0) = E/\\tau\\) ; elle coupe l'asymptote horizontale \\(u = E\\) exactement en <b>\\(t = \\tau\\)</b>. C'est la méthode graphique pour mesurer \\(\\tau\\).</li>
+      <li>À \\(t = 3\\tau\\) : <b>95 %</b> de \\(E\\) atteint. À \\(t = 5\\tau\\) : plus de <b>99 %</b> — on considère le régime permanent atteint.</li>
+    </ul>
+
+    <h3>4. Question classique du CC2 : « Vérifier une solution » ou « Retrouver \\(e(t)\\) »</h3>
+    <p>Souvent, le sujet ne te demande même pas de résoudre l'équation différentielle : il te <b>donne</b> l'expression de \\(u(t)\\) et te demande de vérifier qu'elle est solution, ou de calculer \\(e(t)\\) correspondante. Il suffit de <b>dériver \\(u(t)\\)</b> et de calculer \\(u(t) + \\tau\\dfrac{du(t)}{dt}\\) !</p>
+    <div class="box ex"><h5>Exemple (CC2 2025-26, Q9)</h5>
+      On veut \\(u(t) = E_0\\left(1 - e^{-t/\\tau}\\right)\\) pour l'équation \\(u + \\tau\\dfrac{du}{dt} = e(t)\\). Quelle tension \\(e(t)\\) faut-il appliquer ?
+      <br>On dérive : \\(\\dfrac{du}{dt} = E_0\\left(0 - \\left(-\\dfrac{1}{\\tau}\\right)e^{-t/\\tau}\\right) = \\dfrac{E_0}{\\tau}e^{-t/\\tau}\\).
+      <br>On remplace dans l'équation :
+      \\[e(t) = u(t) + \\tau\\,\\frac{du(t)}{dt} = E_0 - E_0 e^{-t/\\tau} + \\tau \\cdot \\frac{E_0}{\\tau}e^{-t/\\tau} = E_0\\]
+      Les exponentielles s'annulent : il faut appliquer un échelon constant \\(e(t) = E_0\\).
+    </div>
+  `],
+
+  ['5. Régime sinusoïdal et fréquence de coupure', 'sinusoïdal', `
+    <h3>1. Vocabulaire d'un signal sinusoïdal</h3>
+    <p>En électronique analogique, on étudie très souvent des tensions qui oscillent régulièrement : \\(e(t) = E_0\\cos(\\omega t + \\varphi)\\).</p>
+    <ul>
+      <li><b>Amplitude \\(E_0\\)</b> (en V) : la valeur maximale atteinte par le signal (entre \\(-E_0\\) et \\(+E_0\\), soit une amplitude crête-à-crête de \\(2E_0\\)).</li>
+      <li><b>Valeur moyenne :</b> nulle sur une période (autant au-dessus qu'en dessous de 0).</li>
+      <li><b>Valeur efficace :</b> \\(E_{\\text{eff}} = \\dfrac{E_0}{\\sqrt{2}}\\).</li>
+      <li><b>Période \\(T\\)</b> (en secondes, s) : durée d'un motif complet (une oscillation).</li>
+      <li><b>Fréquence \\(f\\)</b> (en Hertz, Hz) : nombre d'oscillations par seconde, \\(f = \\dfrac{1}{T}\\).</li>
+      <li><b>Pulsation \\(\\omega\\)</b> (en rad/s) : vitesse angulaire, reliée à la fréquence par :
+        \\[\\omega = 2\\pi f = \\frac{2\\pi}{T}\\]</li>
+    </ul>
+    <div class="box ex"><h5>Exemple rapide</h5>
+      Pour le secteur électrique \\(f = 50\\ \\mathrm{Hz}\\) : la période vaut \\(T = \\dfrac{1}{50} = 0{,}02\\ \\mathrm s = 20\\ \\mathrm{ms}\\), et la pulsation vaut \\(\\omega = 2\\pi \\times 50 = 100\\pi \\approx 314\\ \\mathrm{rad/s}\\).
+    </div>
+
+    <h3>2. Comment un passe-bas du 1<sup>er</sup> ordre réagit à un sinus</h3>
+    <p>Si on injecte \\(e(t) = E_0\\cos(\\omega t)\\) dans un filtre passe-bas (\\(u + \\tau\\frac{du}{dt} = e\\)), le signal de sortie \\(u(t)\\) est lui aussi <b>sinusoïdal de même fréquence</b>, mais :</p>
+    <ul>
+      <li>son <b>amplitude</b> dépend de la fréquence :
+        \\[U_0 = \\frac{E_0}{\\sqrt{1 + (\\omega\\tau)^2}}\\]</li>
+      <li>il est <b>décalé dans le temps</b> (déphasé) par rapport à l'entrée.</li>
+    </ul>
+    <p><b>Lecture physique de cette formule :</b></p>
+    <ul>
+      <li>Si \\(\\omega\\tau \\ll 1\\) (basses fréquences) : \\(\\sqrt{1 + (\\omega\\tau)^2} \\approx 1\\), donc \\(U_0 \\approx E_0\\) — le signal passe sans être atténué.</li>
+      <li>Si \\(\\omega\\tau \\gg 1\\) (hautes fréquences) : \\(\\sqrt{1 + (\\omega\\tau)^2} \\approx \\omega\\tau\\), donc \\(U_0 \\approx \\dfrac{E_0}{\\omega\\tau} \\to 0\\) — le signal est écrasé (coupé).</li>
+    </ul>
+    <div class="box key"><h5>Pulsation et fréquence de coupure</h5>
+      La frontière entre ce qui passe et ce qui est coupé correspond à \\(\\omega\\tau = 1\\) :
+      \\[\\omega_c = \\frac{1}{\\tau} \\qquad\\Longleftrightarrow\\qquad f_c = \\frac{\\omega_c}{2\\pi} = \\frac{1}{2\\pi\\tau}\\]
+      À cette fréquence de coupure, l'amplitude de sortie vaut exactement \\(U_0 = \\dfrac{E_0}{\\sqrt{2}} \\approx 0{,}71\\,E_0\\).
+    </div>
+
+    <h3>3. L'exercice du CC2 2025-26 (vérification d'une solution sinusoïdale)</h3>
+    <p>Au CC2, on peut te donner la forme développée de la solution sinusoïdale :</p>
+    \\[u(t) = \\frac{E_0}{1 + (\\omega\\tau)^2}\\cos(\\omega t) + \\frac{E_0\\,\\omega\\tau}{1 + (\\omega\\tau)^2}\\sin(\\omega t)\\]
+    <p>et te demander de vérifier qu'elle vérifie \\(u + \\tau u' = e(t)\\) pour une valeur particulière comme \\(\\omega = 1/\\tau\\).</p>
+    <div class="box ex"><h5>Calcul déroulé pas à pas (pour \\(\\omega = 1/\\tau\\), donc \\(\\omega\\tau = 1\\))</h5>
+      <ol>
+        <li>On remplace \\(\\omega\\tau = 1\\) dans \\(u(t)\\) : \\(1 + 1^2 = 2\\), donc
+          \\[u(t) = \\frac{E_0}{2}\\cos(\\omega t) + \\frac{E_0}{2}\\sin(\\omega t)\\]</li>
+        <li>On dérive par rapport à \\(t\\) (rappel : \\((\\cos\\omega t)' = -\\omega\\sin\\omega t\\) et \\((\\sin\\omega t)' = \\omega\\cos\\omega t\\)) :
+          \\[\\frac{du}{dt} = \\frac{E_0}{2}\\left(-\\omega\\sin(\\omega t) + \\omega\\cos(\\omega t)\\right)\\]</li>
+        <li>On multiplie par \\(\\tau\\) (et comme \\(\\omega\\tau = 1\\), le produit \\(\\tau\\omega\\) disparaît !) :
+          \\[\\tau\\,\\frac{du}{dt} = -\\frac{E_0}{2}\\sin(\\omega t) + \\frac{E_0}{2}\\cos(\\omega t)\\]</li>
+        <li>On additionne \\(u(t) + \\tau\\dfrac{du}{dt}\\) : les termes en \\(\\sin(\\omega t)\\) s'annulent !
+          \\[u(t) + \\tau\\,\\frac{du}{dt} = \\left(\\frac{E_0}{2} + \\frac{E_0}{2}\\right)\\cos(\\omega t) = E_0\\cos(\\omega t) = e(t)\\]</li>
+      </ol>
+    </div>
+  `],
+
+  ['6. Stratégie et méthode pour réussir le CC2', 'méthode', `
+    <h3>1. Le format exact du CC2</h3>
+    <p><b>Durée :</b> 1 heure · <b>Sans document, sans calculatrice.</b> Les 4 dernières annales suivent exactement le même plan :</p>
+    <table class="t">
+      <tr><th>Exercice</th><th>Barème</th><th>Temps conseillé</th><th>Ce qui tombe</th></tr>
+      <tr><td><b>Exercice 1</b></td><td>4 pts</td><td>8 – 10 min</td><td>Une démonstration de cours avec schéma (pont diviseur de courant/tension ou Millman).</td></tr>
+      <tr><td><b>Exercice 2</b></td><td>6 – 8 pts</td><td>18 – 20 min</td><td>Générateur de Thévenin à 2 sources (schéma, \\(U_L\\), \\(R_{TH}\\), \\(E_{TH}\\), A.N.).</td></tr>
+      <tr><td><b>Exercice 3</b></td><td>8 – 10 pts</td><td>25 min</td><td>Circuit RC ou RL : BF/HF, filtre, loi de C/L, équation diff., \\(\\tau\\), solution (échelon et/ou sinus).</td></tr>
+    </table>
+    <p>Garde <b>5 minutes à la fin</b> pour vérifier tes signes, tes unités et tes schémas.</p>
+
+    <h3>2. Comment sécuriser un maximum de points</h3>
+    <ol>
+      <li><b>Ne laisse jamais de points gratuits à l'Ex. 1 :</b> apprends les 3 démonstrations de la fiche 1 jusqu'à pouvoir les refaire sur feuille blanche en 3 minutes avec un schéma fléché propre.</li>
+      <li><b>Thévenin (Ex. 2) :</b> même si tu bloques sur \\(R_{TH}\\) ou \\(E_{TH}\\), écris quand même le schéma équivalent et \\(U_L = \\frac{R_L}{R_{TH}+R_L}E_{TH}\\). Pour l'A.N. sans calculatrice, <b>simplifie toujours les fractions avant de multiplier</b> (ne calcule jamais de gros nombres).</li>
+      <li><b>Ne reste pas bloqué à l'Ex. 3 :</b> les questions sont très souvent <b>indépendantes</b> (« vous pouvez répondre sans avoir trouvé la question précédente »). Si tu bloques sur l'équation différentielle, passe quand même aux questions sur \\(\\omega\\), \\(\\tau\\), ou la vérification de la solution donnée !</li>
+    </ol>
+
+    <div class="box key"><h5>Check-list avant de rendre ta copie</h5>
+      <ul>
+        <li>Tous les schémas ont-ils leurs <b>flèches de courant et de tension</b> ?</li>
+        <li>Dans Millman, la branche sans source est-elle bien comptée au <b>dénominateur</b> ?</li>
+        <li>Dans l'équation différentielle, le coefficient devant \\(u(t)\\) est-il bien égal à <b>1</b> avant d'identifier \\(\\tau\\) ?</li>
+        <li>Toutes les applications numériques ont-elles leur <b>unité</b> (V, mA, s, ms, Hz, rad/s) ?</li>
+      </ul>
+    </div>
+  `]
 ];
 function vCours(open) {
-  app.innerHTML = `<div><p class="eyebrow">Électronique analogique · CC2</p><h1>Le cours utile</h1><p class="lede">Ce qu'il faut savoir pour le CC2, dans l'ordre des exercices des annales : démonstrations, Thévenin, condensateur et bobine, circuits du premier ordre.</p></div>
+  app.innerHTML = `<div><p class="eyebrow">Électronique analogique · CC2</p><h1>Le cours complet</h1><p class="lede">Un cours progressif pour partir de zéro et maîtriser tout le programme du CC2 : bases des circuits, démonstrations, Thévenin, condensateur et bobine, circuits RC/RL et régime sinusoïdal.</p></div>
     ${E.lessonList()}<div id="learnHost" style="display:grid;gap:16px"></div>
     ${FICHES.map(([t, tag, b], i) => `<details class="fiche" id="fiche${i}"${open === i ? ' open' : ''}><summary>${esc(t)}<span class="tag">${esc(tag)}</span></summary><div class="body">${b}</div></details>`).join('')}`;
   mathIn(app);

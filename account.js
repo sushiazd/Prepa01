@@ -129,6 +129,12 @@
   };
   // année choisie sur l'accueil (« L1 » ou « L2 ») : le dernier choix gagne
   SYNC['site.year.v1'] = (L, R, localWins) => localWins ? L : R;
+  // Wrap 2026 (accueil, wrap/) : { seen: mise en avant déjà montrée, open: Wrap déjà ouvert }, la première date gagne
+  SYNC['site.wrap.v1'] = (L, R) => {
+    const o = {};
+    ['seen', 'open'].forEach(k => { const v = [L && L[k], R && R[k]].filter(x => typeof x === 'number' && x > 0); if (v.length) o[k] = Math.min(...v); });
+    return o;
+  };
   const KEYS = Object.keys(SYNC);
 
   /* ---------- Outils ---------- */

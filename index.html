@@ -208,7 +208,30 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
 .acc form.forgot{grid-template-columns:minmax(0,1fr) auto}
 @media (max-width:820px){ .acc form.login,.acc form.signup,.acc form.forgot{grid-template-columns:1fr} }
 @media (max-width:720px){ .topbar{padding:0 16px} main{margin-top:28px;padding:0 16px} .tool{padding:20px} .acc{padding:20px} .brand small{display:none} }
-@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+/* ---------- Wrap 2026 : bannière jusqu'au 10/01/2027 inclus, mise en avant la première fois ---------- */
+.wrap-slot{position:relative;margin-top:24px}
+.wrap-slot:not([hidden]) + .plan-banner{margin-top:12px}
+.wrap-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-radius:14px;color:#fff;text-decoration:none;background:linear-gradient(115deg,#1e1450 0%,#4a2fd6 50%,#d9437a 100%);box-shadow:0 14px 30px -18px rgba(74,47,214,.8);transition:transform .15s,box-shadow .15s}
+.wrap-banner:hover{transform:translateY(-2px);box-shadow:0 18px 36px -18px rgba(74,47,214,.9)}
+.wrap-banner:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+.wb-mark{flex:none;width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);display:grid;place-items:center;font:700 16px/1 var(--sans);letter-spacing:-.02em}
+.wb-txt{flex:1 1 240px;min-width:0}
+.wb-txt b{display:block;font:600 17px/1.3 var(--serif)}
+.wb-txt span{display:block;font-size:14.5px;color:rgba(255,255,255,.82);margin-top:2px}
+.wb-go{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:#fff;color:#2a1a7a;font:600 14px/1 var(--sans);white-space:nowrap}
+.wrap-veil{position:fixed;inset:0;z-index:60;background:rgba(8,8,16,.74);animation:wv-in .35s ease both}
+.wrap-slot.lit{z-index:61}
+.wrap-slot.lit .wrap-banner{animation:wb-glow 2.2s ease-in-out infinite}
+.wrap-tip{position:absolute;left:0;top:calc(100% + 14px);width:min(420px,100%);padding:18px 20px;border-radius:14px;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);animation:wt-in .4s .15s ease both}
+.wrap-tip::before{content:"";position:absolute;top:-8px;left:30px;width:14px;height:14px;background:var(--sheet);border-left:1px solid var(--rule);border-top:1px solid var(--rule);transform:rotate(45deg)}
+.wrap-tip .eyebrow{margin-bottom:8px}
+.wrap-tip h2{font:600 20px/1.25 var(--serif)}
+.wrap-tip p.sub{color:var(--ink-2);font-size:14.5px;margin-top:6px}
+.wrap-tip .acc-row{margin-top:16px}
+@keyframes wv-in{from{opacity:0}to{opacity:1}}
+@keyframes wt-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes wb-glow{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 0 9px rgba(217,67,122,.28),0 20px 50px -12px rgba(74,47,214,.9)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 16px rgba(217,67,122,.12),0 20px 60px -8px rgba(74,47,214,1)}}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important} .wrap-veil,.wrap-tip,.wrap-slot.lit .wrap-banner{animation:none} .wrap-slot.lit .wrap-banner{box-shadow:0 0 0 3px #fff,0 0 0 9px rgba(217,67,122,.3)} }
 </style>
 </head>
 <body>
@@ -234,6 +257,13 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
   <p class="eyebrow">Révisions des contrôles continus</p>
   <h1>Choisis ton contrôle</h1>
   <p class="lede">Une case par contrôle, du plus proche au plus lointain, chacune avec son entraînement calqué sur le format du sujet.</p>
+  <div class="wrap-slot" id="wrapSlot" hidden>
+    <a class="wrap-banner" id="wrapBanner" href="wrap/">
+      <span class="wb-mark" aria-hidden="true">26</span>
+      <span class="wb-txt"><b>Ton Wrap 2026 est prêt</b><span>Ton année de révisions résumée : ton temps, ta matière de cœur, ton erreur signature…</span></span>
+      <span class="wb-go" id="wrapGo">Voir mon Wrap →</span>
+    </a>
+  </div>
   <div class="plan-banner now-banner" id="nowBanner" hidden></div>
   <div class="plan-banner" id="planBanner" hidden></div>
   <section class="acc" id="compte" aria-live="polite" hidden></section>
@@ -758,6 +788,73 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 var(--serif);letter-spacing:-.02em}
     A.ready.then(render);
   }
   if (window.SiteAccount) wire(); else window.addEventListener('siteaccount', wire, { once: true });
+})();
+</script>
+<script>
+/* ---------- Wrap 2026 ----------
+   Bannière au-dessus du prochain cours jusqu'au 10/01/2027 inclus (minuit, heure de Paris), vers wrap/.
+   Le Wrap lui-même ne compte que l'activité de 2026 (wrap/stats.js).
+   La première fois seulement : voile sombre sur toute la page, bannière allumée par-dessus et une bulle.
+   « Déjà vu » : site.wrap.v1 { seen, open } synchronisé avec le compte (vu sur le PC, pas rejoué sur le
+   téléphone) + site.wrap.local.v1 sur l'appareil (gardé même après une déconnexion). */
+(function () {
+  const END = Date.parse('2027-01-11T00:00:00+01:00');
+  const slot = document.getElementById('wrapSlot');
+  if (!slot || Date.now() >= END) return;
+  slot.hidden = false;
+  const KS = 'site.wrap.v1', KL = 'site.wrap.local.v1';
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const opened = () => !!(get(KS, null) || {}).open;
+  const seen = () => !!((get(KS, null) || {}).seen || get(KL, null));
+  function label() { document.getElementById('wrapGo').textContent = opened() ? 'Revoir mon Wrap →' : 'Voir mon Wrap →'; }
+  label();
+  function mark() {
+    const o = get(KS, null) || {}; if (!o.seen) o.seen = Date.now();
+    try { localStorage.setItem(KS, JSON.stringify(o)); localStorage.setItem(KL, JSON.stringify(Date.now())); } catch (e) { /* ignore */ }
+    if (window.SiteAccount) SiteAccount.touch(KS);
+  }
+  // jamais pendant une connexion par QR code, un lien « mot de passe oublié » ou dans l'onglet Planning
+  const busy = () => /[?&]qr=/.test(location.search) || /type=recovery|error=/.test(location.hash + location.search) || document.getElementById('vRev').hidden;
+  let shown = false;
+  function spotlight() {
+    if (shown || seen() || busy() || Date.now() >= END) return;
+    shown = true; mark();
+    const veil = document.createElement('div'); veil.className = 'wrap-veil';
+    const tip = document.createElement('div'); tip.className = 'wrap-tip';
+    tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-modal', 'true'); tip.setAttribute('aria-labelledby', 'wrapTipT');
+    tip.innerHTML = `<p class="eyebrow">Nouveau</p><h2 id="wrapTipT">Ton année de révisions, résumée</h2>
+      <p class="sub">Ton temps passé, ta matière de cœur, ton erreur signature, ta meilleure copie… Le Wrap 2026 reste ici jusqu'au 10 janvier.</p>
+      <div class="acc-row"><a class="btn btn-primary" href="wrap/">Voir mon Wrap</a><button type="button" class="btn" data-wrap="close">Plus tard</button></div>`;
+    document.body.appendChild(veil); slot.appendChild(tip); slot.classList.add('lit');
+    const r = slot.getBoundingClientRect(), need = r.height + tip.offsetHeight + 40;
+    if (r.top < 72 || r.top + need > innerHeight) window.scrollTo({ top: Math.max(0, scrollY + r.top - Math.max(72, (innerHeight - need) / 2)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    tip.querySelector('.btn-primary').focus({ preventScroll: true });
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    function close() {
+      veil.remove(); tip.remove(); slot.classList.remove('lit');
+      document.removeEventListener('keydown', onKey);
+    }
+    veil.addEventListener('click', close);
+    tip.querySelector('[data-wrap="close"]').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+  }
+  const later = () => setTimeout(spotlight, 700);
+  // compte connecté : on attend la première synchro, qui apporte l'indicateur « déjà vu » d'un autre appareil
+  function wire() {
+    const A = window.SiteAccount;
+    if (!A || !A.configured) { later(); return; }
+    A.on('data', k => { if (!k || k.includes(KS)) label(); });
+    A.ready.then(() => {
+      if (!A.user) { later(); return; }
+      let done = false; const go = () => { if (!done) { done = true; later(); } };
+      if (A.status === 'ok' || A.status === 'err' || A.status === 'notable') go();
+      A.on('status', s => { if (s !== 'sync' && s !== 'off') go(); });
+      setTimeout(go, 6000);
+    });
+  }
+  if (window.SiteAccount) wire(); else window.addEventListener('siteaccount', wire, { once: true });
+  // account.js absent ou bloqué : la mise en avant se fait quand même
+  setTimeout(() => { if (!window.SiteAccount) later(); }, 4000);
 })();
 </script>
 </body>
